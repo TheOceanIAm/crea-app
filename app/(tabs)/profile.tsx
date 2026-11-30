@@ -78,8 +78,8 @@ import {
 import { registerForExpoPushTokenAsync } from '@/lib/pushNotifications'
 import { CreaProfileTabSkeleton } from '@/components/CreaLoading'
 import { useUnreadDmCount } from '@/hooks/useUnreadDmCount'
-import { resolveCompanySubscriptionPlanFromSources } from '@/lib/companyPlanFromSession'
-import { resolveFreelancerPlanFromUser, isFreelancerPro } from '@/lib/freelancerPlan'
+import { isFreelancerPro } from '@/lib/freelancerPlan'
+import { loadProToolsPlan } from '@/lib/proEntitlement'
 import {
   freelancerPlanDescription,
   freelancerPlanLabel,
@@ -747,26 +747,17 @@ export default function ProfileScreen() {
       setTaxNumber(String(data?.tax_number ?? fp?.steuer_id ?? ''))
       setVatRegistered(Boolean(data?.vat_registered ?? fp?.vat_registered))
       setNotif(parseNotificationSettings(data?.notification_settings))
-      const dbTier = String((data?.subscription_tier as string) || '')
-        .trim()
-        .toLowerCase()
-      const authTier = resolveFreelancerPlanFromUser(user)
-      // Freelancers: JWT `freelancer_plan` (same as web). Companies: JWT `company_plan` → company_profiles → profiles (crea-services webhook order).
       let effectiveTier: 'free' | 'pro'
       if (appRole === 'freelancer') {
         setCompanyCpExtras(null)
-        effectiveTier = authTier
+        effectiveTier = await loadProToolsPlan(user.id)
       } else if (appRole === 'company') {
         const cp = companyProfileResult.data
         setCompanyCpExtras(cp && typeof cp === 'object' ? (cp as CompanyProfileCompletionRow) : null)
-        effectiveTier = resolveCompanySubscriptionPlanFromSources(
-          user,
-          data?.subscription_tier,
-          (cp as { subscription_plan?: string } | null)?.subscription_plan
-        )
+        effectiveTier = await loadProToolsPlan(user.id)
       } else {
         setCompanyCpExtras(null)
-        effectiveTier = normalizeFreelancerPlanKey(dbTier)
+        effectiveTier = 'free'
       }
       setSubscriptionTier(effectiveTier)
       const dayRateCanonical =
@@ -1532,18 +1523,13 @@ export default function ProfileScreen() {
                 loadError
               ) ? (
                 <Text style={styles.errorHint}>
-                  The database is busy right now (connection pool). Wait a few seconds, leave this tab and
-                  come back — or tap Retry. No SQL migrations needed for this error.
+                  This is taking longer than usual. Wait a few seconds, leave this tab and come back, or tap
+                  Retry.
                 </Text>
               ) : /column|schema|does not exist|PGRST/i.test(loadError) ? (
                 <Text style={styles.errorHint}>
-                  In Supabase → SQL Editor, run scripts from{' '}
-                  <Text style={styles.errorMono}>supabase/sql</Text>:{' '}
-                  <Text style={styles.errorMono}>extend_profile_identity.sql</Text>,{' '}
-                  <Text style={styles.errorMono}>extend_profile_settings_pages.sql</Text>, and{' '}
-                  <Text style={styles.errorMono}>extend_profile_rates.sql</Text> (adds day rates). For jobs,
-                  applications, and projects, also run{' '}
-                  <Text style={styles.errorMono}>crea_app_features.sql</Text>.
+                  We couldn’t read your profile. Try again in a moment. If it keeps failing, sign out and back
+                  in.
                 </Text>
               ) : (
                 <Text style={styles.errorHint}>Try again in a moment. If it keeps failing, sign out and back in.</Text>
@@ -1640,8 +1626,7 @@ export default function ProfileScreen() {
                   </TouchableOpacity>
                   <View style={styles.photoMeta}>
                     <Text style={styles.photoHint}>
-                      Tap the image to choose a new photo. It is stored in your Supabase bucket{' '}
-                      <Text style={styles.photoHintMono}>avatars</Text> (see SQL in repo).
+                      Tap the photo to choose a new one. It shows on your public profile.
                     </Text>
                     <TouchableOpacity
                       style={styles.photoUploadBtn}
@@ -3067,7 +3052,6 @@ const styles = StyleSheet.create({
   photoLetter: { fontSize: 28, fontWeight: '900', color: '#0a0a0a' },
   photoMeta: { flex: 1 },
   photoHint: { fontSize: 11, color: 'rgba(255,255,255,0.32)', lineHeight: 16, marginBottom: 8 },
-  photoHintMono: { fontFamily: 'Courier', color: 'rgba(255,220,0,0.65)' },
   photoUploadBtn: {
     alignSelf: 'flex-start',
     paddingVertical: 10,

@@ -21,9 +21,9 @@ import {
   freelancerHasInvoicing,
   isFreelancerPro,
   isFreelancerTalentPoolPlan,
-  resolveFreelancerPlanFromUser,
   type FreelancerPlan,
 } from '@/lib/freelancerPlan'
+import { proToolsUnlocked } from '@/lib/proEntitlement'
 import { isCompanyPro } from '@/lib/company-plan'
 import { getCache, setCache } from '@/lib/appCache'
 import { readPersistedCache, writePersistedCache } from '@/lib/persistedCache'
@@ -249,7 +249,7 @@ async function loadDashboardOverviewLocal(userId: string): Promise<DashboardOver
   const [{ data: profile }, { data: { user } }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('name, role, avatar_url, trial_ends_at, created_at, subscription_tier')
+      .select('name, role, avatar_url, trial_ends_at, created_at, subscription_tier, billing_status, stripe_sub_id')
       .eq('id', userId)
       .single(),
     supabase.auth.getUser(),
@@ -259,7 +259,14 @@ async function loadDashboardOverviewLocal(userId: string): Promise<DashboardOver
   const resolvedName = await ensureOwnProfileName(user)
   const resolvedRole = resolveAppRole(profile?.role, user)
   const resolvedFreelancerPlan = isFreelancerProfile(resolvedRole)
-    ? resolveFreelancerPlanFromUser(user)
+    ? proToolsUnlocked({
+        userId,
+        trialEndsAt: profile?.trial_ends_at,
+        billingStatus: profile?.billing_status,
+        stripeSubId: profile?.stripe_sub_id,
+      })
+      ? 'pro'
+      : 'free'
     : 'free'
   const av = (profile?.avatar_url as string | undefined)?.trim()
   const avatarUrl = av && /^https?:\/\//i.test(av) ? av : null
@@ -383,39 +390,22 @@ async function loadDashboardOverviewLocal(userId: string): Promise<DashboardOver
   if (!isFreelancerPro(resolvedFreelancerPlan)) {
     return {
       ...base,
-      stats: [
-        { label: 'Applications', value: '—', sub: 'Pro to apply' },
-        { label: 'Profile views', value: '—', sub: 'Browse jobs on Free' },
-      ],
+      stats: [],
       income: null,
       freelancerPlan: resolvedFreelancerPlan,
     }
   }
 
-  const [{ count: appCount }, { count: viewCount }, { data: invs }] = await Promise.all([
-    supabase
-      .from('job_applications')
-      .select('id', { count: 'exact', head: true })
-      .eq('freelancer_id', userId)
-      .eq('status', 'pending'),
-    supabase
-      .from('profile_views')
-      .select('id', { count: 'exact', head: true })
-      .eq('viewed_freelancer_id', userId),
-    supabase
-      .from('invoices')
-      .select('amount, currency, status, due_date')
-      .eq('freelancer_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(INVOICE_STATS_LIMIT),
-  ])
+  const { data: invs } = await supabase
+    .from('invoices')
+    .select('amount, currency, status, due_date')
+    .eq('freelancer_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(INVOICE_STATS_LIMIT)
 
   return {
     ...base,
-    stats: [
-      { label: 'Applications', value: String(appCount ?? 0), sub: 'Pending' },
-      { label: 'Profile views', value: String(viewCount ?? 0), sub: 'Total' },
-    ],
+    stats: [],
     income: computeIncomeTotals(invs ?? []),
     freelancerPlan: resolvedFreelancerPlan,
   }

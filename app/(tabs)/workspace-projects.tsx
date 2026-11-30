@@ -4,6 +4,7 @@ import {
   Image,
   StyleSheet,
   Text,
+  Linking,
   TextInput,
   SectionList,
   TouchableOpacity,
@@ -13,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardFormModal } from '@/components/KeyboardFormModal'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
-import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { ChevronLeft, Plus } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { getAuthUser } from '@/lib/getAuthUser'
@@ -27,10 +27,8 @@ import {
 import { deleteCompanyJob } from '@/lib/deleteCompanyJob'
 import { deletePrivateWorkspaceProject } from '@/lib/deletePrivateWorkspaceProject'
 import { supabase } from '@/lib/supabase'
-import {
-  canFreelancerCreatePrivateProjects,
-  resolveFreelancerPlanFromUserAndProfileTier,
-} from '@/lib/freelancerPlan'
+import { canFreelancerCreatePrivateProjects } from '@/lib/freelancerPlan'
+import { loadProToolsPlan } from '@/lib/proEntitlement'
 import {
   cacheWorkspaceProjects,
   hydrateWorkspaceProjectsFromDisk,
@@ -287,12 +285,7 @@ export default function WorkspaceProjectsScreen() {
     }
     const isCompany = viewerRole === 'company'
     if (!isCompany) {
-      const { data: selfProfile } = await supabase
-        .from('profiles')
-        .select('subscription_tier')
-        .eq('id', u.id)
-        .maybeSingle()
-      if (!canFreelancerCreatePrivateProjects(resolveFreelancerPlanFromUserAndProfileTier(u, selfProfile?.subscription_tier))) {
+      if (!canFreelancerCreatePrivateProjects(await loadProToolsPlan(u.id))) {
         Alert.alert('Projects', 'Creating lead-owned private workspaces requires Pro or Workspace. Upgrade on the web.')
         return
       }
@@ -579,7 +572,11 @@ export default function WorkspaceProjectsScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <ResponsiveScreen>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
+        <TouchableOpacity
+          style={styles.backRow}
+          onPress={() => router.navigate('/(tabs)/dashboard' as Href)}
+          hitSlop={12}
+        >
           <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
@@ -598,7 +595,11 @@ export default function WorkspaceProjectsScreen() {
     <SafeAreaView style={styles.safe}>
       <ResponsiveScreen>
       <View style={styles.topRow}>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
+        <TouchableOpacity
+          style={styles.backRow}
+          onPress={() => router.navigate('/(tabs)/dashboard' as Href)}
+          hitSlop={12}
+        >
           <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Dashboard</Text>
         </TouchableOpacity>
@@ -668,6 +669,15 @@ export default function WorkspaceProjectsScreen() {
                 <Text style={styles.emptyBtnText}>+ New private project</Text>
               </TouchableOpacity>
             ) : null}
+            <TouchableOpacity
+              style={styles.emptyDemo}
+              onPress={() => {
+                const base = process.env.EXPO_PUBLIC_CREA_WEB_URL || 'https://www.creaservices.de'
+                void Linking.openURL(`${base.replace(/\/$/, '')}/demo/overview`).catch(() => {})
+              }}
+            >
+              <Text style={styles.emptyDemoText}>Explore demo project</Text>
+            </TouchableOpacity>
           </View>
         }
         renderItem={({ item }) => <View style={styles.cardWrap}>{renderCard(item)}</View>}
@@ -1018,6 +1028,8 @@ const styles = StyleSheet.create({
   emptyTitle: { color: '#fff', fontSize: 18, fontWeight: '800', marginBottom: 8 },
   emptySub: { color: 'rgba(255,255,255,0.45)', fontSize: 13, textAlign: 'center', marginBottom: 14, lineHeight: 18 },
   emptyBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: '#FFDC00' },
+  emptyDemo: { marginTop: 14, paddingVertical: 8 },
+  emptyDemoText: { color: '#FFDC00', fontSize: 14, fontWeight: '600' },
   emptyBtnText: { color: '#0a0a0a', fontWeight: '800' },
   loadingShell: { flex: 1, paddingHorizontal: 20, paddingTop: 24, justifyContent: 'flex-start' },
   archiveWrap: { marginTop: 14 },

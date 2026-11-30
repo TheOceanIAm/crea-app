@@ -10,6 +10,7 @@ import { resolveSessionForAppBootstrap } from '@/lib/authSession'
 import { consumeInitialSupabaseAuthUrlForBootstrap } from '@/lib/authDeepLink'
 import { getLoggedOutEntryRoute } from '@/lib/iosAppStoreCompliance'
 import { onboardingDoneFromHints, resolveAppEntryHref, resolveAppEntryTab } from '@/lib/appEntryRoute'
+import { resolveIncomingEntryHref } from '@/lib/incomingEntryHref'
 import { awaitBootstrapReveal, resolveBootstrapMinRevealMs, BOOTSTRAP_MIN_REVEAL_QUICK_MS } from '@/lib/bootstrapRevealGate'
 import { prefetchMainTabDataAwait, hydrateMainTabFromDisk } from '@/lib/prefetchTabData'
 import { runPostLoginWarmup } from '@/lib/postLoginWarmup'
@@ -54,7 +55,7 @@ export default function Index() {
   const [loading, setLoading] = useState(true)
   const [session, setSession] = useState<Session | null>(null)
   const [onboardingDone, setOnboardingDone] = useState(true)
-  const [entryHref, setEntryHref] = useState<Href>('/(tabs)/feed' as Href)
+  const [entryHref, setEntryHref] = useState<Href>('/(tabs)/dashboard' as Href)
   const { showBootstrapOverlay, hideBootstrapOverlay } = useAppBootstrapOverlay()
 
   useLayoutEffect(() => {
@@ -62,10 +63,15 @@ export default function Index() {
   }, [])
 
   useEffect(() => {
+    let cancelled = false
+    showBootstrapOverlay({ quick: true })
     void (async () => {
       const fast = await readFastBootstrapEnabled()
-      showBootstrapOverlay({ quick: fast })
+      if (!cancelled) showBootstrapOverlay({ quick: fast })
     })()
+    return () => {
+      cancelled = true
+    }
   }, [showBootstrapOverlay])
 
   useEffect(() => {
@@ -73,18 +79,20 @@ export default function Index() {
 
     const finishLoading = () => {
       if (cancelled) return
-      setLoading(false)
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (!cancelled) hideBootstrapOverlay()
-        })
-      })
       void markFastBootstrapEnabled()
+      // Stay on the black bridge until the blob has become the yellow field.
+      // Navigating first lets the native screen cover the overlay, so the yellow never shows.
+      hideBootstrapOverlay({
+        onReveal: () => {
+          if (!cancelled) setLoading(false)
+        },
+      })
     }
 
     const enterLoggedIn = async (sessionToUse: Session, bootstrapStartedAt: number) => {
       const uid = sessionToUse.user.id
-      const [hints, entryTab, entry] = await Promise.all([
+      const [incoming, hints, entryTab, entry] = await Promise.all([
+        resolveIncomingEntryHref(),
         readBootstrapHints(uid),
         resolveAppEntryTab(uid),
         resolveAppEntryHref(uid),
@@ -93,10 +101,20 @@ export default function Index() {
 
       if (cancelled) return
 
+      setSession(sessionToUse)
+
+      // A job or project link wins over the projects dashboard.
+      if (incoming) {
+        setOnboardingDone(true)
+        setEntryHref(incoming as Href)
+        finishLoading()
+        runPostLoginWarmup(sessionToUse)
+        return
+      }
+
       const minMs = await resolveBootstrapMinRevealMs(uid, entryTab)
       showBootstrapOverlay({ quick: minMs <= BOOTSTRAP_MIN_REVEAL_QUICK_MS })
 
-      setSession(sessionToUse)
       setEntryHref(entry)
       // Unknown hints (null): do not assume complete — nameless accounts must hit onboarding.
       if (hinted === true) {
@@ -114,8 +132,9 @@ export default function Index() {
         onOnboardingResolved: (done) => {
           if (cancelled) return
           setOnboardingDone(done)
-          void resolveAppEntryHref(uid).then((href) => {
-            if (!cancelled) setEntryHref(href)
+          void resolveAppEntryTab(uid).then((tab) => {
+            if (cancelled) return
+            setEntryHref(`/(tabs)/${tab}` as Href)
           })
         },
       })
@@ -133,7 +152,7 @@ export default function Index() {
           initial.result.ok &&
           initial.result.destination === 'reset-password'
         ) {
-          hideBootstrapOverlay()
+          hideBootstrapOverlay({ immediate: true })
           router.replace('/auth/reset-password')
           setLoading(false)
           return

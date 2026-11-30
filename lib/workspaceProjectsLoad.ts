@@ -2,10 +2,8 @@ import type { User } from '@supabase/supabase-js'
 import { getCache, setCache } from '@/lib/appCache'
 import { freelancerCustomerJobVisibleToFreelancer } from '@/lib/freelancerCustomerJobVisibility'
 import { formatBudgetDisplay, resolveListingBudgetFields } from '@/lib/budgetFormatting'
-import {
-  canFreelancerCreatePrivateProjects,
-  resolveFreelancerPlanFromUserAndProfileTier,
-} from '@/lib/freelancerPlan'
+import { canFreelancerCreatePrivateProjects } from '@/lib/freelancerPlan'
+import { loadProToolsPlan } from '@/lib/proEntitlement'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { isCeoProfile, isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { readPersistedCache, writePersistedCache } from '@/lib/persistedCache'
@@ -86,6 +84,23 @@ export function listingProfileAvatarUrl(displayName: string, avatarUrl: string |
   const u = avatarUrl?.trim()
   if (u) return u
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName || 'You')}&background=333&color=fff&size=128`
+}
+
+const FINISHED_PROJECT_LABELS = new Set(['COMPLETED', 'CLOSED', 'ARCHIVED'])
+
+/** Latest project that is still in progress. Completed, closed, and archived work is skipped. */
+export function pickCurrentProject(listings: ProjectListing[]): ProjectListing | null {
+  let current: ProjectListing | null = null
+  let currentTs = -1
+  for (const item of listings) {
+    if (item.isArchived || FINISHED_PROJECT_LABELS.has(item.statusLabel)) continue
+    const ts = new Date(item.updatedAt || 0).getTime()
+    if (!current || ts >= currentTs) {
+      current = item
+      currentTs = ts
+    }
+  }
+  return current
 }
 
 export function mapJobStatusLabel(job: {
@@ -289,7 +304,7 @@ async function loadWorkspaceProjectsLocal(user: User): Promise<WorkspaceProjects
     }
   }
 
-  const plan = resolveFreelancerPlanFromUserAndProfileTier(user, p?.subscription_tier)
+  const plan = await loadProToolsPlan(user.id)
   const nextCanPrivate = canFreelancerCreatePrivateProjects(plan)
 
   const displayName = (p?.name && String(p.name).trim()) || 'You'
