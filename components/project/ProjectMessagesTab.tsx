@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '@/lib/supabase'
 import { resolveProfileDisplayName } from '@/lib/resolveProfileDisplayName'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { loadProfileAvatarsByIds, normalizeProfileAvatarUrl } from '@/lib/profileAvatar'
 import { mirrorProjectMessageToJob } from '@/lib/syncWorkspaceMessage'
@@ -353,7 +354,7 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -407,9 +408,9 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
                   accessibilityLabel="Delete message"
                 >
                   {deletingId === item.id ? (
-                    <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" />
+                    <ActivityIndicator size="small" color={color.textMuted} />
                   ) : (
-                    <Trash2 size={16} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+                    <Trash2 size={16} color={color.warn} strokeWidth={ICON_STROKE} />
                   )}
                 </TouchableOpacity>
               ) : null}
@@ -448,7 +449,7 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
             ref={inputRef}
             style={styles.input}
             placeholder="Message the crew…  @ to tag"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textMuted}
             value={body}
             onChangeText={(text) => {
               setBody(text)
@@ -459,7 +460,7 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
             maxLength={4000}
           />
           <TouchableOpacity style={[styles.sendBtn, sending && styles.dim]} onPress={send} disabled={sending}>
-            <Send size={20} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+            <Send size={20} color={color.onAccent} strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
         </View>
       </View>
@@ -471,31 +472,34 @@ const styles = StyleSheet.create({
   wrap: { flex: 1 },
   center: { paddingVertical: 40, alignItems: 'center' },
   list: { flex: 1 },
-  listContent: { paddingBottom: 12, paddingTop: 8 },
-  empty: { textAlign: 'center', color: 'rgba(255,255,255,0.35)', marginTop: 24, paddingHorizontal: 24 },
+  listContent: { paddingBottom: space.rowY, paddingTop: space.gap },
+  empty: { ...typeScale.body, textAlign: 'center', color: color.textOnGlass, marginTop: space.section, paddingHorizontal: space.screenX },
   bubbleWrap: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 8,
+    gap: space.gap,
     alignSelf: 'flex-start',
     maxWidth: '92%',
-    marginBottom: 12,
+    marginBottom: space.rowY,
   },
   bubbleWrapMine: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },
-  msgAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#222' },
+  msgAvatar: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   bubbleCol: { flex: 1, minWidth: 0 },
-  meta: { fontSize: 10, color: 'rgba(255,255,255,0.35)', marginBottom: 4, marginLeft: 4 },
+  meta: { ...typeScale.caption, marginBottom: 4, marginLeft: 4 },
   bubble: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: color.bubbleTheirs,
+    borderRadius: 20,
+    borderBottomLeftRadius: 6,
+    paddingHorizontal: space.rowY,
+    paddingVertical: 11,
   },
-  bubbleMine: { backgroundColor: 'rgba(255,212,92,0.15)', borderColor: 'rgba(255,212,92,0.35)' },
-  bubbleText: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 20 },
-  bubbleTextMine: { color: '#fff' },
+  bubbleMine: {
+    backgroundColor: color.bubbleMine,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 6,
+  },
+  bubbleText: { ...typeScale.body, lineHeight: 21 },
+  bubbleTextMine: { color: color.bubbleMineText },
   deleteBtn: {
     width: 32,
     height: 32,
@@ -503,54 +507,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  mention: { color: '#ffd45c', fontWeight: '600' },
+  mention: { color: color.text, fontWeight: '600' },
   composer: {
-    paddingTop: 10,
+    paddingTop: space.gap,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    gap: 8,
+    borderTopColor: color.line,
+    gap: space.gap,
   },
-  composerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  mentionPicker: {
-    backgroundColor: '#141414',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    overflow: 'hidden',
-  },
-  mentionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  mentionAvatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#222' },
+  composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.gap },
+  mentionPicker: { backgroundColor: color.fieldFill, borderRadius: radius.field, overflow: 'hidden' },
+  mentionRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch, paddingHorizontal: space.rowY },
+  mentionAvatar: { width: 28, height: 28, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   mentionMeta: { flex: 1, minWidth: 0 },
-  mentionName: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  mentionRole: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 1 },
+  mentionName: { ...typeScale.rowTitle },
+  mentionRole: { ...typeScale.caption, marginTop: 1 },
   input: {
+    ...typeScale.body,
     flex: 1,
-    minHeight: 44,
+    minHeight: size.touch,
     maxHeight: 120,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 15,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.cardPad,
+    paddingVertical: space.gap,
+    color: color.text,
   },
   sendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#ffd45c',
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
