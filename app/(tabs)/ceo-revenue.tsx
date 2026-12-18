@@ -16,6 +16,7 @@ import { ICON_STROKE } from '@/lib/iconTheme'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
 import { useCeoAccess } from '@/lib/useCeoAccess'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 import { formatCeoMrr } from '@/lib/ceoPlatformMetrics'
 
 type SubscriptionBreakdown = {
@@ -132,7 +133,7 @@ export default function CeoRevenueScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -141,7 +142,7 @@ export default function CeoRevenueScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -155,11 +156,11 @@ export default function CeoRevenueScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
-      <Text style={styles.kicker}>PLATFORM</Text>
+      <Text style={styles.kicker}>Platform</Text>
       <Text style={styles.title}>Monthly revenue</Text>
       <Text style={styles.subtitle}>
         Paying MRR is money confirmed by Stripe or RevenueCat. Trials and voucher access are counted
@@ -174,16 +175,16 @@ export default function CeoRevenueScreen() {
 
       {loading && !mrr ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#ffd45c" />
+          <ActivityIndicator color={color.textOnGlass} />
         </View>
       ) : null}
 
       <ScrollView
-        style={{ flex: 1, marginBottom: tabBarInset + 12 }}
+        style={{ flex: 1, marginBottom: tabBarInset + space.group }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffd45c" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={color.textOnGlass} />
         }
       >
         {mrr ? (
@@ -247,104 +248,56 @@ export default function CeoRevenueScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#ffd45c',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 8 },
-  subtitle: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 19, marginBottom: 12 },
-  hintBox: {
-    backgroundColor: 'rgba(255,212,92,0.08)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.2)',
-  },
-  hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
-  listPad: { paddingVertical: 24 },
-  scrollContent: { paddingBottom: 48 },
-  heroGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  heroCard: {
-    width: '48%',
-    flexGrow: 1,
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  heroCardAccent: { borderColor: 'rgba(255,212,92,0.22)' },
-  heroLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-    marginBottom: 6,
-  },
-  heroValue: { fontSize: 28, fontWeight: '900', color: '#ffd45c' },
-  heroValueSm: { fontSize: 22, fontWeight: '800', color: '#ffffff' },
-  breakdownCard: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  breakdownTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
-    marginBottom: 12,
-  },
+  safe: { flex: 1, backgroundColor: color.ground, paddingHorizontal: space.screenX },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch, alignSelf: 'flex-start' },
+  backText: { ...typeScale.button, color: color.text },
+  kicker: { ...typeScale.label, marginBottom: space.gap },
+  title: { ...typeScale.screenTitle, marginBottom: space.gap },
+  subtitle: { ...typeScale.caption, marginBottom: space.group },
+  hintBox: { marginBottom: space.group },
+  hintText: typeScale.caption,
+  listPad: { paddingVertical: space.section },
+  scrollContent: { paddingBottom: space.sectionBreak },
+  heroGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.group, marginBottom: space.section },
+  heroCard: { width: '48%', flexGrow: 1, paddingVertical: space.rowY },
+  heroCardAccent: {},
+  heroLabel: { ...typeScale.label, marginBottom: space.gap },
+  heroValue: typeScale.hero,
+  heroValueSm: typeScale.metric,
+  breakdownCard: { marginBottom: space.section },
+  breakdownTitle: { ...typeScale.label, marginBottom: space.group },
   planRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 10,
+    gap: space.group,
+    paddingVertical: space.rowY,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: color.line,
   },
   planLeft: { flex: 1, minWidth: 0 },
-  planLabel: { fontSize: 15, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
-  planPrice: { fontSize: 11, color: 'rgba(255,255,255,0.32)', marginTop: 3 },
+  planLabel: typeScale.rowTitle,
+  planPrice: { ...typeScale.caption, marginTop: space.gap },
   planRight: { alignItems: 'flex-end' },
-  planUsers: { fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  planRev: { fontSize: 14, fontWeight: '800', color: '#ffffff', marginTop: 4 },
+  planUsers: typeScale.caption,
+  planRev: { ...typeScale.rowTitle, marginTop: space.gap },
   subtotalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 12,
-    paddingTop: 12,
+    marginTop: space.group,
+    paddingTop: space.group,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: color.line,
   },
-  subtotalLabel: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
-  subtotalValue: { fontSize: 14, fontWeight: '800', color: '#ffd45c' },
-  infoCard: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 16,
-  },
-  infoText: { fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  linkOut: { paddingVertical: 14, marginBottom: 8 },
-  linkOutText: { fontSize: 14, fontWeight: '600', color: '#ffd45c' },
-  empty: { color: 'rgba(255,255,255,0.35)', fontSize: 14, textAlign: 'center', marginTop: 24 },
-  deniedTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
-  deniedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },
+  subtotalLabel: typeScale.caption,
+  subtotalValue: typeScale.rowTitle,
+  infoCard: { marginBottom: space.section },
+  infoText: typeScale.caption,
+  linkOut: { minHeight: size.touch, justifyContent: 'center', marginBottom: space.gap },
+  linkOutText: { ...typeScale.button, color: color.text },
+  empty: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center', marginTop: space.section },
+  deniedTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  deniedSub: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
 })
