@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   View,
   Text,
@@ -8,7 +8,12 @@ import {
   Modal,
   ActivityIndicator,
   Alert,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from 'react-native'
+import { ChevronDown } from 'lucide-react-native'
+import { ICON_STROKE } from '@/lib/iconTheme'
 import { supabase } from '@/lib/supabase'
 import {
   budgetVarianceTone,
@@ -46,12 +51,19 @@ import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { Field } from '@/components/ui/Field'
 import { GlassCard } from '@/components/ui/GlassCard'
-import { PillButton } from '@/components/ui/PillButton'
-import { SectionLabel } from '@/components/ui/SectionLabel'
 import { Segmented } from '@/components/ui/Segmented'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
-type BudgetSection = 'summary' | 'costs' | 'receipts' | 'targets'
+type BudgetSection = 'summary' | 'costs' | 'hours' | 'receipts' | 'targets'
+type CostCardId = 'crew' | 'equipment' | 'other'
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true)
+}
+
+function animateCostCard() {
+  LayoutAnimation.configureNext(LayoutAnimation.create(200, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity))
+}
 type SummaryView = 'forecast' | 'current' | 'wrap'
 
 const budgetSectionByProject = new Map<string, BudgetSection>()
@@ -119,13 +131,97 @@ function MoneyRow({ label, value, strong, valueStyle }: { label: string; value: 
   )
 }
 
-function CostHeading({ label, amount }: { label: string; amount: string }) {
-  return (
-    <View style={styles.costHead}>
-      <View style={styles.costLabel}>
-        <SectionLabel label={label} />
+function countLabel(count: number, singular: string, plural: string) {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+function expenseParts(label: string): { title: string; category: string | null } {
+  const trimmed = label.trim()
+  if (!trimmed) return { title: 'Expense', category: null }
+  const presets = [...PRESETS].sort((a, b) => b.length - a.length)
+  for (const preset of presets) {
+    if (trimmed === preset) return { title: preset, category: null }
+    if (trimmed.startsWith(preset)) {
+      const name = trimmed.slice(preset.length).trim()
+      if (name) return { title: name, category: preset }
+    }
+  }
+  return { title: trimmed, category: null }
+}
+
+function CostLine({
+  title,
+  meta,
+  amount,
+  last,
+  onPress,
+}: {
+  title: string
+  meta: string
+  amount: string
+  last: boolean
+  onPress?: () => void
+}) {
+  const body = (
+    <>
+      <View style={styles.costLineCopy}>
+        <Text style={typeScale.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={typeScale.rowMeta}>{meta}</Text>
       </View>
-      <Text style={styles.costAmount}>{amount}</Text>
+      <Text style={styles.costLineAmount}>{amount}</Text>
+    </>
+  )
+  const rowStyle = [styles.costLine, last ? null : styles.costLineRule]
+  if (!onPress) return <View style={rowStyle}>{body}</View>
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={rowStyle}>
+      {body}
+    </Pressable>
+  )
+}
+
+function CostCard({
+  title,
+  count,
+  amount,
+  expanded,
+  onPress,
+  children,
+}: {
+  title: string
+  count: string
+  amount: string
+  expanded: boolean
+  onPress: () => void
+  children: ReactNode
+}) {
+  return (
+    <View style={styles.costCard}>
+      <View pointerEvents="none" style={styles.costHighlight} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={expanded ? `Collapse ${title}` : title}
+        onPress={onPress}
+        style={styles.costHead}
+      >
+        <View style={styles.costHeadCopy}>
+          <Text style={typeScale.rowTitle} numberOfLines={1}>
+            {title}
+          </Text>
+          <Text style={typeScale.rowMeta}>{count}</Text>
+        </View>
+        <Text style={styles.costSubtotal}>{amount}</Text>
+        <ChevronDown
+          size={20}
+          color={color.textOnGlass}
+          strokeWidth={ICON_STROKE}
+          style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+        />
+      </Pressable>
+      {expanded ? <View style={styles.costBody}>{children}</View> : null}
     </View>
   )
 }
@@ -141,13 +237,6 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
   const [members, setMembers] = useState<CrewSpendMemberRow[]>([])
   const [equipmentRows, setEquipmentRows] = useState<EquipmentSpendRow[]>([])
   const [deletedLineIds, setDeletedLineIds] = useState<string[]>([])
-  const [equipmentOpen, setEquipmentOpen] = useState(false)
-  const [crewOpen, setCrewOpen] = useState(false)
-  const [otherOpen, setOtherOpen] = useState(false)
-  const [targetsOpen, setTargetsOpen] = useState(true)
-  const [forecastOpen, setForecastOpen] = useState(true)
-  const [currentOpen, setCurrentOpen] = useState(true)
-  const [wrapOpen, setWrapOpen] = useState(true)
   const [sheetEntries, setSheetEntries] = useState<TimesheetHourEntry[]>([])
   const [usingOfflinePack, setUsingOfflinePack] = useState(false)
   const [packDownloadedAt, setPackDownloadedAt] = useState<string | null>(null)
@@ -157,6 +246,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
   const [section, setSection] = useState<BudgetSection>(() => budgetSectionByProject.get(projectId) ?? 'summary')
   const [summaryView, setSummaryView] = useState<SummaryView>('forecast')
   const [expenseEditorId, setExpenseEditorId] = useState<string | null>(null)
+  const [openCost, setOpenCost] = useState<CostCardId | null>(null)
 
   const applyPack = useCallback(
     (pack: OfflinePack) => {
@@ -521,9 +611,13 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
     void load()
   }
 
+  const toggleCost = (id: CostCardId) => {
+    animateCostCard()
+    setOpenCost((current) => (current === id ? null : id))
+  }
+
   const addLine = (label?: string) => {
     if (usingOfflinePack) return null
-    setOtherOpen(true)
     const id = `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
     const nextSort = lines.length ? Math.max(...lines.map((l) => l.sort_order)) + 1 : 0
     setLines((prev) => [
@@ -575,28 +669,34 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
 
   return (
     <>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
-        {packMissingBudget ? (
-          <Text style={styles.missing}>This copy has no budget. Connect and tap Update on Overview.</Text>
-        ) : null}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.chips}
-          contentContainerStyle={styles.chipRow}
-        >
-          {(
-            [
-              ['summary', 'Summary'],
-              ['costs', 'Costs'],
-              ['receipts', 'Receipts'],
-              ['targets', 'Targets'],
-            ] as const
-          ).map(([value, label]) => (
-            <Chip key={value} label={label} selected={section === value} onPress={() => selectSection(value)} />
-          ))}
-        </ScrollView>
+      <View style={styles.screen}>
+        <View style={styles.pinned}>
+          {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
+          {packMissingBudget ? (
+            <Text style={styles.missing}>This copy has no budget. Connect and tap Update on Overview.</Text>
+          ) : null}
+          <View style={styles.chipBar}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chips}
+              contentContainerStyle={styles.chipRow}
+            >
+              {(
+                [
+                  ['summary', 'Summary'],
+                  ['costs', 'Costs'],
+                  ['hours', 'Hours'],
+                  ['receipts', 'Receipts'],
+                  ['targets', 'Targets'],
+                ] as const
+              ).map(([value, label]) => (
+                <Chip key={value} label={label} selected={section === value} onPress={() => selectSection(value)} />
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 
         <View style={section === 'summary' ? null : styles.hidden}>
           <GlassCard>
@@ -719,83 +819,109 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           />
         </View>
 
-        <View style={section === 'costs' ? null : styles.hidden}>
+        <View style={section === 'costs' ? styles.costList : styles.hidden}>
           {!hideCrewBudgeting ? (
-            <View>
-              <CostHeading label="Crew" amount={formatMoneyAmount(crewAuto.total, currency)} />
+            <CostCard
+              title="Crew"
+              count={countLabel(crewAuto.lines.length, 'person', 'people')}
+              amount={formatMoneyAmount(crewAuto.total, currency)}
+              expanded={openCost === 'crew'}
+              onPress={() => toggleCost('crew')}
+            >
+              <Text style={typeScale.caption}>
+                Booked days × day rate until hours are logged, then the timesheet counts.
+              </Text>
               {crew.currenciesMixed ? <Text style={styles.warn}>Mixed currencies. Totals may be off.</Text> : null}
-              <Text style={styles.note}>Booked days × day rate until hours are logged, then the timesheet counts.</Text>
               {crewAuto.lines.length === 0 ? (
-                <Text style={styles.note}>No booked days or rates yet.</Text>
+                <Text style={typeScale.caption}>No booked days or rates yet.</Text>
               ) : (
-                crewAuto.lines.map((ln) => (
-                  <View key={ln.profileIdKey} style={styles.plainRow}>
-                    <Text style={styles.rowTitle}>{ln.displayName}</Text>
-                    <View style={styles.rowDetail}>
-                      <Text style={styles.rowMeta}>
-                        {(ln.dayUnits % 1 === 0 ? String(ln.dayUnits) : ln.dayUnits.toFixed(1)) + 'd equiv'}
-                        {ln.halfDayRate != null && ln.halfDayRate > 0
+                <View>
+                  {crewAuto.lines.map((ln, index) => (
+                    <CostLine
+                      key={ln.profileIdKey}
+                      title={ln.displayName}
+                      meta={
+                        (ln.dayUnits % 1 === 0 ? String(ln.dayUnits) : ln.dayUnits.toFixed(1)) +
+                        'd equiv' +
+                        (ln.halfDayRate != null && ln.halfDayRate > 0
                           ? ` · day ${formatMoneyAmount(ln.dayRate, currency)} / half ${formatMoneyAmount(ln.halfDayRate, currency)}`
-                          : ` · ${formatMoneyAmount(ln.dayRate, currency)} day`}
-                      </Text>
-                      <Text style={styles.rowAmount}>{formatMoneyAmount(ln.subtotal, currency)}</Text>
-                    </View>
-                  </View>
-                ))
+                          : ` · ${formatMoneyAmount(ln.dayRate, currency)} day`)
+                      }
+                      amount={formatMoneyAmount(ln.subtotal, currency)}
+                      last={index === crewAuto.lines.length - 1}
+                    />
+                  ))}
+                </View>
               )}
-            </View>
+            </CostCard>
           ) : null}
+          <CostCard
+            title="Equipment"
+            count={countLabel(equipment.lines.length, 'item', 'items')}
+            amount={formatMoneyAmount(equipment.total, currency)}
+            expanded={openCost === 'equipment'}
+            onPress={() => toggleCost('equipment')}
+          >
+            <Text style={typeScale.caption}>Kit qty × price. Edit prices on Equipment.</Text>
+            {equipmentPeriod ? <Text style={typeScale.caption}>Rental: {equipmentPeriod}</Text> : null}
+            {equipment.lines.length === 0 ? (
+              <Text style={typeScale.caption}>No priced kit items yet.</Text>
+            ) : (
+              <View>
+                {equipment.lines.map((ln, index) => (
+                  <CostLine
+                    key={ln.id}
+                    title={ln.displayName}
+                    meta={
+                      `${ln.qty} × ${formatMoneyAmount(ln.unitPrice, currency)}` +
+                      (ln.period && ln.period !== equipmentPeriod ? ` · ${ln.period}` : '')
+                    }
+                    amount={formatMoneyAmount(ln.subtotal, currency)}
+                    last={index === equipment.lines.length - 1}
+                  />
+                ))}
+              </View>
+            )}
+          </CostCard>
+          <CostCard
+            title="Other expenses"
+            count={countLabel(lines.length, 'item', 'items')}
+            amount={formatMoneyAmount(otherPlanned, currency)}
+            expanded={openCost === 'other'}
+            onPress={() => toggleCost('other')}
+          >
+            <Text style={typeScale.caption}>Catering, travel, and the rest. Kit is already in Equipment.</Text>
+            {lines.length > 0 ? (
+              <View>
+                {lines.map((line, index) => {
+                  const parts = expenseParts(line.label)
+                  const actual = formatMoneyAmount(parseMoneyInput(line.spentStr) ?? 0, currency)
+                  return (
+                    <CostLine
+                      key={line.id}
+                      title={parts.title}
+                      meta={parts.category ? `${parts.category} · Actual ${actual}` : `Actual ${actual}`}
+                      amount={formatMoneyAmount(parseMoneyInput(line.plannedStr) ?? 0, currency)}
+                      last={index === lines.length - 1}
+                      onPress={() => setExpenseEditorId(line.id)}
+                    />
+                  )
+                })}
+              </View>
+            ) : null}
+            <Button
+              label="Add expense"
+              variant="secondary"
+              accessibilityLabel="Add expense"
+              onPress={() => openExpense()}
+            />
+          </CostCard>
+        </View>
 
+        <View style={section === 'hours' ? null : styles.hidden}>
           {!hideCrewBudgeting && !usingOfflinePack ? (
             <ProjectTimesheetPanel projectId={projectId} scope="company" onEntriesChange={setSheetEntries} />
           ) : null}
-
-          <View>
-            <CostHeading label="Equipment" amount={formatMoneyAmount(equipment.total, currency)} />
-            {equipmentPeriod ? <Text style={styles.note}>Rental: {equipmentPeriod}</Text> : null}
-            <Text style={styles.note}>Kit qty × price. Edit prices on Equipment.</Text>
-            {equipment.lines.length === 0 ? (
-              <Text style={styles.note}>No priced kit items yet.</Text>
-            ) : (
-              equipment.lines.map((ln) => (
-                <View key={ln.id} style={styles.plainRow}>
-                  <Text style={styles.rowTitle}>{ln.displayName}</Text>
-                  <View style={styles.rowDetail}>
-                    <Text style={styles.rowMeta}>
-                      {ln.qty} × {formatMoneyAmount(ln.unitPrice, currency)}
-                      {ln.period && ln.period !== equipmentPeriod ? ` · ${ln.period}` : ''}
-                    </Text>
-                    <Text style={styles.rowAmount}>{formatMoneyAmount(ln.subtotal, currency)}</Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </View>
-
-          <View>
-            <CostHeading label="Other expenses" amount={formatMoneyAmount(otherPlanned, currency)} />
-            <Text style={styles.note}>Catering, travel, and the rest. Kit is already in Equipment.</Text>
-            <View style={styles.addExpense}>
-              <PillButton label="Add expense" onPress={() => openExpense()} accessibilityLabel="Add expense" />
-            </View>
-            {lines.map((line) => (
-              <Pressable
-                key={line.id}
-                accessibilityRole="button"
-                accessibilityLabel={line.label.trim() || 'Expense'}
-                onPress={() => setExpenseEditorId(line.id)}
-                style={styles.plainRow}
-              >
-                <Text style={styles.rowTitle}>{line.label.trim() || 'Expense'}</Text>
-                <View style={styles.rowDetail}>
-                  <Text style={styles.rowMeta}>
-                    Planned {formatMoneyAmount(parseMoneyInput(line.plannedStr) ?? 0, currency)} · Actual{' '}
-                    {formatMoneyAmount(parseMoneyInput(line.spentStr) ?? 0, currency)}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
         </View>
 
         <View style={section === 'receipts' ? null : styles.hidden}>
@@ -846,7 +972,8 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
             ) : null}
           </View>
         </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
 
       <Modal
         visible={editingLine != null}
@@ -940,18 +1067,21 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  pinned: { backgroundColor: color.ground },
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
   center: { flex: 1, paddingVertical: 40, alignItems: 'center' },
   hidden: { display: 'none', height: 0, overflow: 'hidden' },
-  chips: { flexGrow: 0, height: 34, marginBottom: space.group },
+  chipBar: { backgroundColor: color.ground, paddingBottom: space.group },
+  chips: { flexGrow: 0, height: 34, backgroundColor: color.ground },
   chipRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
   missing: { ...typeScale.caption, marginBottom: space.group },
   lead: { ...typeScale.caption, marginTop: space.section, marginBottom: space.group },
   exportBtn: { marginTop: space.group },
   hero: { ...typeScale.heroLarge, marginTop: space.section },
   note: { ...typeScale.caption, marginTop: space.group },
-  warn: { ...typeScale.caption, color: color.warn, marginTop: space.group },
+  warn: { ...typeScale.caption, color: color.warn },
   moneyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -967,21 +1097,43 @@ const styles = StyleSheet.create({
   moneyValue: { ...typeScale.rowTitle },
   pos: { color: color.good },
   neg: { color: color.warn },
-  costHead: { flexDirection: 'row', alignItems: 'flex-end', gap: space.group },
-  costLabel: { flex: 1 },
-  costAmount: { ...typeScale.rowTitle, marginBottom: 2 },
-  addExpense: { alignItems: 'flex-start', marginTop: space.group },
-  plainRow: {
-    gap: space.gap / 2,
-    paddingVertical: space.group,
-    borderTopWidth: 1,
-    borderTopColor: color.lineOnGlass,
-    marginTop: space.group,
+  costList: { gap: space.group },
+  costCard: {
+    backgroundColor: color.glassFill,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    borderRadius: radius.block,
+    padding: 14,
+    overflow: 'hidden',
   },
-  rowTitle: { ...typeScale.rowTitle },
-  rowDetail: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group },
-  rowMeta: { ...typeScale.rowMeta, flex: 1 },
-  rowAmount: { ...typeScale.rowTitle },
+  costHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: color.glassHighlight,
+  },
+  costHead: { flexDirection: 'row', alignItems: 'center', gap: space.group, minHeight: size.touch },
+  costHeadCopy: { flex: 1, minWidth: 0 },
+  costSubtotal: { ...typeScale.rowTitle, fontVariant: ['tabular-nums'] },
+  costBody: {
+    marginTop: space.group,
+    paddingTop: space.group,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.lineOnGlass,
+    gap: space.group,
+  },
+  costLine: {
+    minHeight: size.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingVertical: space.rowY,
+  },
+  costLineRule: { borderBottomWidth: 1, borderBottomColor: color.lineOnGlass },
+  costLineCopy: { flex: 1, minWidth: 0, gap: 3 },
+  costLineAmount: { ...typeScale.rowTitle, fontVariant: ['tabular-nums'] },
   targetFields: { gap: space.section },
   sheetBackdrop: {
     flex: 1,
