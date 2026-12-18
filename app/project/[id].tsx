@@ -1472,7 +1472,7 @@ export default function ProjectWorkspaceScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   keyboardWrap: { flex: 1 },
-  bodyWrap: { flex: 1, paddingHorizontal: space.screenX },
+  bodyWrap: { flex: 1, paddingHorizontal: space.screenX, paddingTop: space.screenX },
   flexFill: { flex: 1 },
   flexTabInner: { flex: 1, minHeight: 0 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
