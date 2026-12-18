@@ -55,6 +55,7 @@ import {
   storeCurrencyRegionHint,
 } from '@/lib/revenuecat/storeProductPrice'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 const HEADER_IMAGE = require('@/assets/header_image.jpg')
 
@@ -420,7 +421,7 @@ export default function PaywallScreen() {
               style={styles.closeBtn}
               accessibilityLabel="Close"
             >
-              <X size={22} color="#ffffff" strokeWidth={ICON_STROKE} />
+              <X size={22} color={color.text} strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           </View>
 
@@ -429,7 +430,7 @@ export default function PaywallScreen() {
           <View style={styles.featureList}>
             {copy.features.map((line) => (
               <View key={line} style={styles.featureRow}>
-                <Check size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                <Check size={18} color={color.good} strokeWidth={ICON_STROKE} />
                 <Text style={styles.featureText}>{line}</Text>
               </View>
             ))}
@@ -440,7 +441,7 @@ export default function PaywallScreen() {
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
         {sheetLoading ? (
           <View style={styles.sheetCentered}>
-            <ActivityIndicator color="#0a0a0a" />
+            <ActivityIndicator color={color.textOnGlass} />
             <Text style={styles.sheetMuted}>Loading plans from the App Store…</Text>
           </View>
         ) : displayError ? (
@@ -516,6 +517,7 @@ export default function PaywallScreen() {
             <View style={styles.legalLinks}>
               <SubscriptionLegalLinks
                 layout="stack"
+                variant="dark"
                 onRestore={() => void restore()}
                 restoring={restoring}
               />
@@ -538,174 +540,100 @@ export default function PaywallScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0a0a' },
+  root: { flex: 1, backgroundColor: color.ground },
   hero: { width: '100%', justifyContent: 'flex-end' },
-  heroContent: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 22, paddingBottom: 22 },
+  heroContent: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.screenX, paddingBottom: space.section },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 18,
+    marginBottom: space.section,
   },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandLogo: {
-    color: '#ffffff',
-    fontSize: 28,
-    fontWeight: '800',
-    letterSpacing: 3,
-  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.group },
+  brandLogo: typeScale.screenTitle,
   proBadge: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    backgroundColor: color.selectedFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.gap,
+    minHeight: 24,
+    justifyContent: 'center',
   },
-  proBadgeText: { color: '#0a0a0a', fontSize: 11, fontWeight: '800' },
+  proBadgeText: typeScale.tag,
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.35)',
   },
-  headline: {
-    color: '#ffd45c',
-    fontSize: 30,
-    fontWeight: '800',
-    lineHeight: 36,
-    marginBottom: 16,
-  },
-  featureList: { gap: 10 },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  featureText: { color: '#ffffff', fontSize: 15, fontWeight: '500', flex: 1 },
-  sheet: {
-    flex: 1,
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -20,
-    overflow: 'hidden',
-  },
-  sheetScroll: { paddingHorizontal: 22, paddingTop: 22, paddingBottom: 24 },
+  headline: { ...typeScale.hero, marginBottom: space.section },
+  featureList: { gap: space.group },
+  featureRow: { flexDirection: 'row', alignItems: 'center', gap: space.group },
+  featureText: { ...typeScale.rowTitle, flex: 1 },
+  sheet: { flex: 1, backgroundColor: color.ground },
+  sheetScroll: { paddingHorizontal: space.screenX, paddingTop: space.section, paddingBottom: space.section },
   sheetCentered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 28,
-    gap: 12,
+    padding: space.screenX,
+    gap: space.group,
   },
-  sheetMuted: { color: 'rgba(10,10,10,0.45)', fontSize: 13 },
-  sheetError: { color: '#b91c1c', fontSize: 13, textAlign: 'center', lineHeight: 18 },
+  sheetMuted: typeScale.rowMeta,
+  sheetError: { ...typeScale.rowMeta, color: color.warn, textAlign: 'center' },
   retryBtn: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(10,10,10,0.15)',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+    minHeight: size.touch,
+    paddingHorizontal: space.cardPad,
+    justifyContent: 'center',
   },
-  retryBtnText: { color: '#0a0a0a', fontWeight: '700', fontSize: 14 },
-  trialLine: {
-    color: 'rgba(10,10,10,0.45)',
-    fontSize: 12,
-    lineHeight: 17,
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  trialStrong: { color: '#0a0a0a', fontWeight: '700' },
+  retryBtnText: { ...typeScale.pillButton, color: color.onAccent },
+  trialLine: { ...typeScale.caption, textAlign: 'center', marginBottom: space.section },
+  trialStrong: { color: color.text, fontWeight: '600' },
   planCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(10,10,10,0.12)',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 10,
-    backgroundColor: '#ffffff',
+    borderRadius: radius.block,
+    paddingHorizontal: space.cardPad,
+    paddingVertical: space.rowY,
+    marginBottom: space.group,
+    backgroundColor: color.fieldFill,
+    minHeight: size.touch,
   },
-  planCardSelected: {
-    borderColor: '#ffd45c',
-    borderWidth: 2,
-    shadowColor: '#ffd45c',
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  planCardLeft: { flex: 1, paddingRight: 8 },
-  planCardTitle: { color: '#0a0a0a', fontSize: 16, fontWeight: '800' },
-  planCardLength: { color: 'rgba(10,10,10,0.45)', fontSize: 12, marginTop: 3, fontWeight: '600' },
-  savePill: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#ffd45c',
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginTop: 6,
-  },
-  savePillText: { color: '#0a0a0a', fontSize: 10, fontWeight: '800', letterSpacing: 0.3 },
+  planCardSelected: { backgroundColor: color.selectedFill },
+  planCardLeft: { flex: 1, paddingRight: space.gap },
+  planCardTitle: typeScale.rowTitle,
+  planCardLength: { ...typeScale.caption, marginTop: space.gap },
+  savePill: { alignSelf: 'flex-start', marginTop: space.gap },
+  savePillText: { ...typeScale.caption, color: color.good },
   planCardRight: { alignItems: 'flex-end' },
-  planCardPrice: { color: '#0a0a0a', fontSize: 20, fontWeight: '800' },
-  planCardSubPrice: { color: 'rgba(10,10,10,0.42)', fontSize: 12, marginTop: 2, fontWeight: '600' },
+  planCardPrice: typeScale.subScreenTitle,
+  planCardSubPrice: { ...typeScale.caption, marginTop: space.gap },
   ctaBtn: {
-    marginTop: 8,
-    backgroundColor: '#ffd45c',
-    borderRadius: 999,
-    paddingVertical: 16,
+    marginTop: space.gap,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   ctaBtnDisabled: { opacity: 0.45 },
-  ctaBtnText: { color: '#0a0a0a', fontSize: 17, fontWeight: '800' },
-  disclosureBox: {
-    marginTop: 4,
-    marginBottom: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(10,10,10,0.08)',
-    backgroundColor: 'rgba(10,10,10,0.03)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    gap: 4,
-  },
-  disclosureTitle: {
-    color: '#0a0a0a',
-    fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  disclosureLine: { color: 'rgba(10,10,10,0.62)', fontSize: 12, lineHeight: 17 },
-  disclosureLabel: { color: '#0a0a0a', fontWeight: '700' },
-  currencyHint: {
-    color: 'rgba(10,10,10,0.42)',
-    fontSize: 11,
-    lineHeight: 16,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-  legal: {
-    color: 'rgba(10,10,10,0.38)',
-    fontSize: 11,
-    lineHeight: 16,
-    marginTop: 14,
-    textAlign: 'center',
-  },
-  legalLinks: {
-    marginTop: 14,
-    marginBottom: 4,
-  },
+  ctaBtnText: { ...typeScale.button, color: color.onAccent },
+  disclosureBox: { marginTop: space.gap, marginBottom: space.gap, gap: space.gap },
+  disclosureTitle: { ...typeScale.label, marginBottom: space.gap },
+  disclosureLine: typeScale.caption,
+  disclosureLabel: { ...typeScale.caption, color: color.text },
+  currencyHint: { ...typeScale.caption, marginTop: space.group, textAlign: 'center' },
+  legal: { ...typeScale.caption, marginTop: space.section, textAlign: 'center' },
+  legalLinks: { marginTop: space.section, marginBottom: space.gap },
   loginBtn: {
     alignSelf: 'center',
-    marginTop: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    marginTop: space.section,
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.section,
   },
-  loginLink: {
-    color: 'rgba(10,10,10,0.55)',
-    fontSize: 15,
-    textAlign: 'center',
-    fontWeight: '500',
-  },
+  loginLink: { ...typeScale.rowTitle, textAlign: 'center' },
 })
