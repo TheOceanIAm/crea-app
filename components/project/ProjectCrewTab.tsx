@@ -34,6 +34,7 @@ import {
 import { CrewMemberBookedDaysCalendar } from '@/components/project/CrewMemberBookedDaysCalendar'
 import { crewDisplayRole } from '@/lib/jobApplicationRole'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   OFFLINE_READ_ONLY_MESSAGE,
   OFFLINE_READ_ONLY_TITLE,
@@ -1105,7 +1106,7 @@ export function ProjectCrewTab({
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -1175,7 +1176,7 @@ export function ProjectCrewTab({
                     : 'Workspace mode: add external crew manually without requiring a CREA account.'}
                 </Text>
                 <TouchableOpacity style={[styles.addBtnWide, busy && styles.dim]} onPress={() => setModalOpen(true)}>
-                  <Text style={styles.addBtnText}>ADD CREW</Text>
+                  <Text style={styles.addBtnText}>Add crew</Text>
                 </TouchableOpacity>
               </>
             ) : null
@@ -1201,7 +1202,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={styles.crewSearchInput}
                     placeholder="Type a name…"
-                    placeholderTextColor="rgba(255,255,255,0.25)"
+                    placeholderTextColor={color.textMuted}
                     value={crewSearch}
                     onChangeText={setCrewSearch}
                     autoCapitalize="words"
@@ -1214,7 +1215,7 @@ export function ProjectCrewTab({
                     onBlur={scheduleCloseCrewDropdown}
                   />
                   {crewSearchLoading && proFeaturesEnabled ? (
-                    <ActivityIndicator style={styles.inputSpinner} color="#ffd45c" size="small" />
+                    <ActivityIndicator style={styles.inputSpinner} color={color.text} size="small" />
                   ) : null}
                 </View>
                 {proFeaturesEnabled && crewDropdownOpen && crewSearch.trim().length >= 2 ? (
@@ -1347,7 +1348,7 @@ export function ProjectCrewTab({
                   accessibilityRole="button"
                   accessibilityLabel="Delete crew member"
                 >
-                  <Trash2 size={20} color="#fff" strokeWidth={ICON_STROKE} />
+                  <Trash2 size={20} color={color.text} strokeWidth={ICON_STROKE} />
                   <Text style={styles.swipeDeleteLabel}>Delete</Text>
                 </TouchableOpacity>
               </View>
@@ -1375,21 +1376,21 @@ export function ProjectCrewTab({
             <TextInput
               style={styles.modalInput}
               placeholder="Name"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualName}
               onChangeText={setManualName}
             />
             <TextInput
               style={styles.modalInput}
               placeholder="Role (e.g. Gaffer)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualRole}
               onChangeText={setManualRole}
             />
             <TextInput
               style={styles.modalInput}
               placeholder="Email (needed to invite to Crea)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualEmail}
               onChangeText={setManualEmail}
               autoCapitalize="none"
@@ -1398,7 +1399,7 @@ export function ProjectCrewTab({
             <TextInput
               style={styles.modalInput}
               placeholder="Phone (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualPhone}
               onChangeText={setManualPhone}
               keyboardType="phone-pad"
@@ -1406,7 +1407,7 @@ export function ProjectCrewTab({
             <TextInput
               style={styles.modalInput}
               placeholder="Day rate € (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualDayRate}
               onChangeText={setManualDayRate}
               keyboardType="decimal-pad"
@@ -1414,7 +1415,7 @@ export function ProjectCrewTab({
             <TextInput
               style={styles.modalInput}
               placeholder="Half-day rate € (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               value={manualHalfDayRate}
               onChangeText={setManualHalfDayRate}
               keyboardType="decimal-pad"
@@ -1541,7 +1542,7 @@ export function ProjectCrewTab({
                     </Text>
                     <ChevronDown
                       size={20}
-                      color="rgba(255,255,255,0.55)"
+                      color={color.textOnGlass}
                       strokeWidth={ICON_STROKE}
                       style={{
                         transform: [{ rotate: shootDatesEditorOpen ? '180deg' : '0deg' }],
@@ -1588,21 +1589,21 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personName}
                   onChangeText={setPersonName}
                 />
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Role"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personRole}
                   onChangeText={setPersonRole}
                 />
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Email"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personEmail}
                   onChangeText={setPersonEmail}
                   autoCapitalize="none"
@@ -1611,7 +1612,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Phone"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personPhone}
                   onChangeText={setPersonPhone}
                   keyboardType="phone-pad"
@@ -1619,7 +1620,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Day rate €"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personDayRate}
                   onChangeText={setPersonDayRate}
                   keyboardType="decimal-pad"
@@ -1627,7 +1628,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Half-day rate € (optional)"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personHalfDayRate}
                   onChangeText={setPersonHalfDayRate}
                   keyboardType="decimal-pad"
@@ -1699,7 +1700,7 @@ export function ProjectCrewTab({
                           </Text>
                           <ChevronDown
                             size={20}
-                            color="rgba(255,255,255,0.55)"
+                            color={color.textOnGlass}
                             strokeWidth={ICON_STROKE}
                             style={{
                               transform: [{ rotate: shootDatesEditorOpen ? '180deg' : '0deg' }],
@@ -1753,7 +1754,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={[styles.modalInput, !canEditPersonFields && styles.modalInputLocked]}
                   placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personName}
                   onChangeText={setPersonName}
                   editable={canEditPersonFields}
@@ -1826,7 +1827,7 @@ export function ProjectCrewTab({
                       !canEditProjectContactFields && styles.modalInputLocked,
                     ]}
                     placeholder="Contact person / note for crew…"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactLabel}
                     onChangeText={setProjectContactLabel}
                     multiline
@@ -1836,7 +1837,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={[styles.modalInput, !canEditProjectContactFields && styles.modalInputLocked]}
                     placeholder="Email for this job"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactEmail}
                     onChangeText={setProjectContactEmail}
                     autoCapitalize="none"
@@ -1846,7 +1847,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={[styles.modalInput, !canEditProjectContactFields && styles.modalInputLocked]}
                     placeholder="Phone for this job"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactPhone}
                     onChangeText={setProjectContactPhone}
                     keyboardType="phone-pad"
@@ -1898,45 +1899,42 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 32 },
   center: { paddingVertical: 40, alignItems: 'center' },
   label: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    ...typeScale.caption,
     marginBottom: 8,
     marginTop: 8,
   },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 12 },
-  hintTight: { fontSize: 12, color: 'rgba(255,255,255,0.32)', marginBottom: 14, lineHeight: 17 },
-  proHint: { fontSize: 12, color: '#ffd45c', marginBottom: 10, fontWeight: '700' },
+  hint: { ...typeScale.caption, marginBottom: 12 },
+  hintTight: { ...typeScale.caption, marginBottom: 14, lineHeight: 17 },
+  proHint: { ...typeScale.caption, marginBottom: 10, fontWeight: '700' },
   searchBlock: { marginBottom: 12, position: 'relative', zIndex: 20 },
   searchBlockOpen: { marginBottom: 8 },
   inputWithSpinner: { position: 'relative', width: '100%' },
   crewSearchInput: {
     width: '100%',
     minHeight: 48,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 12,
     paddingRight: 40,
-    color: '#fff',
-    fontSize: 15,
+    color: color.text,
+    ...typeScale.body,
   },
   inputSpinner: { position: 'absolute', right: 14, top: '50%', marginTop: -10 },
   dropdown: {
     marginTop: 6,
     maxHeight: 220,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: color.line,
     overflow: 'hidden',
     elevation: 10,
   },
   dropdownScroll: { maxHeight: 220 },
-  dropdownEmpty: { paddingVertical: 14, paddingHorizontal: 12, fontSize: 13, color: 'rgba(255,255,255,0.45)' },
+  dropdownEmpty: { ...typeScale.rowMeta, paddingVertical: 14, paddingHorizontal: 12 },
   dropdownRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1944,91 +1942,90 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   dropdownAvatarWrap: { width: 36, height: 36 },
-  dropdownAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#222' },
+  dropdownAvatar: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: color.fieldFill },
   dropdownAvatarPh: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dropdownAvatarLetter: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  dropdownName: { flex: 1, fontSize: 15, fontWeight: '600', color: '#fff' },
+  dropdownAvatarLetter: { ...typeScale.rowTitle, fontWeight: '700' },
+  dropdownName: { ...typeScale.body, flex: 1, fontWeight: '600' },
   addExternalBtn: {
-    borderRadius: 12,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     marginBottom: 24,
   },
-  addExternalBtnText: { color: 'rgba(255,255,255,0.85)', fontWeight: '700', fontSize: 14 },
+  addExternalBtnText: { ...typeScale.rowTitle, fontWeight: '700' },
   input: {
     flex: 1,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
+    color: color.text,
+    ...typeScale.body,
   },
   addBtn: {
     paddingHorizontal: 18,
-    borderRadius: 12,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.field,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addBtnText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
+  addBtnText: { ...typeScale.body, fontWeight: '800', color: color.onAccent },
   addBtnWide: {
-    borderRadius: 12,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.field,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     marginBottom: 24,
   },
   dim: { opacity: 0.5 },
-  rowAvatar: { width: 40, height: 40, borderRadius: 20, marginRight: 12, backgroundColor: '#222' },
+  rowAvatar: { width: 40, height: 40, borderRadius: radius.block, marginRight: 12, backgroundColor: color.fieldFill },
   inviteRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,212,92,0.12)' },
-  inviteAvatarLetter: { color: '#ffd45c', fontSize: 16, fontWeight: '800' },
-  invitePending: { fontSize: 12, color: 'rgba(255,212,92,0.7)', marginTop: 2, fontWeight: '600' },
+  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.selectedFill },
+  inviteAvatarLetter: { ...typeScale.rowTitle, fontWeight: '800' },
+  invitePending: { ...typeScale.caption, marginTop: 2, fontWeight: '600' },
   inviteCancelBtn: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: color.line,
   },
-  inviteCancelText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
+  inviteCancelText: { ...typeScale.caption, fontWeight: '700' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   rowText: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '600', color: '#fff' },
-  role: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
+  name: { ...typeScale.rowTitle, fontWeight: '600' },
+  role: { ...typeScale.caption, marginTop: 2 },
   scheduleLine: {
-    fontSize: 11,
-    color: 'rgba(255,212,92,0.75)',
+    ...typeScale.caption,
     marginTop: 6,
     fontWeight: '600',
     lineHeight: 15,
@@ -2039,17 +2036,17 @@ const styles = StyleSheet.create({
   },
   swipeDeleteBtn: {
     flex: 1,
-    backgroundColor: '#b91c1c',
-    borderRadius: 12,
+    backgroundColor: color.warn,
+    borderRadius: radius.field,
     marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
-  swipeDeleteLabel: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  swipeDeleteLabel: { ...typeScale.caption, fontWeight: '700' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    backgroundColor: color.fieldFill,
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
@@ -2059,26 +2056,24 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   modalCard: {
-    backgroundColor: '#111',
-    borderRadius: 16,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     padding: 16,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  modalHint: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 14 },
+  modalTitle: { ...typeScale.metric, fontWeight: '800', marginBottom: 6 },
+  modalHint: { ...typeScale.caption, marginBottom: 14 },
   memberSchedBox: {
     marginBottom: 14,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: color.line,
   },
   modalSectionKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 6,
   },
   bookedForExpandHeader: {
@@ -2091,18 +2086,18 @@ const styles = StyleSheet.create({
   },
   bookedForSummaryText: {
     flex: 1,
-    fontSize: 15,
+    ...typeScale.body,
     fontWeight: '700',
-    color: '#ffd45c',
+    color: color.text,
     lineHeight: 20,
   },
-  modalHintSmall: { fontSize: 11, color: 'rgba(255,255,255,0.38)', marginBottom: 10, lineHeight: 16 },
+  modalHintSmall: { ...typeScale.caption, marginBottom: 10, lineHeight: 16 },
   inviteSection: {
     marginTop: 14,
     marginBottom: 16,
     paddingTop: 14,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: color.line,
   },
   inviteHeaderRow: {
     flexDirection: 'row',
@@ -2112,84 +2107,80 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inviteKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     flex: 1,
   },
   inviteChip: {
-    borderRadius: 999,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  inviteChipText: { color: '#0a0a0a', fontWeight: '800', fontSize: 12 },
+  inviteChipText: { ...typeScale.caption, fontWeight: '800' },
   inviteChipSent: {
-    borderRadius: 999,
-    backgroundColor: 'rgba(52,211,153,0.18)',
+    borderRadius: radius.pill,
+    backgroundColor: color.goodFill,
     borderWidth: 1,
-    borderColor: 'rgba(52,211,153,0.45)',
+    borderColor: color.good,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  inviteChipSentText: { color: '#34d399', fontWeight: '800', fontSize: 12 },
+  inviteChipSentText: { ...typeScale.caption, fontWeight: '800' },
   inviteActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2, marginBottom: 4 },
   inviteActionBtn: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  inviteActionText: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
+  inviteActionText: { ...typeScale.rowMeta, fontWeight: '700' },
   inviteActionBtnMuted: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  inviteActionTextMuted: { color: 'rgba(255,255,255,0.5)', fontWeight: '600', fontSize: 13 },
+  inviteActionTextMuted: { ...typeScale.rowMeta, fontWeight: '600' },
 
   modalSchedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 4 },
   modalGhost: { paddingVertical: 10, paddingHorizontal: 12 },
-  modalGhostText: { color: 'rgba(255,255,255,0.45)', fontWeight: '700', fontSize: 13 },
+  modalGhostText: { ...typeScale.rowMeta, fontWeight: '700' },
   modalInput: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
+    backgroundColor: color.ground,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     marginBottom: 10,
   },
   modalReadonlyBlock: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
+    backgroundColor: color.ground,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 10,
   },
   modalReadonlyLabel: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.38)',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: color.textOnGlass,
     marginBottom: 4,
   },
-  modalReadonlyValue: { fontSize: 14, color: 'rgba(255,255,255,0.88)', fontWeight: '600' },
+  modalReadonlyValue: { ...typeScale.rowTitle, fontWeight: '600' },
   projectContactSection: {
     marginTop: 6,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: color.line,
     marginBottom: 4,
   },
   modalInputMultiline: { minHeight: 72, paddingTop: 10 },
@@ -2198,35 +2189,35 @@ const styles = StyleSheet.create({
   modalCancel: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: color.line,
   },
-  modalCancelText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700' },
+  modalCancelText: { color: color.textOnGlass, fontWeight: '700' },
   modalSave: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.tile,
+    backgroundColor: color.accent,
   },
-  modalSaveText: { color: '#0a0a0a', fontWeight: '800' },
+  modalSaveText: { color: color.onAccent, fontWeight: '800' },
   modalDelete: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: '#b91c1c',
-    backgroundColor: 'rgba(185,28,28,0.15)',
+    borderColor: color.warn,
+    backgroundColor: color.warnFill,
   },
-  modalDeleteText: { color: '#fecaca', fontWeight: '700' },
+  modalDeleteText: { color: color.warn, fontWeight: '700' },
   contactActions: { flexDirection: 'row', gap: 8, marginTop: 4, marginBottom: 8 },
   contactBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: color.line,
     alignItems: 'center',
   },
-  contactBtnText: { color: '#fff', fontWeight: '700' },
+  contactBtnText: { color: color.text, fontWeight: '700' },
 })
