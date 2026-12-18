@@ -594,6 +594,8 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
             accessibilityLabel="Close"
           />
           <View style={styles.modalCard}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -1202,15 +1204,25 @@ const styles = StyleSheet.create({
   filterItemText: { ...typeScale.rowTitle, color: color.textOnGlass },
   filterItemTextOn: { color: color.text },
   addBtnFlex: { flex: 1 },
-  modalRoot: { flex: 1, justifyContent: 'center', padding: space.screenX },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.72)' },
+  modalRoot: { flex: 1, justifyContent: 'flex-end' },
+  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)' },
   modalCard: {
     maxHeight: '86%',
     backgroundColor: color.ground,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: color.line,
-    padding: space.cardPad,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
   modalContent: { gap: space.rowY },
   modalTitle: { ...typeScale.subScreenTitle, marginBottom: space.section },
