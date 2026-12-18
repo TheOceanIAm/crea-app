@@ -17,6 +17,7 @@ import {
   scenesUsingCallSheetLocation,
   unlinkCallSheetLocation,
 } from '@/lib/callSheetLocations'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   locations: CallSheetLocation[]
@@ -87,7 +88,7 @@ export function CallSheetShootLocations({ locations, scenes, editable, onChangeL
                 value={location.name}
                 maxLength={CALL_SHEET_LOCATION_NAME_LIMIT}
                 onChangeText={(value) => onChangeLocations(patchLocation(locations, index, { name: value }))}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
               />
             ) : (
               <Text style={styles.value}>{location.name.trim() || 'Untitled'}</Text>
@@ -100,14 +101,14 @@ export function CallSheetShootLocations({ locations, scenes, editable, onChangeL
                 maxLength={CALL_SHEET_LOCATION_ADDRESS_LIMIT}
                 onChangeText={(value) => onChangeLocations(patchLocation(locations, index, { address: value }))}
                 placeholder="Street, city"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
               />
             ) : (
               <Text style={styles.value}>{location.address.trim() || 'No address'}</Text>
             )}
             {maps ? (
               <TouchableOpacity onPress={() => openMaps(location.address)} accessibilityRole="link">
-                <Text style={styles.maps}>Open in Maps</Text>
+                <Text style={styles.maps}>Apple Maps</Text>
               </TouchableOpacity>
             ) : null}
             {editable || location.notes?.trim() ? <Text style={styles.label}>Notes</Text> : null}
@@ -118,7 +119,7 @@ export function CallSheetShootLocations({ locations, scenes, editable, onChangeL
                 maxLength={CALL_SHEET_LOCATION_NOTES_LIMIT}
                 multiline
                 onChangeText={(value) => onChangeLocations(patchLocation(locations, index, { notes: value }))}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
               />
             ) : location.notes?.trim() ? (
               <Text style={styles.value}>{location.notes}</Text>
@@ -163,33 +164,33 @@ export function shootLocationsPreview(locations: CallSheetLocation[]): string {
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   card: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
+    backgroundColor: color.ground,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     padding: 12,
     gap: 6,
   },
-  main: { color: '#ffd45c', fontSize: 10, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase' },
-  label: { color: 'rgba(255,255,255,0.35)', fontSize: 10, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginTop: 4 },
+  main: { ...typeScale.caption, fontWeight: '800' },
+  label: { ...typeScale.caption, fontWeight: '700', marginTop: 4 },
   input: {
-    backgroundColor: '#111',
-    borderRadius: 10,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
   },
   notes: { minHeight: 64, textAlignVertical: 'top' },
-  value: { color: '#fff', fontSize: 14 },
-  maps: { color: '#ffd45c', fontSize: 13, fontWeight: '800', marginTop: 2 },
+  value: { ...typeScale.rowTitle },
+  maps: { ...typeScale.rowTitle, color: color.text, marginTop: 2 },
   actions: { flexDirection: 'row', gap: 16, marginTop: 4 },
-  action: { color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: '700' },
+  action: { ...typeScale.rowMeta, fontWeight: '700' },
   actionOff: { opacity: 0.3 },
-  add: { alignSelf: 'flex-start', backgroundColor: '#ffd45c', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  add: { alignSelf: 'flex-start', backgroundColor: color.fieldFill, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10 },
   addOff: { opacity: 0.4 },
-  addText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
-  hint: { color: 'rgba(255,255,255,0.45)', fontSize: 12 },
+  addText: { ...typeScale.rowTitle, fontWeight: '800' },
+  hint: { ...typeScale.caption },
 })

@@ -12,6 +12,7 @@ import {
   type CallSheetSceneRow,
 } from '@/lib/callSheet'
 import { callSheetSceneDisplayOrder, callSheetSceneLocationLabel, callSheetShootLocationsEnabled } from '@/lib/callSheetLocations'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 export type CallSheetAdvanceCard = {
   dateLabel: string
@@ -91,7 +92,7 @@ function Line({
         style={styles.input}
         value={value}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.25)"
+        placeholderTextColor={color.textDisabled}
         editable={editable}
         onChangeText={onChange}
       />
@@ -476,49 +477,49 @@ function CastCard({
 const styles = StyleSheet.create({
   wrap: { gap: 10, marginBottom: 10 },
   fold: {
-    backgroundColor: '#111',
-    borderRadius: 14,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     overflow: 'hidden',
   },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   foldHeadText: { flex: 1, minWidth: 0 },
-  foldTitle: { fontSize: 10, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' },
-  foldPreview: { marginTop: 4, fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.75)' },
+  foldTitle: { ...typeScale.caption, fontWeight: '900' },
+  foldPreview: { ...typeScale.rowTitle, marginTop: 4, fontWeight: '700' },
   foldBody: { paddingHorizontal: 14, paddingBottom: 14, gap: 10 },
-  card: { backgroundColor: '#0a0a0a', borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', padding: 10, gap: 8 },
+  card: { backgroundColor: color.ground, borderRadius: radius.tile, borderWidth: 1, borderColor: color.line, padding: 10, gap: 8 },
   cardBody: { gap: 8 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowTitle: { flex: 1, color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '600' },
-  role: { color: 'rgba(255,255,255,0.35)', fontSize: 11 },
+  rowTitle: { ...typeScale.rowTitle, flex: 1, fontWeight: '600' },
+  role: { ...typeScale.caption },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   field: { flexGrow: 1, minWidth: '46%', gap: 4 },
-  fieldLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' },
+  fieldLabel: { ...typeScale.caption, fontWeight: '800' },
   input: {
-    backgroundColor: '#111',
+    backgroundColor: color.fieldFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 8,
-    color: '#fff',
-    fontSize: 14,
+    borderColor: color.line,
+    borderRadius: radius.tile,
+    color: color.text,
+    ...typeScale.rowTitle,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   intRow: { flexDirection: 'row', gap: 6 },
-  intBtn: { flex: 1, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
-  intBtnOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  intBtnText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '800' },
-  intBtnTextOn: { color: '#0a0a0a' },
-  addBtn: { alignSelf: 'flex-start', backgroundColor: '#ffd45c', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  addBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
-  remove: { color: 'rgba(255,255,255,0.4)', fontSize: 12, fontWeight: '700' },
-  more: { color: 'rgba(255,212,92,0.85)', fontSize: 12, fontWeight: '800' },
-  muted: { color: 'rgba(255,255,255,0.4)', fontSize: 13, lineHeight: 18 },
+  intBtn: { flex: 1, borderWidth: 1, borderColor: color.line, borderRadius: radius.tile, paddingVertical: 8, alignItems: 'center' },
+  intBtnOn: { backgroundColor: color.fieldFill, borderColor: color.line },
+  intBtnText: { ...typeScale.caption, fontWeight: '800' },
+  intBtnTextOn: { color: color.onAccent },
+  addBtn: { alignSelf: 'flex-start', backgroundColor: color.fieldFill, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  addBtnText: { ...typeScale.rowMeta, fontWeight: '800' },
+  remove: { ...typeScale.caption, fontWeight: '700' },
+  more: { ...typeScale.caption, fontWeight: '800' },
+  muted: { ...typeScale.rowMeta, lineHeight: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chipOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  chipText: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '700' },
-  chipTextOn: { color: '#0a0a0a' },
-  advanceTitle: { color: '#fff', fontSize: 15, fontWeight: '800' },
+  chip: { borderWidth: 1, borderColor: color.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  chipOn: { backgroundColor: color.fieldFill, borderColor: color.line },
+  chipText: { ...typeScale.caption, fontWeight: '700' },
+  chipTextOn: { color: color.onAccent },
+  advanceTitle: { ...typeScale.body, fontWeight: '800' },
 })

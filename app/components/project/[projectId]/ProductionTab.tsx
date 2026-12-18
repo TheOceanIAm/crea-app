@@ -42,7 +42,7 @@ import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
 import { OfflinePackCard } from '@/components/project/OfflinePackCard'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { IndexRow } from '@/components/ui/IndexRow'
-import { color, radius, space, type as typeScale } from '@/lib/theme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   OFFLINE_READ_ONLY_MESSAGE,
   OFFLINE_READ_ONLY_TITLE,
@@ -172,7 +172,7 @@ function CrewCallCard({
           <View style={styles.csNameRow}>
             {mine ? (
               <View style={styles.csYouPill}>
-                <Text style={styles.csYouPillText}>YOU</Text>
+                <Text style={styles.csYouPillText}>You</Text>
               </View>
             ) : null}
             <Text style={styles.csName}>
@@ -191,7 +191,7 @@ function CrewCallCard({
         </View>
         <ChevronDown
           size={18}
-          color="rgba(255,255,255,0.4)"
+          color={color.textOnGlass}
           strokeWidth={ICON_STROKE}
           style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
         />
@@ -199,13 +199,13 @@ function CrewCallCard({
       {open ? (
         <>
           <View style={styles.csFieldRow}>
-            <Clock size={14} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+            <Clock size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <View style={styles.csFieldGrow}>
               <Text style={styles.csFieldLabel}>Call time</Text>
               <TextInput
                 style={styles.csInputBlock}
                 placeholder={callPlaceholder}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={callVal}
                 editable={editable}
                 onChangeText={onCallChange}
@@ -213,13 +213,13 @@ function CrewCallCard({
             </View>
           </View>
           <View style={[styles.csFieldRow, { marginBottom: 0 }]}>
-            <MapPin size={14} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+            <MapPin size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <View style={styles.csFieldGrow}>
               <Text style={styles.csFieldLabel}>Location / set</Text>
               <TextInput
                 style={[styles.csInputBlock, styles.csInputBlockTall]}
                 placeholder={locPlaceholder}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={locVal}
                 editable={editable}
                 multiline
@@ -1328,8 +1328,8 @@ export function ProductionTab({
     <View style={styles.detailRoot}>
       <View style={styles.detailHeader}>
         <TouchableOpacity style={styles.detailBack} onPress={() => setOpenFeature(null)} hitSlop={10}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-          <Text style={styles.detailBackText}>Categories</Text>
+          <ChevronLeft size={22} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+          <Text style={styles.detailBackText}>Production</Text>
         </TouchableOpacity>
         <Text style={styles.detailTitle} numberOfLines={1}>
           {activeMeta?.label ?? 'Production'}
@@ -1352,7 +1352,7 @@ export function ProductionTab({
               <Text style={styles.shootDaySelectText} numberOfLines={1}>
                 {formatShootDayOptionLabel(shootDay)}
               </Text>
-              <ChevronDown size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
+              <ChevronDown size={18} color={color.text} strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           ) : (
             <View style={styles.shootDayControls}>
@@ -1361,7 +1361,7 @@ export function ProductionTab({
                 value={dayInput}
                 onChangeText={setDayInput}
                 placeholder={todayLocalISODate()}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -1523,7 +1523,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. 3A"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.scene_nr ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1535,7 +1535,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="Set, room, stage…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.location ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1547,7 +1547,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. Wide est., MCU, product insert"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.framing ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1559,7 +1559,7 @@ export function ProductionTab({
               <TextInput
                 style={[styles.shotInput, styles.shotInputTall]}
                 placeholder="What happens in the shot, blocking, talent…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.description ?? ''}
                 multiline
                 textAlignVertical="top"
@@ -1573,7 +1573,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. 35mm, 85mm / FX6"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.lens ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1585,7 +1585,7 @@ export function ProductionTab({
               <TextInput
                 style={[styles.shotInput, styles.shotInputTall]}
                 placeholder="Boom, lavs, ambient, music playback…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.audio_notes ?? ''}
                 multiline
                 textAlignVertical="top"
@@ -1636,7 +1636,7 @@ export function ProductionTab({
       {openFeature === 'call_sheet' && !loading ? (
         <>
       {/* —— Call sheet —— */}
-      <Text style={[styles.sectionHead, styles.sectionSp]}>CALL SHEET</Text>
+      <Text style={styles.featureTitle}>Call sheet</Text>
       {!prodDay && (
         <Text style={styles.banner}>
           Call sheet and daily wrap are saved once the client creates a production day for the loaded calendar day.
@@ -1715,7 +1715,7 @@ export function ProductionTab({
       {(crew.length > 0 || (prodDay && isCompany)) ? (
         <View style={styles.csCrewSection}>
           <View style={styles.csCrewSectionHead}>
-            <Users size={18} color="rgba(255,255,255,0.45)" strokeWidth={ICON_STROKE} />
+            <Users size={18} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <Text style={styles.csCrewSectionTitle}>Crew calls</Text>
             {prodDay && isCompany ? (
               <TouchableOpacity
@@ -1735,7 +1735,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.csInputBlock}
                 placeholder="Name"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={manualName}
                 onChangeText={setManualName}
               />
@@ -1743,7 +1743,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.csInputBlock}
                 placeholder="e.g. Gaffer"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={manualRole}
                 onChangeText={setManualRole}
               />
@@ -2017,14 +2017,9 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   detailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6, paddingRight: 8 },
-  detailBackText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  detailTitle: {
-    flex: 1,
-    fontSize: 17,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.92)',
-    textAlign: 'right',
-  },
+  detailBackText: { ...typeScale.rowTitle, color: color.textOnGlass, fontWeight: '600' },
+  detailTitle: { ...typeScale.rowTitle, flex: 1, fontWeight: '600', textAlign: 'right' },
+  featureTitle: { ...typeScale.subScreenTitle, marginTop: space.section, marginBottom: space.rowY },
   shootDayRow: {
     marginBottom: 16,
     paddingBottom: 14,
@@ -2288,24 +2283,25 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   accentBtn: {
-    backgroundColor: '#378ADD',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.cardPad,
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'center',
+    marginBottom: space.section,
   },
-  accentBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  accentBtnText: { ...typeScale.button, color: color.onAccent },
   outlineBtn: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.45)',
-    borderRadius: 12,
-    paddingVertical: 12,
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.glassFill,
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 8,
+    justifyContent: 'center',
+    marginTop: space.gap,
+    marginBottom: space.gap,
   },
-  outlineBtnText: { color: '#ffd45c', fontWeight: '700', fontSize: 14 },
+  outlineBtnText: { ...typeScale.button, color: color.text },
   csLogisticsCard: {
     marginBottom: 20,
     padding: 16,
@@ -2348,14 +2344,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginTop: 4,
   },
-  csCrewSectionTitle: {
-    flex: 1,
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
+  csCrewSectionTitle: { ...typeScale.label, flex: 1 },
   csCrewAddBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -2377,8 +2366,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
   },
   csMemberCardMine: {
-    borderColor: 'rgba(255,212,92,0.45)',
-    backgroundColor: '#16140a',
+    borderLeftWidth: 4,
+    borderLeftColor: color.text,
   },
   csMemberHead: {
     flexDirection: 'row',
@@ -2393,17 +2382,12 @@ const styles = StyleSheet.create({
   csMemberHeadClosed: { marginBottom: 0, paddingBottom: 0, borderBottomWidth: 0 },
   csNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   csYouPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: space.gap,
     paddingVertical: 3,
-    borderRadius: 100,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  csYouPillText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: '#0a0a0a',
-    letterSpacing: 0.7,
-  },
+  csYouPillText: { ...typeScale.caption, color: color.text },
   csName: { fontSize: 16, fontWeight: '800', color: '#fff', flex: 1, minWidth: 0 },
   csMemberPreview: {
     marginTop: 4,
@@ -2411,7 +2395,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: 'rgba(255,255,255,0.55)',
   },
-  csMemberPreviewMine: { color: '#ffd45c' },
+  csMemberPreviewMine: { color: color.text },
   csRolePill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
