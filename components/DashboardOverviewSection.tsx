@@ -137,13 +137,17 @@ export function DashboardOverviewSection({
   }
 
   const menu = menuActions(quickActions, company)
-  const metrics = company ? companyMetrics(stats, income) : freelancerMetrics(income)
+  const metrics = company ? companyMetrics(stats, income) : freelancerRest(income)
   const paidAmount = company && income ? money(income.paid, income.currency) : null
+  const leadMetric =
+    !company && income
+      ? { value: money(income.paid, income.currency), label: 'Paid' }
+      : null
 
   return (
     <View style={styles.shell}>
       {trialBanners}
-      <OwnProjectsSection paidAmount={paidAmount} metrics={metrics} />
+      <OwnProjectsSection paidAmount={paidAmount} leadMetric={leadMetric} metrics={metrics} />
       {workspaceOnly ? (
         <View style={styles.note}>
           <Text style={typeScale.rowTitle}>Free plan</Text>
@@ -344,10 +348,9 @@ function companyMetrics(
   return items
 }
 
-function freelancerMetrics(income: IncomeTotals | null | undefined): MetricItem[] {
+function freelancerRest(income: IncomeTotals | null | undefined): MetricItem[] {
   if (!income) return []
   return [
-    { value: money(income.paid, income.currency), label: 'Paid' },
     { value: money(income.incoming, income.currency), label: 'Incoming' },
     { value: money(income.overdue, income.currency), label: 'Overdue' },
   ]

@@ -426,7 +426,7 @@ export default function ConversationThreadScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Delete message"
                         >
-                          <Trash2 size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+                          <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                           <Text style={styles.swipeDeleteLabel}>Delete</Text>
                         </TouchableOpacity>
                       </View>
@@ -469,7 +469,7 @@ export default function ConversationThreadScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Delete message"
                         >
-                          <Trash2 size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+                          <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                           <Text style={styles.swipeDeleteLabel}>Delete</Text>
                         </TouchableOpacity>
                       </View>
@@ -512,7 +512,7 @@ export default function ConversationThreadScreen() {
                         accessibilityRole="button"
                         accessibilityLabel="Delete message"
                       >
-                        <Trash2 size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+                        <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                         <Text style={styles.swipeDeleteLabel}>Delete</Text>
                       </TouchableOpacity>
                     </View>
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
   swipeDeleteOuter: { width: 84, marginBottom: space.rowY, justifyContent: 'center' },
   swipeDeleteBtn: {
     flex: 1,
-    backgroundColor: color.warn,
+    backgroundColor: color.fieldFill,
     borderRadius: radius.control,
     marginLeft: space.gap,
     minHeight: size.touch,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     gap: space.gap,
     paddingHorizontal: space.gap,
   },
-  swipeDeleteLabel: { ...typeScale.caption, color: color.text },
+  swipeDeleteLabel: { ...typeScale.caption, color: color.textOnGlass },
   bubble: {
     maxWidth: '85%',
     paddingHorizontal: space.rowY,

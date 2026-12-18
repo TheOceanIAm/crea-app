@@ -112,7 +112,7 @@ export const blur = { card: 28, control: 20, tabBar: 72 } as const
  */
 export const glowScreens = [
   'dashboard', 'workspace-projects', 'company-post-job', 'company-applications', 'talent-pool',
-  'profile/[userId]', 'invoices/index', 'invoices/[id]', 'invoices/new', 'profile', 'profile-preview',
+  'profile/[userId]', 'jobs', 'invoices/index', 'invoices/[id]', 'invoices/new', 'profile', 'profile-preview',
   'project-calendar', 'availability',
 ] as const
 /** No glow anywhere inside app/project/[id] (all tabs), nor on messages, conversation/[id], notifications. */

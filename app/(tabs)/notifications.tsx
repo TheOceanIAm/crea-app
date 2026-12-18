@@ -371,9 +371,9 @@ export default function NotificationsScreen() {
           ) : (
             <TouchableOpacity
               onPress={() => setSelecting(true)}
-              hitSlop={8}
               disabled={unreadIds.length === 0}
               accessibilityRole="button"
+              style={styles.selectBtn}
             >
               <Text style={[styles.selectBarAction, unreadIds.length === 0 && styles.selectBarDisabled]}>Select</Text>
             </TouchableOpacity>
@@ -512,6 +512,7 @@ const styles = StyleSheet.create({
     minHeight: size.touch,
   },
   selectCancel: { marginRight: 'auto' },
+  selectBtn: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.gap },
   selectBarAction: { ...typeScale.pillButton, color: color.textOnGlass },
   selectBarMuted: { ...typeScale.pillButton, color: color.text },
   selectBarDisabled: { opacity: 0.35 },

@@ -31,6 +31,7 @@ import { isCeoUserId } from '@/lib/ceo'
 import { isMarketplaceExcludedCompanyId } from '@/lib/marketplaceExcludedCompanies'
 import { isCeoProfile, isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { freelancerCanApplyToJobs } from '@/lib/freelancerPlan'
 import { proToolsUnlocked } from '@/lib/proEntitlement'
@@ -433,6 +434,7 @@ export default function JobsListScreen() {
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe}>
       <PreviousScreenButton />
       <View style={styles.headerRow}>
@@ -995,11 +997,12 @@ export default function JobsListScreen() {
       ) : null}
       {storyHolder}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: color.ground },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
   headerRow: {
     flexDirection: 'row',

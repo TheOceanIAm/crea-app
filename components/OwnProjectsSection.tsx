@@ -61,11 +61,12 @@ function showBudget(line: string): boolean {
 
 type Props = {
   paidAmount?: string | null
+  leadMetric?: MetricItem | null
   metrics?: readonly MetricItem[] | null
 }
 
 /** One in-progress project. Same card for freelancers and companies. */
-export function OwnProjectsSection({ paidAmount, metrics }: Props) {
+export function OwnProjectsSection({ paidAmount, leadMetric, metrics }: Props) {
   const router = useRouter()
   const [hidden, setHidden] = useState(false)
   const [ready, setReady] = useState(false)
@@ -117,14 +118,17 @@ export function OwnProjectsSection({ paidAmount, metrics }: Props) {
 
   const metricBlock = (topline: boolean) =>
     metrics && metrics.length > 0 ? <MetricRow items={metrics} topline={topline} /> : null
+  const leadBlock = leadMetric ? <MetricRow items={[leadMetric]} topline /> : null
+  const hasMoney = Boolean(paidAmount || leadMetric || (metrics && metrics.length > 0))
 
   if (!ready || hidden) {
-    if (!paidAmount && !(metrics && metrics.length > 0)) return null
+    if (!hasMoney) return null
     return (
       <GlassCard>
         <View style={styles.stack}>
           {paidAmount ? <PaidLine amount={paidAmount} /> : null}
-          {metricBlock(Boolean(paidAmount))}
+          {leadBlock}
+          {metricBlock(Boolean(paidAmount) && !leadMetric)}
         </View>
       </GlassCard>
     )
@@ -153,7 +157,14 @@ export function OwnProjectsSection({ paidAmount, metrics }: Props) {
         }
         secondaryLabel={browseJobs ? 'Browse jobs' : 'Explore demo project'}
         onSecondary={browseJobs ? () => router.push('/(tabs)/jobs' as Href) : openDemo}
-        footer={metricBlock(true)}
+        footer={
+          hasMoney ? (
+            <View style={styles.stack}>
+              {leadBlock}
+              {metricBlock(!leadMetric)}
+            </View>
+          ) : null
+        }
       />
     )
   }
@@ -178,7 +189,8 @@ export function OwnProjectsSection({ paidAmount, metrics }: Props) {
           {current.subtitle ? <Text style={styles.subtitle}>{current.subtitle}</Text> : null}
         </Pressable>
         {paidAmount ? <PaidLine amount={paidAmount} budget={current.budgetLine} /> : null}
-        {metricBlock(true)}
+        {leadBlock}
+        {metricBlock(!leadMetric)}
       </View>
     </GlassCard>
   )

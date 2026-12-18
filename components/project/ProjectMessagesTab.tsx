@@ -410,7 +410,7 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
                   {deletingId === item.id ? (
                     <ActivityIndicator size="small" color={color.textMuted} />
                   ) : (
-                    <Trash2 size={16} color={color.warn} strokeWidth={ICON_STROKE} />
+                    <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                   )}
                 </TouchableOpacity>
               ) : null}
