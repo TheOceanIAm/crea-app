@@ -17,6 +17,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, FileText } from 'lucide-react-native'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { StatusTag } from '@/components/ui/StatusTag'
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import * as FileSystem from 'expo-file-system'
@@ -32,6 +35,8 @@ import {
   invoiceStatusLabel,
 } from '@/lib/invoiceFormatting'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type InvoiceRecord = Record<string, unknown> & { id: string; status?: string }
 
@@ -154,6 +159,7 @@ export default function InvoiceDetailScreen() {
         ? params.id[0]
         : undefined
   const router = useRouter()
+  const tabBarInset = useFloatingTabBarBottomInset()
   const [loading, setLoading] = useState(true)
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null)
   const [forbidden, setForbidden] = useState(false)
@@ -535,18 +541,21 @@ export default function InvoiceDetailScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <View style={styles.center}>
+          <ActivityIndicator color={color.text} size="large" />
+        </View>
+      </ScreenBackground>
     )
   }
 
   if (forbidden || !invoice) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
           <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
             <Text style={styles.backLabel}>Back</Text>
           </TouchableOpacity>
         </View>
@@ -561,6 +570,7 @@ export default function InvoiceDetailScreen() {
           </Text>
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -661,11 +671,15 @@ export default function InvoiceDetailScreen() {
       : []),
   ].filter((row) => row.value !== '—' || ['Title', 'Description', 'Invoice no.'].includes(row.label))
 
+  const statusTone = status === 'paid' ? 'good' : status === 'overdue' ? 'warn' : 'neutral'
+  const statusLabel = status === 'pending' ? 'Due' : invoiceStatusLabel(status)
+
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel} numberOfLines={1}>
             {backTitle}
           </Text>
@@ -674,18 +688,29 @@ export default function InvoiceDetailScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: tabBarInset + space.section }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.kicker}>Invoice</Text>
-        <View style={styles.amountRow}>
-          <Text style={styles.bigAmount}>{money(num(invoice.amount), str(invoice.currency))}</Text>
-          <View style={[styles.outlinePill, status === 'paid' ? styles.outlinePaid : status === 'overdue' ? styles.outlineOverdue : styles.outlineDue]}>
-            <Text style={[styles.outlinePillText, status === 'paid' ? styles.outlinePaidText : status === 'overdue' ? styles.outlineOverdueText : styles.outlineDueText]}>
-              {status === 'pending' ? 'Due' : invoiceStatusLabel(status)}
+        <GlassCard>
+          <View style={styles.amountCard}>
+            <View style={styles.amountMeta}>
+              <Text style={typeScale.caption}>
+                {invoiceNumber}
+                {str(invoice.due_date) ? ` · Due ${formatDate(str(invoice.due_date))}` : ''}
+              </Text>
+              <StatusTag
+                label={statusLabel}
+                tone={statusTone}
+                dotColor={statusTone === 'neutral' ? color.textOnGlass : undefined}
+              />
+            </View>
+            <Text style={styles.bigAmount}>{money(num(invoice.amount), str(invoice.currency))}</Text>
+            <Text style={typeScale.caption}>
+              {who}
+              {roleDisplay ? ` · ${roleDisplay}` : ''}
             </Text>
           </View>
-        </View>
+        </GlassCard>
         {rateLine ? <Text style={styles.roleLine}>{rateLine}</Text> : null}
 
         <View style={styles.personCard}>
@@ -721,7 +746,7 @@ export default function InvoiceDetailScreen() {
           </View>
           <TouchableOpacity style={styles.pdfInner} activeOpacity={0.75} onPress={() => setPdfOpen(true)}>
             <View style={styles.pdfFile}>
-              <FileText size={16} color="rgba(255,255,255,0.7)" strokeWidth={ICON_STROKE} />
+              <FileText size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               <Text style={styles.pdfName} numberOfLines={1}>
                 {pdfFileName}
               </Text>
@@ -738,7 +763,7 @@ export default function InvoiceDetailScreen() {
               onPress={payWithStripe}
             >
               {payBusy ? (
-                <ActivityIndicator color="#0a0a0a" />
+                <ActivityIndicator color={color.onAccent} />
               ) : (
                 <Text style={styles.payButtonText}>Pay {money(grossAmount, str(invoice.currency))}</Text>
               )}
@@ -800,7 +825,7 @@ export default function InvoiceDetailScreen() {
                       onPress={markInvoiceReceived}
                     >
                       {receivedBusy ? (
-                        <ActivityIndicator color="#0a0a0a" />
+                        <ActivityIndicator color={color.onAccent} />
                       ) : (
                         <Text style={styles.actionBtnPrimaryText}>Confirm receipt</Text>
                       )}
@@ -890,7 +915,7 @@ export default function InvoiceDetailScreen() {
               onPress={downloadInvoicePdf}
             >
               {pdfBusy === 'download' ? (
-                <ActivityIndicator color="#0a0a0a" />
+                <ActivityIndicator color={color.onAccent} />
               ) : (
                 <Text style={styles.payButtonText}>Save to Files</Text>
               )}
@@ -899,252 +924,165 @@ export default function InvoiceDetailScreen() {
         </View>
       </Modal>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
-  topBar: { paddingHorizontal: 12, paddingBottom: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { flexShrink: 1, color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  kicker: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.4)',
-    marginBottom: 8,
-  },
-  amountRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 },
-  roleLine: { marginTop: 8, fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 20 },
-  personCard: {
-    marginTop: 18,
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  topBar: { paddingHorizontal: space.group, paddingBottom: space.gap },
+  backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#141414',
-    padding: 14,
+    gap: 2,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    minHeight: 44,
+    paddingHorizontal: space.gap,
   },
-  personPhoto: { width: 48, height: 48, borderRadius: 24 },
+  backLabel: { ...typeScale.button, flexShrink: 1, color: color.text },
+  scroll: { flex: 1 },
+  scrollContent: { paddingHorizontal: space.screenX, gap: space.section },
+  amountCard: { gap: space.group },
+  amountMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
+  },
+  roleLine: { ...typeScale.caption },
+  personCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+  },
+  personPhoto: { width: 44, height: 44, borderRadius: radius.pill },
   lineItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingBottom: 14,
+    gap: space.group,
+    paddingVertical: space.rowY,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: color.line,
   },
-  lineTitle: { fontSize: 15, fontWeight: '700', color: '#ffffff' },
-  lineSub: { marginTop: 3, fontSize: 12, color: 'rgba(255,255,255,0.45)' },
-  lineAmount: { fontSize: 15, fontWeight: '700', color: '#ffffff' },
+  lineTitle: { ...typeScale.rowTitle, fontWeight: '600' },
+  lineSub: { ...typeScale.caption, marginTop: 3 },
+  lineAmount: { ...typeScale.button, color: color.text },
   pdfInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingTop: 14,
-    paddingBottom: 2,
+    gap: space.group,
+    paddingVertical: space.rowY,
   },
-  pdfFile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pdfFile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.gap },
   payButton: {
-    marginTop: 16,
-    borderRadius: 16,
-    paddingVertical: 16,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    backgroundColor: '#ffd45c',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
   },
-  payButtonText: { color: '#0a0a0a', fontWeight: '800', fontSize: 16 },
-  payNote: {
-    marginTop: 12,
-    textAlign: 'center',
-    fontSize: 13,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.55)',
-  },
-  pdfModalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.72)' },
+  payButtonText: { ...typeScale.button, color: color.onAccent },
+  payNote: { ...typeScale.caption, textAlign: 'center' },
+  pdfModalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: color.ground },
   pdfModalCard: {
     height: '88%',
-    backgroundColor: '#111111',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.block,
+    borderTopRightRadius: radius.block,
     overflow: 'hidden',
   },
   pdfModalBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 10,
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.screenX,
+    paddingBottom: space.group,
   },
-  pdfModalTitle: { flex: 1, color: '#ffffff', fontSize: 15, fontWeight: '700' },
-  pdfModalClose: { color: '#ffd45c', fontSize: 15, fontWeight: '700' },
-  pdfWeb: { flex: 1, backgroundColor: '#0a0a0a' },
+  pdfModalTitle: { ...typeScale.rowTitle, flex: 1 },
+  pdfModalClose: { ...typeScale.button, color: color.text },
+  pdfWeb: { flex: 1, backgroundColor: color.ground },
   pdfSaveBtn: {
-    marginHorizontal: 16,
-    marginBottom: 28,
-    marginTop: 12,
-    borderRadius: 16,
-    paddingVertical: 14,
+    marginHorizontal: space.screenX,
+    marginBottom: space.sectionBreak,
+    marginTop: space.group,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    backgroundColor: '#ffd45c',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
   },
-  outlinePill: {
-    marginBottom: 6,
-    borderRadius: 100,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  outlinePillText: { fontSize: 12, fontWeight: '700' },
-  outlineDue: { borderColor: 'rgba(255,212,92,0.5)' },
-  outlineDueText: { color: '#ffd45c' },
-  outlinePaid: { borderColor: 'rgba(74,222,128,0.7)', backgroundColor: 'rgba(74,222,128,0.12)' },
-  outlinePaidText: { color: '#4ade80' },
-  outlineOverdue: { borderColor: 'rgba(255,107,107,0.7)' },
-  outlineOverdueText: { color: '#ff6b6b' },
   personAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  personInitial: { fontSize: 18, fontWeight: '800', color: '#0a0a0a' },
-  personName: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
-  personRole: { marginTop: 2, fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  pdfRow: {
-    marginTop: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#141414',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  pdfName: { flex: 1, fontSize: 14, fontWeight: '600', color: '#ffffff' },
-  pdfMeta: { fontSize: 12, fontWeight: '700', color: '#4ade80' },
-  pdfAction: { fontSize: 14, fontWeight: '700', color: '#ffd45c' },
-  summaryCard: {
-    marginTop: 22,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#141414',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 6,
-  },
-  summaryTitle: { fontSize: 17, fontWeight: '800', color: '#ffffff', lineHeight: 23 },
-  summaryDivider: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 14 },
+  personInitial: { ...typeScale.rowTitle, fontWeight: '600', color: color.text },
+  personName: { ...typeScale.rowTitle, fontWeight: '600' },
+  personRole: { ...typeScale.rowMeta, marginTop: 2 },
+  pdfName: { ...typeScale.rowMeta, flex: 1, color: color.text, fontWeight: '600' },
+  pdfMeta: { ...typeScale.caption },
+  summaryCard: { gap: 0 },
   summaryLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 14,
+    gap: space.group,
+    paddingVertical: space.rowY,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: color.line,
   },
-  summaryLabel: { fontSize: 14, color: 'rgba(255,255,255,0.45)' },
-  summaryValue: { flex: 1, textAlign: 'right', fontSize: 15, fontWeight: '700', color: '#ffffff' },
-  detailsToggle: { alignSelf: 'flex-start', paddingVertical: 14 },
-  detailsToggleText: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
-  statusBadge: { borderRadius: 100, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 6 },
-  bigAmount: { flex: 1, fontSize: 40, fontWeight: '900', color: '#ffd45c', letterSpacing: -0.5 },
-  versionNotice: {
-    marginTop: 14,
-    fontSize: 12,
-    color: 'rgba(255,212,92,0.8)',
-    lineHeight: 18,
-  },
+  summaryLabel: { ...typeScale.rowMeta },
+  summaryValue: { ...typeScale.button, flex: 1, textAlign: 'right', color: color.text },
+  detailsToggle: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  detailsToggleText: { ...typeScale.button, color: color.text },
+  bigAmount: { ...typeScale.hero },
+  versionNotice: { ...typeScale.caption },
   row: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.gap,
   },
-  rowLabel: { fontSize: 11, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
-  rowValue: { fontSize: 15, color: 'rgba(255,255,255,0.88)', lineHeight: 22 },
-  missingWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  missingTitle: { fontSize: 20, fontWeight: '800', color: '#ffffff', marginBottom: 10 },
-  missingSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 20 },
-  actions: { marginTop: 24, gap: 12 },
+  rowLabel: { ...typeScale.label },
+  rowValue: { ...typeScale.body },
+  missingWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX, gap: space.group },
+  missingTitle: { ...typeScale.subScreenTitle },
+  missingSub: { ...typeScale.caption },
+  actions: { gap: space.group },
   actionBtn: {
-    borderRadius: 14,
-    paddingVertical: 16,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  actionBtnText: { color: '#ffd45c', fontWeight: '700', fontSize: 15 },
+  actionBtnText: { ...typeScale.button, color: color.text },
   actionBtnPrimary: {
-    borderRadius: 16,
-    paddingVertical: 16,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    backgroundColor: '#ffd45c',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
   },
-  actionBtnPrimaryText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
-  deleteBtn: {
-    marginTop: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  deleteBtnText: { color: 'rgba(255,142,142,0.85)', fontWeight: '700', fontSize: 14 },
+  actionBtnPrimaryText: { ...typeScale.button, color: color.onAccent },
+  deleteBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  deleteBtnText: { ...typeScale.button, color: color.warn },
   dim: { opacity: 0.55 },
-  ceoReadOnly: {
-    marginTop: 20,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    lineHeight: 18,
-    fontStyle: 'italic',
-  },
-  paidHint: {
-    marginTop: 2,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    lineHeight: 18,
-  },
-  syncHint: {
-    marginTop: -2,
-    fontSize: 12,
-    color: 'rgba(255,212,92,0.7)',
-    lineHeight: 18,
-  },
-  syncCard: {
-    marginTop: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.25)',
-    backgroundColor: 'rgba(255,212,92,0.06)',
-    padding: 12,
-  },
-  syncWarnTitle: { color: '#ffd45c', fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  syncWarnText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, lineHeight: 17, marginBottom: 10 },
-  syncRefreshBtn: { alignSelf: 'flex-start', width: '100%' },
-  syncMeta: { marginTop: 2, fontSize: 11, color: 'rgba(255,255,255,0.35)' },
-  flowHint: { marginTop: -2, fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  receiptHint: {
-    marginTop: -4,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.55)',
-    lineHeight: 18,
-  },
-  receiptOkHint: {
-    fontSize: 12,
-    color: 'rgba(255,212,92,0.85)',
-    lineHeight: 18,
-    fontWeight: '600',
-  },
+  ceoReadOnly: { ...typeScale.caption },
+  syncHint: { ...typeScale.caption },
+  syncCard: { gap: space.gap },
+  syncWarnTitle: { ...typeScale.rowTitle, color: color.warn },
+  syncWarnText: { ...typeScale.caption },
+  syncRefreshBtn: { alignSelf: 'stretch' },
+  syncMeta: { ...typeScale.caption },
+  receiptHint: { ...typeScale.caption },
 })
