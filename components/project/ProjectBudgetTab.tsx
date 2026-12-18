@@ -938,8 +938,8 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           </CostCard>
           <CostCard
             title="Other expenses"
-            count={countLabel(lines.length, 'item', 'items')}
-            amount={formatMoneyAmount(otherPlanned, currency)}
+            count={`${countLabel(lines.length, 'item', 'items')} · planned ${formatMoneyAmount(otherPlanned, currency)}`}
+            amount={formatMoneyAmount(otherSpent, currency)}
             expanded={openCost === 'other'}
             onPress={() => toggleCost('other')}
           >
