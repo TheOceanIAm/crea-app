@@ -91,7 +91,7 @@ export default function PublicJobShareScreen() {
   if (bookingHandoff) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -99,7 +99,7 @@ export default function PublicJobShareScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a' },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
   scrollPad: { paddingHorizontal: 24, paddingBottom: 40, maxWidth: 560, alignSelf: 'center', width: '100%' },
-  brand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1, marginBottom: 20 },
+  brand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1, marginBottom: 20 },
   kicker: {
     fontSize: 11,
     fontWeight: '800',
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: '800', color: '#ffffff', marginBottom: 12 },
   body: { fontSize: 15, color: 'rgba(255,255,255,0.7)', lineHeight: 22, marginBottom: 12 },
   muted: { fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  mono: { fontFamily: 'monospace', fontSize: 13, color: '#FFDC00' },
+  mono: { fontFamily: 'monospace', fontSize: 13, color: '#ffd45c' },
   companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -207,13 +207,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   companyTextCol: { flex: 1 },
   companyPosted: {
     fontSize: 10,
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   companyName: { fontSize: 17, fontWeight: '800', color: 'rgba(255,255,255,0.9)' },
   jobTitle: { fontSize: 26, fontWeight: '900', color: '#ffffff', lineHeight: 32 },
-  budget: { fontSize: 20, fontWeight: '800', color: '#FFDC00', marginTop: 12 },
+  budget: { fontSize: 20, fontWeight: '800', color: '#ffd45c', marginTop: 12 },
   meta: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 8 },
   description: {
     fontSize: 15,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     marginTop: 28,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: 'center',

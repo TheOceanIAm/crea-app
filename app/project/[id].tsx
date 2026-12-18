@@ -1031,7 +1031,7 @@ export default function ProjectWorkspaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Close</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -1046,7 +1046,7 @@ export default function ProjectWorkspaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Close</Text>
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
@@ -1167,7 +1167,7 @@ export default function ProjectWorkspaceScreen() {
           onOpenChange={setWorkspaceSearchOpen}
           leading={
             <TouchableOpacity style={styles.backBtn} onPress={exitProjectWorkspace}>
-              <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
               <Text style={styles.backLabel}>Back</Text>
             </TouchableOpacity>
           }
@@ -1182,9 +1182,9 @@ export default function ProjectWorkspaceScreen() {
                   accessibilityLabel="Download story image"
                 >
                   {storyBusy ? (
-                    <ActivityIndicator color="#FFDC00" size="small" />
+                    <ActivityIndicator color="#ffd45c" size="small" />
                   ) : (
-                    <ImageDown size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                    <ImageDown size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -1193,7 +1193,7 @@ export default function ProjectWorkspaceScreen() {
                   hitSlop={8}
                   accessibilityLabel="Share listing"
                 >
-                  <Share2 size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Share2 size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 </TouchableOpacity>
               </>
             ) : null
@@ -1473,7 +1473,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   headerActions: { flexDirection: 'row', alignItems: 'center' },
   headerIconBtn: { paddingVertical: 8, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
@@ -1499,7 +1499,7 @@ const styles = StyleSheet.create({
   },
   tabInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tabText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.4)' },
-  tabTextActive: { color: '#FFDC00', fontWeight: '700' },
+  tabTextActive: { color: '#ffd45c', fontWeight: '700' },
   body: { flex: 1 },
   bodyContent: { paddingBottom: 40 },
   jobPhaseCard: {
@@ -1512,7 +1512,7 @@ const styles = StyleSheet.create({
   },
   scheduleTitle: { fontSize: 13, fontWeight: '800', color: '#fff', letterSpacing: 0.6, marginBottom: 6 },
   scheduleSub: { fontSize: 11, color: 'rgba(255,255,255,0.38)', lineHeight: 16, marginBottom: 12 },
-  scheduleLockedHint: { fontSize: 11, color: '#FFDC00', marginBottom: 10, fontWeight: '700' },
+  scheduleLockedHint: { fontSize: 11, color: '#ffd45c', marginBottom: 10, fontWeight: '700' },
   scheduleInput: {
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.12)',
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   scheduleSaveText: { fontSize: 13, fontWeight: '700', color: '#0a0a0a' },
   overviewEditCard: {
@@ -1564,7 +1564,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
     backgroundColor: '#0f0f0f',
   },
-  statusChipActive: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  statusChipActive: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   statusChipText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700' },
   statusChipTextActive: { color: '#0a0a0a' },
   statusChipLocked: { opacity: 0.55 },
@@ -1597,7 +1597,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     textTransform: 'uppercase',
   },
-  statValue: { fontSize: 16, fontWeight: '800', color: '#FFDC00' },
+  statValue: { fontSize: 16, fontWeight: '800', color: '#ffd45c' },
   statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
   statusMenuValue: { flexShrink: 1, fontSize: 15, fontWeight: '800' },
   statusMenu: {
@@ -1612,13 +1612,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   statusMenuItem: { paddingHorizontal: 10, paddingVertical: 9 },
-  statusMenuItemActive: { backgroundColor: 'rgba(255,220,0,0.12)' },
+  statusMenuItemActive: { backgroundColor: 'rgba(255,212,92,0.12)' },
   statusMenuItemText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
-  statusMenuItemTextActive: { color: '#FFDC00' },
+  statusMenuItemTextActive: { color: '#ffd45c' },
   statValueBudget: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     lineHeight: 20,
   },
   statusPill: {
@@ -1651,8 +1651,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toolCardActive: {
-    borderColor: 'rgba(255,220,0,0.55)',
-    backgroundColor: 'rgba(255,220,0,0.07)',
+    borderColor: 'rgba(255,212,92,0.55)',
+    backgroundColor: 'rgba(255,212,92,0.07)',
   },
   toolTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },
   toolSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
@@ -1663,7 +1663,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     borderLeftWidth: 3,
-    borderLeftColor: '#FFDC00',
+    borderLeftColor: '#ffd45c',
     marginBottom: 20,
   },
   outputBoxHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
@@ -1671,9 +1671,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1730,7 +1730,7 @@ const styles = StyleSheet.create({
   genBtn: {
     flex: 1,
     minWidth: 160,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
@@ -1744,7 +1744,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     borderLeftWidth: 3,
-    borderLeftColor: 'rgba(255,220,0,0.9)',
+    borderLeftColor: 'rgba(255,212,92,0.9)',
     backgroundColor: '#141414',
   },
   prodSyncHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
@@ -1752,9 +1752,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1762,7 +1762,7 @@ const styles = StyleSheet.create({
   prodSyncKicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: 'rgba(255,220,0,0.9)',
+    color: 'rgba(255,212,92,0.9)',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     marginBottom: 4,
@@ -1773,12 +1773,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.2)',
+    backgroundColor: 'rgba(255,212,92,0.2)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.4)',
+    borderColor: 'rgba(255,212,92,0.4)',
     alignItems: 'center',
   },
-  prodSyncBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 14 },
+  prodSyncBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 14 },
   prodSyncHint: {
     marginTop: 10,
     fontSize: 12,

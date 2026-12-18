@@ -561,7 +561,7 @@ export default function JobDetailScreen() {
   if (loading || !detailReady) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -570,7 +570,7 @@ export default function JobDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -585,7 +585,7 @@ export default function JobDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -619,7 +619,7 @@ export default function JobDetailScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.topActions}>
@@ -631,9 +631,9 @@ export default function JobDetailScreen() {
             accessibilityLabel="Download story image"
           >
             {storyBusy ? (
-              <ActivityIndicator color="#FFDC00" size="small" />
+              <ActivityIndicator color="#ffd45c" size="small" />
             ) : (
-              <ImageDown size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ImageDown size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -642,7 +642,7 @@ export default function JobDetailScreen() {
             hitSlop={12}
             accessibilityLabel={`Share ${listingWord.toLowerCase()}`}
           >
-            <Share2 size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Share2 size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
         </View>
       </View>
@@ -716,7 +716,7 @@ export default function JobDetailScreen() {
       >
         {bookingDeep.kind === 'loading' && freelancer && !isOwner && bookingMsgId && convIdParam ? (
           <View style={styles.bookingLoading}>
-            <ActivityIndicator color="#FFDC00" />
+            <ActivityIndicator color="#ffd45c" />
             <Text style={styles.bookingLoadingText}>Loading booking…</Text>
           </View>
         ) : null}
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   scroll: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 28 },
   actionDock: {
@@ -973,13 +973,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   companyTextCol: { flex: 1 },
   companyPosted: {
     fontSize: 10,
@@ -992,14 +992,14 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
   title: { flex: 1, fontSize: 24, fontWeight: '900', color: '#ffffff', lineHeight: 30 },
   badge: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     borderRadius: 100,
     paddingHorizontal: 10,
     paddingVertical: 4,
     marginTop: 4,
   },
-  badgeText: { color: '#FFDC00', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  budget: { fontSize: 20, fontWeight: '800', color: '#FFDC00', marginTop: 12 },
+  badgeText: { color: '#ffd45c', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+  budget: { fontSize: 20, fontWeight: '800', color: '#ffd45c', marginTop: 12 },
   meta: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 8 },
   body: {
     fontSize: 15,
@@ -1016,10 +1016,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.06)',
   },
   panelLabel: { fontSize: 10, color: 'rgba(255,255,255,0.35)', letterSpacing: 1.5, marginBottom: 6 },
-  panelValue: { fontSize: 28, fontWeight: '900', color: '#FFDC00' },
+  panelValue: { fontSize: 28, fontWeight: '900', color: '#ffd45c' },
   primaryBtn: {
     marginTop: 24,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: 'center',
@@ -1042,11 +1042,11 @@ const styles = StyleSheet.create({
     marginTop: 24,
     padding: 16,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
   },
-  upgradePanelTitle: { fontSize: 14, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
+  upgradePanelTitle: { fontSize: 14, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
   upgradePanelText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 14 },
   secondaryBtn: {
     marginTop: 16,
@@ -1054,11 +1054,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
-  secondaryBtnText: { fontSize: 15, fontWeight: '700', color: '#FFDC00' },
+  secondaryBtnText: { fontSize: 15, fontWeight: '700', color: '#ffd45c' },
   linkBtn: { marginTop: 14, paddingVertical: 8 },
-  linkBtnText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,220,0,0.85)' },
+  linkBtnText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,212,92,0.85)' },
   hint: { marginTop: 12, fontSize: 12, color: 'rgba(255,255,255,0.3)', lineHeight: 18 },
   bookingLoading: {
     flexDirection: 'row',
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     backgroundColor: '#111',
     gap: 10,
   },
@@ -1081,7 +1081,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     textTransform: 'uppercase',
   },
   bookingGateTitle: { fontSize: 20, fontWeight: '900', color: '#fff' },
@@ -1109,7 +1109,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     minHeight: 48,
     justifyContent: 'center',
@@ -1128,7 +1128,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   applicationStatusPillPending: {
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
   applicationStatusPillDeclined: {
     borderColor: 'rgba(255,255,255,0.15)',
@@ -1136,7 +1136,7 @@ const styles = StyleSheet.create({
   applicationStatusPending: {
     fontSize: 15,
     fontWeight: '700',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
   },
   applicationStatusDeclined: {
     fontSize: 15,
@@ -1176,7 +1176,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.15)',
   },
-  roleChipOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  roleChipOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   roleChipText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
   roleChipTextOn: { color: '#0a0a0a' },
   roleActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
@@ -1192,7 +1192,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     minWidth: 140,
     alignItems: 'center',
   },

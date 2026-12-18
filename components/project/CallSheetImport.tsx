@@ -286,7 +286,7 @@ export function CallSheetImport({
 
 const styles = StyleSheet.create({
   box: { gap: 10, marginTop: 12 },
-  btn: { backgroundColor: '#FFDC00', borderRadius: 999, paddingVertical: 12, paddingHorizontal: 16 },
+  btn: { backgroundColor: '#ffd45c', borderRadius: 999, paddingVertical: 12, paddingHorizontal: 16 },
   btnText: { color: '#0a0a0a', fontWeight: '700', textAlign: 'center' },
   secondary: { borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 16 },
   secondaryText: { color: '#fff', fontWeight: '700', textAlign: 'center' },
@@ -294,9 +294,9 @@ const styles = StyleSheet.create({
   plan: { gap: 6, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   chip: { borderColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
-  chipOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  chipOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   chipText: { color: '#fff', fontSize: 11 },
   chipTextOn: { color: '#0a0a0a' },
   meta: { color: 'rgba(255,255,255,0.55)', fontSize: 12 },
-  warn: { color: '#FFDC00', fontSize: 12 },
+  warn: { color: '#ffd45c', fontSize: 12 },
 })

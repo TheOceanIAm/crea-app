@@ -271,14 +271,14 @@ export function buildStudioCallSheetHtml(cs: StudioCallSheet, opts: { autoPrint?
   .title { font-size: 17px; font-weight: 700; margin: 2px 0 8px; }
   .lbl { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #666; font-weight: 700; }
   .call { font-family: "Bebas Neue", sans-serif; font-size: 58px; line-height: .9; margin: 4px 0 8px; }
-  .call-bar { width: 44px; height: 4px; background: #FFDC00; margin: 0 auto 8px; }
+  .call-bar { width: 44px; height: 4px; background: #ffd45c; margin: 0 auto 8px; }
   .safety { color: #444; font-size: 9.5px; }
   .day { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
   .date { font-size: 15px; font-weight: 700; margin: 2px 0 6px; }
   .wx { border-top: 1px solid #f0f0f0; padding-top: 6px; }
   .wx-t { font-size: 18px; font-weight: 700; } .wx-t span { color: #777; font-weight: 400; font-size: 13px; }
   .wx-s { color: #666; font-size: 9px; }
-  .notice { margin: 14px 0 4px; padding: 10px 12px; background: #FFF6BF; border-left: 4px solid #FFDC00; font-size: 10px; }
+  .notice { margin: 14px 0 4px; padding: 10px 12px; background: #FFF6BF; border-left: 4px solid #ffd45c; font-size: 10px; }
   h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 0; padding-bottom: 4px; border-bottom: 2px solid #111; font-family: "Bebas Neue", sans-serif; font-size: 20px; font-weight: 400; letter-spacing: .02em; }
   h2 small { font-family: "DM Sans", sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #666; }
   table.t { width: 100%; border-collapse: collapse; }
@@ -295,7 +295,7 @@ export function buildStudioCallSheetHtml(cs: StudioCallSheet, opts: { autoPrint?
   table.crew { width: 100%; border-collapse: collapse; }
   table.crew th { text-align: left; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: #555; padding: 6px; border-bottom: 1px solid #ccc; }
   table.crew td { padding: 5px 6px; border-bottom: 1px solid #e6e6e6; }
-  table.crew tr.dept td { background: #111; color: #FFDC00; font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 4px 6px; }
+  table.crew tr.dept td { background: #111; color: #ffd45c; font-size: 8px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 4px 6px; }
   section { break-inside: avoid; }
   h2 { break-after: avoid; }
   tr { break-inside: avoid; }

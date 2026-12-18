@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   },
   timeSliderHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   timeSliderLabel: { color: 'rgba(255,255,255,0.58)', fontSize: 11, fontWeight: '700' },
-  timeSliderValue: { color: '#FFDC00', fontSize: 12, fontWeight: '800' },
+  timeSliderValue: { color: '#ffd45c', fontSize: 12, fontWeight: '800' },
   input: {
     flex: 1,
     backgroundColor: '#111',
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     minWidth: 78,
   },
   presetBtnLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: '700' },
-  presetBtnValue: { color: '#FFDC00', fontSize: 12, fontWeight: '800', marginTop: 1 },
+  presetBtnValue: { color: '#ffd45c', fontSize: 12, fontWeight: '800', marginTop: 1 },
   err: { fontSize: 13, color: 'rgba(255,100,100,0.9)', marginBottom: 8 },
   location: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 10 },
   suggestWrap: {
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   },
   forecastToggleOpen: { marginBottom: 10 },
   forecastHead: { color: '#fff', fontSize: 14, fontWeight: '800' },
-  forecastChevron: { color: '#FFDC00', fontSize: 14, fontWeight: '800' },
+  forecastChevron: { color: '#ffd45c', fontSize: 14, fontWeight: '800' },
   forecastHeadRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   forecastDayLeft: { flex: 1, minWidth: 0 },
   forecastDate: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.92)' },
   forecastSummary: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
-  forecastTemps: { fontSize: 13, fontWeight: '600', color: '#FFDC00' },
+  forecastTemps: { fontSize: 13, fontWeight: '600', color: '#ffd45c' },
   forecastRain: { fontSize: 12, color: 'rgba(255,255,255,0.55)' },
   forecastAttr: { marginTop: 8, fontSize: 10, color: 'rgba(255,255,255,0.35)' },
 })

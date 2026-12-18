@@ -28,7 +28,7 @@ export default function DashboardScreen() {
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#ffd45c" />
         }
       >
         <DashboardOverviewSection

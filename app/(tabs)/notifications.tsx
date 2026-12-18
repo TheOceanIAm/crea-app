@@ -370,7 +370,7 @@ export default function NotificationsScreen() {
         windowSize={7}
         removeClippedSubviews
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFDC00" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffd45c" />}
         renderItem={({ item }) => {
           const unread = !readKeys.has(item.id)
           const isInviteAction = item.kind === 'crew_invite' && !selecting
@@ -471,11 +471,11 @@ const styles = StyleSheet.create({
     minHeight: 36,
   },
   selectCancel: { marginRight: 'auto' },
-  selectBarAction: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
+  selectBarAction: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
   selectBarMuted: { color: 'rgba(255,255,255,0.72)', fontSize: 14, fontWeight: '600' },
   selectBarDisabled: { opacity: 0.35 },
   markReadBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -507,20 +507,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  checkOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   cardUnread: {
     backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,220,0,0.15)',
+    borderColor: 'rgba(255,212,92,0.15)',
   },
   kickerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  kicker: { color: '#FFDC00', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
+  kicker: { color: '#ffd45c', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
   time: { color: 'rgba(255,255,255,0.35)', fontSize: 11 },
   cardTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 4 },
   body: { color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 17 },
   inviteActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
   inviteBtn: { flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   inviteDim: { opacity: 0.6 },
-  inviteAccept: { backgroundColor: '#FFDC00' },
+  inviteAccept: { backgroundColor: '#ffd45c' },
   inviteAcceptText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
   inviteDecline: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   inviteDeclineText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 13 },

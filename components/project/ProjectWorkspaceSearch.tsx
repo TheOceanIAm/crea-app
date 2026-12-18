@@ -141,7 +141,7 @@ export function ProjectWorkspaceSearch({
               returnKeyType="search"
               blurOnSubmit={false}
             />
-            {loading ? <ActivityIndicator color="#FFDC00" size="small" /> : null}
+            {loading ? <ActivityIndicator color="#ffd45c" size="small" /> : null}
           </View>
         ) : (
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -151,7 +151,7 @@ export function ProjectWorkspaceSearch({
         <View style={styles.headerActions}>
           {open ? (
             <Pressable onPress={() => setSearchOpen(false)} hitSlop={8} accessibilityLabel="Close search">
-              <X size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <X size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </Pressable>
           ) : (
             <TouchableOpacity
@@ -160,7 +160,7 @@ export function ProjectWorkspaceSearch({
               hitSlop={8}
               accessibilityLabel="Search workspace"
             >
-              <Search size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <Search size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           )}
           {open ? null : trailing}
@@ -244,6 +244,6 @@ const styles = StyleSheet.create({
   hit: { paddingHorizontal: 14, paddingVertical: 10 },
   hitTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hitTitle: { flex: 1, color: '#fff', fontSize: 14, fontWeight: '700' },
-  hitMeta: { color: 'rgba(255,220,0,0.85)', fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
+  hitMeta: { color: 'rgba(255,212,92,0.85)', fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
   hitSnippet: { color: 'rgba(255,255,255,0.42)', fontSize: 12, marginTop: 2 },
 })

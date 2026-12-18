@@ -77,13 +77,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.22)',
     overflow: 'hidden',
   },
-  fill: { height: 4, backgroundColor: '#FFDC00' },
+  fill: { height: 4, backgroundColor: '#ffd45c' },
   thumb: {
     position: 'absolute',
     width: 20,
     height: 20,
     marginLeft: -10,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
 })

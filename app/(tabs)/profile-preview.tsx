@@ -110,7 +110,7 @@ export default function ProfilePreviewScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -119,7 +119,7 @@ export default function ProfilePreviewScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -242,10 +242,10 @@ const styles = StyleSheet.create({
   },
   shareIconBtn: { paddingVertical: 6, paddingHorizontal: 4 },
   banner: { marginBottom: 20, paddingHorizontal: 20 },
-  bannerTitle: { fontSize: 11, fontWeight: '800', color: '#FFDC00', letterSpacing: 2, marginBottom: 6 },
+  bannerTitle: { fontSize: 11, fontWeight: '800', color: '#ffd45c', letterSpacing: 2, marginBottom: 6 },
   bannerSub: { fontSize: 13, color: 'rgba(255,255,255,0.38)', lineHeight: 19 },
   ceoScrollContent: { paddingHorizontal: 20 },
   emptyTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
   emptySub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  mono: { fontFamily: 'monospace', fontSize: 12, color: '#FFDC00' },
+  mono: { fontFamily: 'monospace', fontSize: 12, color: '#ffd45c' },
 })

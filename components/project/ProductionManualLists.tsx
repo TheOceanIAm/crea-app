@@ -274,7 +274,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -546,7 +546,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -565,9 +565,9 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
             disabled={pdfBusy}
           >
             {pdfBusy ? (
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color="#ffd45c" />
             ) : (
-              <Upload size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <Upload size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
             )}
             <Text style={styles.pdfBtnText}>{pdfBusy ? 'Reading PDF…' : 'Upload rental PDF'}</Text>
           </TouchableOpacity>
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 10,
   },
@@ -748,17 +748,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  checkOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   rowText: { flex: 1 },
   rowTitle: { color: '#fff', fontSize: 15, fontWeight: '700' },
   rowTitleDone: { textDecorationLine: 'line-through', color: 'rgba(255,255,255,0.4)' },
-  qty: { color: '#FFDC00', fontWeight: '700' },
+  qty: { color: '#ffd45c', fontWeight: '700' },
   rowNotes: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 4, lineHeight: 16 },
   periodBanner: {
     backgroundColor: '#111',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 8,
@@ -771,8 +771,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 2,
   },
-  periodText: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
-  periodRow: { color: '#FFDC00', fontSize: 12, fontWeight: '600', marginTop: 4 },
+  periodText: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
+  periodRow: { color: '#ffd45c', fontSize: 12, fontWeight: '600', marginTop: 4 },
   deleteBtn: { padding: 4 },
   clearAllBtn: {
     alignSelf: 'flex-end',
@@ -802,11 +802,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#0f0f0f',
     maxWidth: '100%',
   },
-  chipOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  chipOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   chipText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700' },
   chipTextOn: { color: '#0a0a0a' },
-  assigneeLine: { color: '#FFDC00', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  assigneeLineMuted: { color: 'rgba(255,220,0,0.45)', fontSize: 12, fontWeight: '700', marginTop: 4 },
+  assigneeLine: { color: '#ffd45c', fontSize: 12, fontWeight: '700', marginTop: 4 },
+  assigneeLineMuted: { color: 'rgba(255,212,92,0.45)', fontSize: 12, fontWeight: '700', marginTop: 4 },
   modalTitle: { fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4 },
   modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 14 },
   rowInputs: { flexDirection: 'row', gap: 8 },
@@ -818,10 +818,10 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.4)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: 'rgba(255,212,92,0.4)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     paddingVertical: 10,
   },
-  pdfBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 13 },
+  pdfBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
   pdfHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
 })

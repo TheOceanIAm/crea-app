@@ -577,7 +577,7 @@ export default function WorkspaceProjectsScreen() {
           onPress={() => router.navigate('/(tabs)/dashboard' as Href)}
           hitSlop={12}
         >
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -600,7 +600,7 @@ export default function WorkspaceProjectsScreen() {
           onPress={() => router.navigate('/(tabs)/dashboard' as Href)}
           hitSlop={12}
         >
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Dashboard</Text>
         </TouchableOpacity>
         <View style={styles.topActions}>
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  backText: { fontSize: 16, color: '#FFDC00', fontWeight: '600' },
+  backText: { fontSize: 16, color: '#ffd45c', fontWeight: '600' },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   postListingBtn: {
     flexDirection: 'row',
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   postListingBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 12 },
   newBtn: {
@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   newBtnPlaceholder: { minWidth: 1, minHeight: 36 },
   newBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 12 },
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, color: 'rgba(255,255,255,0.4)', paddingHorizontal: 20, marginTop: 6, marginBottom: 8 },
   planHint: {
     fontSize: 12,
-    color: 'rgba(255,220,0,0.55)',
+    color: 'rgba(255,212,92,0.55)',
     paddingHorizontal: 20,
     marginBottom: 10,
     lineHeight: 17,
@@ -941,15 +941,15 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   kindPillCustomer: {
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderColor: 'rgba(255,220,0,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
   kindPillPrivate: {
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderColor: 'rgba(255,255,255,0.14)',
   },
   kindPillText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
-  kindPillTextCustomer: { color: '#FFDC00' },
+  kindPillTextCustomer: { color: '#ffd45c' },
   kindPillTextPrivate: { color: 'rgba(255,255,255,0.55)' },
   badgeStatus: {
     paddingHorizontal: 8,
@@ -962,8 +962,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(40,205,65,0.28)',
   },
   badgeCompleted: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    borderColor: 'rgba(255,220,0,0.28)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
+    borderColor: 'rgba(255,212,92,0.28)',
   },
   badgeRecruiting: {
     backgroundColor: 'rgba(64,156,255,0.12)',
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 17,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 0.3,
   },
   cardActions: {
@@ -997,7 +997,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     paddingTop: 4,
   },
-  cardBtnPrimary: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#FFDC00' },
+  cardBtnPrimary: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#ffd45c' },
   cardBtnPrimaryText: { fontSize: 12, color: '#0a0a0a', fontWeight: '800' },
   cardBtnGhost: {
     paddingVertical: 8,
@@ -1027,9 +1027,9 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { color: '#fff', fontSize: 18, fontWeight: '800', marginBottom: 8 },
   emptySub: { color: 'rgba(255,255,255,0.45)', fontSize: 13, textAlign: 'center', marginBottom: 14, lineHeight: 18 },
-  emptyBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: '#FFDC00' },
+  emptyBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: '#ffd45c' },
   emptyDemo: { marginTop: 14, paddingVertical: 8 },
-  emptyDemoText: { color: '#FFDC00', fontSize: 14, fontWeight: '600' },
+  emptyDemoText: { color: '#ffd45c', fontSize: 14, fontWeight: '600' },
   emptyBtnText: { color: '#0a0a0a', fontWeight: '800' },
   loadingShell: { flex: 1, paddingHorizontal: 20, paddingTop: 24, justifyContent: 'flex-start' },
   archiveWrap: { marginTop: 14 },
@@ -1045,11 +1045,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   archiveTitle: { color: 'rgba(255,255,255,0.9)', fontSize: 13, fontWeight: '800' },
-  archiveToggle: { color: '#FFDC00', fontSize: 12, fontWeight: '700' },
+  archiveToggle: { color: '#ffd45c', fontSize: 12, fontWeight: '700' },
   archiveList: { marginTop: 8, gap: 12 },
   blockTitle: { fontSize: 19, color: '#fff', fontWeight: '800', marginBottom: 8 },
   blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.45)', textAlign: 'center', lineHeight: 20 },
-  modalTitle: { fontSize: 30, fontWeight: '900', color: '#FFDC00', textTransform: 'uppercase', marginBottom: 6 },
+  modalTitle: { fontSize: 30, fontWeight: '900', color: '#ffd45c', textTransform: 'uppercase', marginBottom: 6 },
   modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 14 },
   fieldHint: { color: 'rgba(255,255,255,0.35)', fontSize: 12, marginTop: -6, marginBottom: 8 },
   fieldLabel: {
@@ -1081,11 +1081,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#1c1c1c',
   },
   chipSelected: {
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: 'rgba(255,212,92,0.45)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
   },
   chipText: { color: 'rgba(255,255,255,0.55)', fontSize: 12, fontWeight: '700' },
-  chipTextSelected: { color: '#FFDC00' },
+  chipTextSelected: { color: '#ffd45c' },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
   modalBtn: {
     flex: 1,
@@ -1098,7 +1098,7 @@ const styles = StyleSheet.create({
   },
   modalBtnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
   modalBtnGhostText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14, textAlign: 'center' },
-  modalBtnAccent: { backgroundColor: '#FFDC00' },
+  modalBtnAccent: { backgroundColor: '#ffd45c' },
   modalBtnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14, textAlign: 'center' },
   dim: { opacity: 0.6 },
 })

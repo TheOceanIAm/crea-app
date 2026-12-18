@@ -132,7 +132,7 @@ export default function CeoRevenueScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -141,7 +141,7 @@ export default function CeoRevenueScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -155,7 +155,7 @@ export default function CeoRevenueScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
@@ -174,7 +174,7 @@ export default function CeoRevenueScreen() {
 
       {loading && !mrr ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color="#ffd45c" />
         </View>
       ) : null}
 
@@ -183,7 +183,7 @@ export default function CeoRevenueScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffd45c" />
         }
       >
         {mrr ? (
@@ -250,23 +250,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   kicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 6,
   },
   title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 8 },
   subtitle: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 19, marginBottom: 12 },
   hintBox: {
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
   listPad: { paddingVertical: 24 },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  heroCardAccent: { borderColor: 'rgba(255,220,0,0.22)' },
+  heroCardAccent: { borderColor: 'rgba(255,212,92,0.22)' },
   heroLabel: {
     fontSize: 10,
     color: 'rgba(255,255,255,0.45)',
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     marginBottom: 6,
   },
-  heroValue: { fontSize: 28, fontWeight: '900', color: '#FFDC00' },
+  heroValue: { fontSize: 28, fontWeight: '900', color: '#ffd45c' },
   heroValueSm: { fontSize: 22, fontWeight: '800', color: '#ffffff' },
   breakdownCard: {
     backgroundColor: '#111',
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255,255,255,0.08)',
   },
   subtotalLabel: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
-  subtotalValue: { fontSize: 14, fontWeight: '800', color: '#FFDC00' },
+  subtotalValue: { fontSize: 14, fontWeight: '800', color: '#ffd45c' },
   infoCard: {
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: 12,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   infoText: { fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
   linkOut: { paddingVertical: 14, marginBottom: 8 },
-  linkOutText: { fontSize: 14, fontWeight: '600', color: '#FFDC00' },
+  linkOutText: { fontSize: 14, fontWeight: '600', color: '#ffd45c' },
   empty: { color: 'rgba(255,255,255,0.35)', fontSize: 14, textAlign: 'center', marginTop: 24 },
   deniedTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
   deniedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },

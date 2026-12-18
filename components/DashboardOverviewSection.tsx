@@ -248,7 +248,7 @@ export function DashboardOverviewSection({
             return (
               <TouchableOpacity key={s.label} style={styles.ceoTile} onPress={s.onPress} activeOpacity={0.75}>
                 <View style={styles.actionIconWrap}>
-                  <Icon size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Icon size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 </View>
                 <Text style={styles.statLabel}>{s.label}</Text>
                 <Text style={styles.statValue}>{s.value}</Text>
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -447,16 +447,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textTransform: 'uppercase',
   },
-  incomeValue: { fontSize: 13, fontWeight: '800', color: '#FFDC00' },
+  incomeValue: { fontSize: 13, fontWeight: '800', color: '#ffd45c' },
   workspaceBanner: {
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.14)',
+    borderColor: 'rgba(255,212,92,0.14)',
   },
-  workspaceBannerTitle: { fontSize: 13, fontWeight: '700', color: '#FFDC00', marginBottom: 4 },
+  workspaceBannerTitle: { fontSize: 13, fontWeight: '700', color: '#ffd45c', marginBottom: 4 },
   workspaceBannerText: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.55)' },
   statsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   statCard: {
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     marginBottom: 6,
   },
-  statValue: { fontSize: 28, fontWeight: '900', color: '#FFDC00', lineHeight: 32 },
+  statValue: { fontSize: 28, fontWeight: '900', color: '#ffd45c', lineHeight: 32 },
   statValueTight: { fontSize: 22, lineHeight: 26 },
   statSub: { fontSize: 10, color: 'rgba(255,255,255,0.2)', marginTop: 2 },
   sectionTitle: {
@@ -535,9 +535,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.12)',
+    borderColor: 'rgba(255,212,92,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  chipValue: { fontSize: 16, fontWeight: '800', color: '#FFDC00' },
+  chipValue: { fontSize: 16, fontWeight: '800', color: '#ffd45c' },
   chipLabel: { fontSize: 9, color: 'rgba(255,255,255,0.35)', marginTop: 2, textTransform: 'uppercase' },
   divider: {
     height: 1,

@@ -345,7 +345,7 @@ export default function ConversationThreadScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -375,7 +375,7 @@ export default function ConversationThreadScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, width: 100 },
-  backText: { fontSize: 16, fontWeight: '600', color: '#FFDC00' },
+  backText: { fontSize: 16, fontWeight: '600', color: '#ffd45c' },
   headerTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: '#fff', textAlign: 'center' },
   headerSpacer: { width: 100 },
   thread: { flex: 1 },
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 16,
   },
-  bubbleMine: { backgroundColor: '#FFDC00' },
+  bubbleMine: { backgroundColor: '#ffd45c' },
   bubbleTheirs: { backgroundColor: '#222', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   bubbleText: { fontSize: 15, lineHeight: 20 },
   bubbleTextMine: { color: '#0a0a0a' },
@@ -617,8 +617,8 @@ const styles = StyleSheet.create({
   },
   replyBannerMine: {
     alignSelf: 'flex-end',
-    backgroundColor: 'rgba(255,220,0,0.14)',
-    borderColor: 'rgba(255,220,0,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.14)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
   replyBannerTheirs: {
     alignSelf: 'flex-start',
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   sendBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 12,
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
   hint: { color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: 16 },
   primaryBtn: {
     alignSelf: 'center',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 12,

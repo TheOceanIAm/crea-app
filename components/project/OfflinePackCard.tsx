@@ -53,9 +53,9 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
       <View style={styles.head}>
         <View style={styles.iconWrap}>
           {meta ? (
-            <WifiOff size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <WifiOff size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
           ) : (
-            <Download size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Download size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
           )}
         </View>
         <View style={styles.headText}>
@@ -76,7 +76,7 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
               activeOpacity={0.88}
             >
               {busy ? (
-                <ActivityIndicator color={changeLabel ? '#0a0a0a' : '#FFDC00'} size="small" />
+                <ActivityIndicator color={changeLabel ? '#0a0a0a' : '#ffd45c'} size="small" />
               ) : (
                 <Text style={changeLabel ? styles.btnAccentText : styles.btnGhostText}>
                   {changeLabel ? 'Update now' : 'Update'}
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
     paddingVertical: 14,
     paddingHorizontal: 16,
     marginBottom: 18,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -147,14 +147,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnAccent: { backgroundColor: '#FFDC00' },
+  btnAccent: { backgroundColor: '#ffd45c' },
   btnGhost: {
     backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.16)',
   },
   btnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
-  btnGhostText: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
+  btnGhostText: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
   btnDangerText: { color: '#f87171', fontWeight: '700', fontSize: 13 },
   dim: { opacity: 0.55 },
 })

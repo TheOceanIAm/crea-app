@@ -40,9 +40,9 @@ export const PROJECT_STATUS_PILL: Record<
   { backgroundColor: string; color: string; borderColor: string }
 > = {
   recruiting: {
-    backgroundColor: 'rgba(255, 220, 0, 0.18)',
-    color: '#FFDC00',
-    borderColor: 'rgba(255, 220, 0, 0.38)',
+    backgroundColor: 'rgba(255, 212, 92, 0.18)',
+    color: '#ffd45c',
+    borderColor: 'rgba(255, 212, 92, 0.38)',
   },
   active: {
     backgroundColor: 'rgba(34, 197, 94, 0.2)',
@@ -50,9 +50,9 @@ export const PROJECT_STATUS_PILL: Record<
     borderColor: 'rgba(34, 197, 94, 0.35)',
   },
   in_progress: {
-    backgroundColor: 'rgba(255, 220, 0, 0.22)',
-    color: '#FFDC00',
-    borderColor: 'rgba(255, 220, 0, 0.4)',
+    backgroundColor: 'rgba(255, 212, 92, 0.22)',
+    color: '#ffd45c',
+    borderColor: 'rgba(255, 212, 92, 0.4)',
   },
   completed: {
     backgroundColor: 'rgba(59, 130, 246, 0.22)',

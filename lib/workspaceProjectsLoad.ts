@@ -210,7 +210,7 @@ async function loadWorkspaceProjectsLocal(user: User): Promise<WorkspaceProjects
     const companyLogo =
       (typeof cp?.logo_url === 'string' && cp.logo_url.trim()) ||
       (typeof cp?.website === 'string' && cp.website.trim() ? faviconFromWebsite(cp.website.trim()) : null) ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=FFDC00&color=0a0a0a&size=64`
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=ffd45c&color=0a0a0a&size=64`
     const companyJobIds = [
       ...new Set(
         (companyProjects ?? [])
@@ -496,7 +496,7 @@ async function loadWorkspaceProjectsLocal(user: User): Promise<WorkspaceProjects
       const logo =
         cp?.logo_url ||
         (cp?.website ? faviconFromWebsite(cp.website) : null) ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=FFDC00&color=0a0a0a&size=64`
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=ffd45c&color=0a0a0a&size=64`
       const plan = budgetPlanByProjectId[linked.id]
       const budgetLine = formatBudgetDisplay(
         resolveListingBudgetFields({
@@ -566,14 +566,14 @@ async function loadWorkspaceProjectsLocal(user: User): Promise<WorkspaceProjects
       const logo =
         cp?.logo_url ||
         (cp?.website ? faviconFromWebsite(cp.website) : null) ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=FFDC00&color=0a0a0a&size=64`
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=ffd45c&color=0a0a0a&size=64`
       built.push({
         id: job.id,
         kind: 'customer',
         title: (job.title || 'Project').trim(),
         subtitle: companyName,
         budgetLine,
-        logoUrl: logo || `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=FFDC00&color=0a0a0a&size=64`,
+        logoUrl: logo || `https://ui-avatars.com/api/?name=${encodeURIComponent(companyName)}&background=ffd45c&color=0a0a0a&size=64`,
         statusLabel: mapJobStatusLabel(job),
         updatedAt: typeof updatedRaw === 'string' ? updatedRaw : null,
         categoryLabel: String(job.category ?? '').trim() || 'Job',

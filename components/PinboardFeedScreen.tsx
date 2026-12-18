@@ -653,7 +653,7 @@ export function PinboardFeedScreen() {
         contentContainerStyle={[styles.listContent, { paddingBottom: tabBarInset + 24 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#ffd45c" />
         }
         onEndReached={() => void loadMore()}
         onEndReachedThreshold={0.4}
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   topAvatarImg: { width: 36, height: 36 },
-  topAvatarLetter: { color: '#FFDC00', fontWeight: '800', fontSize: 14 },
+  topAvatarLetter: { color: '#ffd45c', fontWeight: '800', fontSize: 14 },
   listContent: { paddingHorizontal: 16, paddingBottom: 24 },
   composerCard: {
     flexDirection: 'row',
@@ -953,7 +953,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   composerAvatarImg: { width: 44, height: 44 },
-  composerAvatarLetter: { color: '#FFDC00', fontWeight: '800', fontSize: 16 },
+  composerAvatarLetter: { color: '#ffd45c', fontWeight: '800', fontSize: 16 },
   composerField: {
     flex: 1,
     borderRadius: 999,
@@ -992,7 +992,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   postAvatarImg: { width: 44, height: 44 },
-  postAvatarLetter: { color: '#FFDC00', fontWeight: '800' },
+  postAvatarLetter: { color: '#ffd45c', fontWeight: '800' },
   postBodyCol: { flex: 1, minWidth: 0 },
   postMetaRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   postAuthor: { flex: 1, fontSize: 15, fontWeight: '600', color: '#fff' },
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: 'rgba(255,255,255,0.3)',
   },
-  postJobLink: { marginTop: 2, fontSize: 12, color: 'rgba(255,220,0,0.75)' },
+  postJobLink: { marginTop: 2, fontSize: 12, color: 'rgba(255,212,92,0.75)' },
   sectionSubtitle: {
     fontSize: 12,
     lineHeight: 18,
@@ -1030,7 +1030,7 @@ const styles = StyleSheet.create({
   },
   ctaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   ctaPrimary: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
@@ -1160,8 +1160,8 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255,255,255,0.06)',
   },
   jobAttachItemText: { fontSize: 13, color: '#fff' },
-  jobAttachItemSelected: { backgroundColor: 'rgba(255,220,0,0.1)' },
-  jobAttachItemTextSelected: { color: '#FFDC00', fontWeight: '700' },
+  jobAttachItemSelected: { backgroundColor: 'rgba(255,212,92,0.1)' },
+  jobAttachItemTextSelected: { color: '#ffd45c', fontWeight: '700' },
   jobAttachItemMeta: { marginTop: 2, fontSize: 11, color: 'rgba(255,255,255,0.4)' },
   noLinkBtn: { paddingHorizontal: 14, paddingVertical: 10 },
   noLinkBtnText: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
@@ -1173,7 +1173,7 @@ const styles = StyleSheet.create({
   },
   charCount: { fontSize: 11, color: 'rgba(255,255,255,0.22)' },
   postBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 22,
     paddingVertical: 10,
     borderRadius: 999,

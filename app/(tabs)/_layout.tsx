@@ -3,7 +3,7 @@ import { AppState, InteractionManager, Platform, StyleSheet, View } from 'react-
 import * as Notifications from 'expo-notifications'
 import { Tabs, usePathname, useRouter, type Href } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Bell, Briefcase, Clipboard, House, UserRound } from 'lucide-react-native'
+import { Bell, Briefcase, Clipboard, House, UserRound, Users } from 'lucide-react-native'
 import { FloatingGlassTabBar } from '@/components/FloatingGlassTabBar'
 import { floatingTabBarSlotHeight } from '@/lib/floatingTabBarLayout'
 import { useUnreadDmCount } from '@/hooks/useUnreadDmCount'
@@ -17,7 +17,7 @@ import { prefetchMainTabData } from '@/lib/prefetchTabData'
 import { readBootstrapHints, writeBootstrapHints } from '@/lib/bootstrapHints'
 import { hydrateDashboardOverviewFromDisk } from '@/lib/dashboardOverview'
 import { profileNeedsOnboarding } from '@/lib/onboardingGate'
-import { isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
+import { isCeoProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { refreshNotificationsAndCount } from '@/lib/notificationsCache'
 import {
   applyProjectMessageInsertAlert,
@@ -54,6 +54,7 @@ export default function TabLayout() {
   /** Company: Projects. Freelancer: Jobs and Projects (booked work, including completed). */
   const [showWorkspaceProjectsTab, setShowWorkspaceProjectsTab] = useState(false)
   const [showMarketplaceJobsTab, setShowMarketplaceJobsTab] = useState(false)
+  const [showTalentPoolTab, setShowTalentPoolTab] = useState(false)
   const unreadAlertsInFlight = useRef<Promise<void> | null>(null)
   const needsUnreadAlertsReload = useRef(false)
   const dmEnabled = Boolean(userId)
@@ -111,6 +112,7 @@ export default function TabLayout() {
         const isFreelancerAccount = isFreelancerProfile(role)
         setShowWorkspaceProjectsTab(isCompanyAccount || isFreelancerAccount)
         setShowMarketplaceJobsTab(isFreelancerAccount)
+        setShowTalentPoolTab(isCompanyAccount || isFreelancerAccount || isCeoProfile(role))
 
         if (!hints && !diskOverview) {
           const { data: profile } = await supabase
@@ -122,6 +124,7 @@ export default function TabLayout() {
           const fetchedFreelancer = isFreelancerProfile(fetchedRole)
           setShowWorkspaceProjectsTab(fetchedRole === 'company' || fetchedFreelancer)
           setShowMarketplaceJobsTab(fetchedFreelancer)
+          setShowTalentPoolTab(fetchedRole === 'company' || fetchedFreelancer || isCeoProfile(fetchedRole))
           await writeBootstrapHints(user.id, {
             role: fetchedRole,
             onboardingCompleted: !profileNeedsOnboarding(profile),
@@ -290,7 +293,7 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           lazy: true,
-          tabBarActiveTintColor: '#FFDC00',
+          tabBarActiveTintColor: '#ffd45c',
           tabBarInactiveTintColor: 'rgba(255,255,255,0.38)',
           tabBarStyle: {
             position: 'absolute',
@@ -345,6 +348,16 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
+          name="talent-pool"
+          options={{
+            href: showTalentPoolTab ? '/(tabs)/talent-pool' : null,
+            title: 'Talent pool',
+            tabBarIcon: ({ color, size }) => (
+              <Users size={size} color={color} strokeWidth={ICON_STROKE_TAB} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="notifications"
           options={{
             title: 'Alerts',
@@ -381,7 +394,7 @@ export default function TabLayout() {
           name="invoices"
           options={{
             href: null,
-            title: 'Invoices',
+            title: 'Finance',
           }}
         />
         <Tabs.Screen
@@ -452,13 +465,6 @@ export default function TabLayout() {
           options={{
             href: null,
             title: 'Applications',
-          }}
-        />
-        <Tabs.Screen
-          name="talent-pool"
-          options={{
-            href: null,
-            title: 'Talent pool',
           }}
         />
       </Tabs>

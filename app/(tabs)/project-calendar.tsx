@@ -81,7 +81,7 @@ export default function ProjectCalendarScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => returnToPreviousScreen(router, '/(tabs)/profile')} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Profile</Text>
         </TouchableOpacity>
       </View>
@@ -93,7 +93,7 @@ export default function ProjectCalendarScreen() {
           When you are booked, those days show as the project title with a link to the project. If you own the job, the production window shows up the same way.
         </Text>
 
-        {loading ? <ActivityIndicator color="#FFDC00" style={{ marginTop: 24 }} /> : null}
+        {loading ? <ActivityIndicator color="#ffd45c" style={{ marginTop: 24 }} /> : null}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -146,12 +146,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a' },
   topBar: { paddingHorizontal: 12, paddingBottom: 8 },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
-  kicker: { fontSize: 11, fontWeight: '700', color: '#FFDC00', letterSpacing: 2, marginBottom: 10, paddingHorizontal: 20 },
+  kicker: { fontSize: 11, fontWeight: '700', color: '#ffd45c', letterSpacing: 2, marginBottom: 10, paddingHorizontal: 20 },
   title: { fontSize: 26, fontWeight: '900', color: '#ffffff', paddingHorizontal: 20 },
-  titleAccent: { fontSize: 26, fontWeight: '900', color: '#FFDC00', marginBottom: 12, paddingHorizontal: 20 },
+  titleAccent: { fontSize: 26, fontWeight: '900', color: '#ffd45c', marginBottom: 12, paddingHorizontal: 20 },
   subtitle: { fontSize: 14, color: 'rgba(255,255,255,0.38)', lineHeight: 20, marginBottom: 20, paddingHorizontal: 20 },
   error: { color: '#f87171', fontSize: 13, lineHeight: 18, paddingHorizontal: 20, marginBottom: 12 },
   card: { marginHorizontal: 20, gap: 12 },
@@ -160,14 +160,14 @@ const styles = StyleSheet.create({
   primary: {
     alignSelf: 'flex-start',
     marginHorizontal: 20,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
   primaryInCard: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,

@@ -64,7 +64,7 @@ export default function ResetPasswordScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
   logo: {
     fontSize: 40,
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontWeight: '900',
     letterSpacing: 4,
     marginBottom: 8,
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   button: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 15,
     alignItems: 'center',

@@ -212,9 +212,9 @@ export function ShotPhotos({
         {readOnly ? null : (
           <TouchableOpacity style={styles.add} onPress={() => void addPhotos()} activeOpacity={0.85} disabled={saving}>
             {saving ? (
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color="#ffd45c" />
             ) : (
-              <Plus size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <Plus size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
             )}
           </TouchableOpacity>
         )}
@@ -301,10 +301,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(255,220,0,0.55)',
+    borderColor: 'rgba(255,212,92,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
   },
   backdrop: {
     flex: 1,
@@ -333,6 +333,6 @@ const styles = StyleSheet.create({
   counter: { color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '700' },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' },
-  dotActive: { width: 18, backgroundColor: '#FFDC00' },
+  dotActive: { width: 18, backgroundColor: '#ffd45c' },
   remove: { color: 'rgba(255,255,255,0.45)', fontSize: 13, fontWeight: '700' },
 })

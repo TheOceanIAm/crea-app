@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#161616',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
     padding: 22,
   },
   kicker: {
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   },
   btn: {
     alignSelf: 'flex-end',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 999,

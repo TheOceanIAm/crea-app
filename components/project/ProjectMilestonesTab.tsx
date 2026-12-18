@@ -468,7 +468,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -542,7 +542,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
           {scheduleEnabled ? (
             <View style={styles.scheduleRow}>
               <TouchableOpacity style={styles.scheduleBtn} onPress={() => setPickerMode('date')}>
-                <CalendarClock size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <CalendarClock size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.scheduleBtnText}>
                   {scheduleDate.toLocaleDateString(undefined, {
                     day: 'numeric',
@@ -779,7 +779,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                     >
                       <Pencil
                         size={18}
-                        color={editingId === m.id ? '#FFDC00' : 'rgba(255,255,255,0.35)'}
+                        color={editingId === m.id ? '#ffd45c' : 'rgba(255,255,255,0.35)'}
                         strokeWidth={ICON_STROKE}
                       />
                     </TouchableOpacity>
@@ -857,7 +857,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                       {editScheduleEnabled ? (
                         <View style={styles.scheduleRow}>
                           <TouchableOpacity style={styles.scheduleBtn} onPress={() => setEditPickerMode('date')}>
-                            <CalendarClock size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                            <CalendarClock size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
                             <Text style={styles.scheduleBtnText}>
                               {editScheduleDate.toLocaleDateString(undefined, {
                                 day: 'numeric',
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scheduleCheckOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  scheduleCheckOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   scheduleToggleText: { fontSize: 14, color: 'rgba(255,255,255,0.75)', fontWeight: '600' },
   scheduleRow: { flexDirection: 'row', gap: 8 },
   scheduleBtn: {
@@ -1086,10 +1086,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    borderColor: 'rgba(255,212,92,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
   },
-  scheduleBtnText: { color: '#FFDC00', fontSize: 14, fontWeight: '600' },
+  scheduleBtnText: { color: '#ffd45c', fontSize: 14, fontWeight: '600' },
   detailsToggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1129,7 +1129,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingVertical: 14,
   },
@@ -1161,7 +1161,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 6,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1181,7 +1181,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
   descriptionPreview: { fontSize: 13, color: 'rgba(255,255,255,0.4)', lineHeight: 18 },
-  when: { fontSize: 12, color: 'rgba(255,220,0,0.75)', fontWeight: '500' },
+  when: { fontSize: 12, color: 'rgba(255,212,92,0.75)', fontWeight: '500' },
   trashSpacer: { width: 18 },
   cardActions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   editBlock: { gap: 10 },
@@ -1200,7 +1200,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   editSaveText: { color: '#0a0a0a', fontSize: 14, fontWeight: '800' },
   expanded: {
@@ -1220,7 +1220,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.4)',
   },
   expandedEmpty: { fontSize: 12, color: 'rgba(255,255,255,0.28)' },
-  expandHint: { fontSize: 11, color: 'rgba(255,220,0,0.65)', fontWeight: '600', marginTop: 2 },
+  expandHint: { fontSize: 11, color: 'rgba(255,212,92,0.65)', fontWeight: '600', marginTop: 2 },
   reviewHint: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   frameioChip: {
     alignSelf: 'flex-start',

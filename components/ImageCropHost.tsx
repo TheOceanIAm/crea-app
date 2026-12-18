@@ -347,7 +347,7 @@ function ImageCropModal({
           ) : null}
           {frameUri ? null : (
             <View pointerEvents="none" style={[styles.spinner, { borderRadius: radius }]}>
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color="#ffd45c" />
             </View>
           )}
           <View
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     borderWidth: 2,
-    borderColor: "#FFDC00",
+    borderColor: "#ffd45c",
   },
   zoomRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   zoomButton: {
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  zoomLabel: { color: "#FFDC00", fontSize: 22, fontWeight: "700" },
+  zoomLabel: { color: "#ffd45c", fontSize: 22, fontWeight: "700" },
   zoomValue: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "700", minWidth: 52, textAlign: "center" },
   error: { color: "#f87171", fontSize: 12, textAlign: "center" },
   actions: { flexDirection: "row", gap: 12, width: "100%", maxWidth: 420 },
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   confirm: {
     flex: 1,
     borderRadius: 999,
-    backgroundColor: "#FFDC00",
+    backgroundColor: "#ffd45c",
     alignItems: "center",
     justifyContent: "center",
     minHeight: 46,

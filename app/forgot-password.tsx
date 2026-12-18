@@ -59,7 +59,7 @@ export default function ForgotPasswordScreen() {
       >
         <View style={styles.inner}>
           <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
 
@@ -105,10 +105,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   inner: { flex: 1, paddingHorizontal: 28, justifyContent: 'center' },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 24, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   logo: {
     fontSize: 40,
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontWeight: '900',
     letterSpacing: 4,
     marginBottom: 8,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   button: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 15,
     alignItems: 'center',

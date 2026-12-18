@@ -99,7 +99,7 @@ export default function CeoUsersScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -108,7 +108,7 @@ export default function CeoUsersScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -122,7 +122,7 @@ export default function CeoUsersScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
@@ -153,7 +153,7 @@ export default function CeoUsersScreen() {
 
       {loading ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color="#ffd45c" />
         </View>
       ) : (
         <FlatList
@@ -212,11 +212,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   kicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 6,
   },
@@ -240,12 +240,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   hintBox: {
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
   listPad: { paddingVertical: 24 },
@@ -264,11 +264,11 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   rowBody: { flex: 1, minWidth: 0 },
   rowName: { fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.92)' },
   rowSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 4 },
@@ -278,11 +278,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
-  rolePillText: { fontSize: 10, fontWeight: '700', color: '#FFDC00', textTransform: 'capitalize' },
+  rolePillText: { fontSize: 10, fontWeight: '700', color: '#ffd45c', textTransform: 'capitalize' },
   deniedTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
   deniedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },
 })

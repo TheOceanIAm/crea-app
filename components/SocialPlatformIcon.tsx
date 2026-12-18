@@ -19,7 +19,7 @@ type Props = {
 }
 
 /** Recognizable platform icons for public profile social links. */
-export function SocialPlatformIcon({ platform, size = 18, color = '#FFDC00' }: Props) {
+export function SocialPlatformIcon({ platform, size = 18, color = '#ffd45c' }: Props) {
   if (platform === 'website') {
     return <FontAwesome5 name="globe" size={size} color={color} />
   }

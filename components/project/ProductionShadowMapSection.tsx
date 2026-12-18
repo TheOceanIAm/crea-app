@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   timeLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '700' },
-  timeValue: { color: '#FFDC00', fontSize: 12, fontWeight: '800' },
+  timeValue: { color: '#ffd45c', fontSize: 12, fontWeight: '800' },
   timeStepRow: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   timeStepBtn: {
     flex: 1,
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
   },
-  resetText: { color: '#FFDC00', fontWeight: '800', fontSize: 12 },
+  resetText: { color: '#ffd45c', fontWeight: '800', fontSize: 12 },
   fallback: {
     padding: 12,
     borderRadius: 12,

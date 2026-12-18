@@ -550,7 +550,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -580,7 +580,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
         accessibilityRole="button"
         accessibilityLabel="Export budget PDF"
       >
-        <FileDown size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <FileDown size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.exportBtnText}>{exportingPdf ? 'Preparing PDF…' : 'Export PDF'}</Text>
       </TouchableOpacity>
 
@@ -984,11 +984,11 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
+    borderColor: 'rgba(255,212,92,0.45)',
     paddingVertical: 12,
     marginBottom: 14,
   },
-  exportBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 14 },
+  exportBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 14 },
   card: {
     backgroundColor: '#111',
     borderRadius: 14,
@@ -1019,9 +1019,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 4,
   },
-  foldAmount: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  foldAmount: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   foldBody: { marginTop: 12 },
-  periodLine: { fontSize: 12, fontWeight: '700', color: '#FFDC00', marginBottom: 8 },
+  periodLine: { fontSize: 12, fontWeight: '700', color: '#ffd45c', marginBottom: 8 },
   hint: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginBottom: 4 },
   input: {
     backgroundColor: '#0a0a0a',
@@ -1035,7 +1035,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -1054,7 +1054,7 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.6 },
   warn: { color: '#ffb020', fontSize: 12, marginBottom: 8 },
   muted: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8 },
-  summaryBig: { fontSize: 22, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
+  summaryBig: { fontSize: 22, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
   crewRow: {
     gap: 4,
     paddingVertical: 10,

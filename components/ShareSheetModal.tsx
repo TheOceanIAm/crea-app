@@ -105,7 +105,7 @@ export function ShareSheetModal({
                 activeOpacity={0.75}
               >
                 <View style={styles.storyRow}>
-                  {storyImage.busy ? <ActivityIndicator color="#FFDC00" size="small" /> : null}
+                  {storyImage.busy ? <ActivityIndicator color="#ffd45c" size="small" /> : null}
                   <Text style={[styles.rowLabel, storyImage.busy && styles.rowLabelDisabled]}>Story image</Text>
                 </View>
               </TouchableOpacity>
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   warn: {
     fontSize: 12,
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     lineHeight: 17,
     marginBottom: 12,
   },
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   rowDisabled: { opacity: 0.35 },
-  rowLabel: { fontSize: 16, fontWeight: '600', color: '#FFDC00' },
+  rowLabel: { fontSize: 16, fontWeight: '600', color: '#ffd45c' },
   rowLabelDisabled: { color: 'rgba(255,255,255,0.25)' },
   storyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hint: {

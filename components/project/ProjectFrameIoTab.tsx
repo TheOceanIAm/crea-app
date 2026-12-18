@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   primary: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
-  secondaryText: { color: '#FFDC00', fontWeight: '700', fontSize: 15 },
+  secondaryText: { color: '#ffd45c', fontWeight: '700', fontSize: 15 },
   readonly: { fontSize: 14, color: 'rgba(255,255,255,0.55)', marginBottom: 16, lineHeight: 20 },
   dim: { opacity: 0.6 },
 })

@@ -220,7 +220,7 @@ function ensureMapLayers(map: any) {
       type: 'line',
       source: 'crea-sun-direction',
       paint: {
-        'line-color': 'rgba(255,220,0,0.42)',
+        'line-color': 'rgba(255,212,92,0.42)',
         'line-width': 8,
         'line-opacity': 0.5,
         'line-blur': 1.5,
@@ -232,7 +232,7 @@ function ensureMapLayers(map: any) {
       type: 'line',
       source: 'crea-sun-direction',
       paint: {
-        'line-color': '#FFDC00',
+        'line-color': '#ffd45c',
         'line-width': 3,
         'line-opacity': 0.95,
         'line-emissive-strength': 1,
@@ -248,7 +248,7 @@ function ensureMapLayers(map: any) {
       source: 'crea-sun-tip',
       paint: {
         'circle-radius': 5,
-        'circle-color': '#FFDC00',
+        'circle-color': '#ffd45c',
         'circle-stroke-width': 1.5,
         'circle-stroke-color': '#0a0a0a',
         'circle-emissive-strength': 1,
@@ -264,7 +264,7 @@ function ensureMapLayers(map: any) {
       source: 'crea-subject',
       paint: {
         'circle-radius': 9,
-        'circle-color': '#FFDC00',
+        'circle-color': '#ffd45c',
         'circle-stroke-width': 2,
         'circle-stroke-color': '#0a0a0a',
         'circle-emissive-strength': 1,
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   timeLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '700' },
-  timeValue: { color: '#FFDC00', fontSize: 12, fontWeight: '800' },
+  timeValue: { color: '#ffd45c', fontSize: 12, fontWeight: '800' },
   timeStepRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
   timeStepBtn: {
     flex: 1,
@@ -467,5 +467,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
   },
-  resetText: { color: '#FFDC00', fontWeight: '800', fontSize: 12 },
+  resetText: { color: '#ffd45c', fontWeight: '800', fontSize: 12 },
 })

@@ -52,7 +52,7 @@ export function ProjectOverviewAbout({
             accessibilityLabel={editing ? 'Close editing' : 'Edit project summary'}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Pencil size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Pencil size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
   pencilBtn: {
     padding: 6,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   card: {
     backgroundColor: '#111',
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     minWidth: 120,
     alignItems: 'center',
   },

@@ -454,7 +454,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -488,7 +488,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
             onPress={() => void pickFromLibrary()}
             disabled={busy}
           >
-            <ImageIcon size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ImageIcon size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.uploadTextSecondary}>
               {uploadingMedia ? 'Uploading…' : 'Photo or video from library'}
             </Text>
@@ -501,7 +501,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
       ) : (
         files.map((f) => (
           <TouchableOpacity key={f.key} style={styles.row} onPress={() => void openFile(f)}>
-            <FileText size={20} color={f.skipped ? 'rgba(255,255,255,0.35)' : '#FFDC00'} strokeWidth={ICON_STROKE} />
+            <FileText size={20} color={f.skipped ? 'rgba(255,255,255,0.35)' : '#ffd45c'} strokeWidth={ICON_STROKE} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.fileName, f.skipped ? styles.fileNameMuted : null]} numberOfLines={2}>
                 {f.name}
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     alignSelf: 'stretch',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 12,
@@ -542,14 +542,14 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 12,
     marginBottom: 20,
   },
   uploadText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
-  uploadTextSecondary: { fontWeight: '700', color: '#FFDC00', fontSize: 15 },
+  uploadTextSecondary: { fontWeight: '700', color: '#ffd45c', fontSize: 15 },
   dim: { opacity: 0.6 },
   empty: { fontSize: 14, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' },
   row: {

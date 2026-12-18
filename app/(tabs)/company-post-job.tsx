@@ -230,7 +230,7 @@ export default function CompanyPostJobScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -239,7 +239,7 @@ export default function CompanyPostJobScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -256,7 +256,7 @@ export default function CompanyPostJobScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Tools</Text>
       </TouchableOpacity>
 
@@ -355,7 +355,7 @@ export default function CompanyPostJobScreen() {
               onPress={() => setRolesExpanded(true)}
               accessibilityLabel="Show more roles"
             >
-              <Plus size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <Plus size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           </View>
         )}
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: 20 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 10 },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   title: { fontSize: 26, fontWeight: '900', color: '#fff', marginBottom: 8 },
   sub: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginBottom: 20, lineHeight: 18 },
   label: {
@@ -510,24 +510,24 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
     backgroundColor: '#111',
   },
-  chipSelected: { borderColor: 'rgba(255,220,0,0.45)', backgroundColor: 'rgba(255,220,0,0.08)' },
+  chipSelected: { borderColor: 'rgba(255,212,92,0.45)', backgroundColor: 'rgba(255,212,92,0.08)' },
   chipText: { color: 'rgba(255,255,255,0.65)', fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#FFDC00' },
+  chipTextSelected: { color: '#ffd45c' },
   selectedRoleRow: { marginBottom: 8 },
   selectedRoleChip: { paddingRight: 10 },
-  chipRemove: { color: 'rgba(255,220,0,0.55)', fontWeight: '700' },
+  chipRemove: { color: 'rgba(255,212,92,0.55)', fontWeight: '700' },
   roleSearchInput: { marginBottom: 10 },
   chipMore: {
     minWidth: 44,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    borderColor: 'rgba(255,212,92,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
   },
   roleLessBtn: { alignSelf: 'flex-start', marginBottom: 16, marginTop: -4 },
   roleLessBtnText: {
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   },
   inputNoMb: { marginBottom: 0 },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: 'center',
@@ -570,15 +570,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     padding: 16,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
   },
-  trialBannerTitle: { fontSize: 14, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
+  trialBannerTitle: { fontSize: 14, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
   trialBannerText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 12 },
   trialBannerBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,

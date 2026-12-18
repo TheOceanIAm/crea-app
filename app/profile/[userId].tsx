@@ -98,7 +98,7 @@ export default function PublicProfileShareScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
   },
-  ceoBrand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1, marginBottom: 10 },
+  ceoBrand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1, marginBottom: 10 },
   ceoKicker: {
     fontSize: 10,
     fontWeight: '800',
@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     textTransform: 'uppercase',
   },
-  brand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1, marginBottom: 16 },
+  brand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1, marginBottom: 16 },
   title: { fontSize: 22, fontWeight: '800', color: '#ffffff', marginBottom: 12 },
   body: { fontSize: 15, color: 'rgba(255,255,255,0.7)', lineHeight: 22, marginBottom: 12 },
   muted: { fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  mono: { fontFamily: 'monospace', fontSize: 13, color: '#FFDC00' },
+  mono: { fontFamily: 'monospace', fontSize: 13, color: '#ffd45c' },
 })

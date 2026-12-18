@@ -35,6 +35,22 @@ type InvoiceRow = InvoiceListRow
 type BudgetOverview = InvoiceBudgetOverview
 type MonthlyPoint = InvoiceMonthlyPoint
 
+function invoiceRole(item: InvoiceRow): string {
+  const role = item.invoice_role_label?.trim()
+  if (role) return role
+  if (Array.isArray(item.invoice_role_lines)) {
+    const labels = item.invoice_role_lines
+      .map((line) => {
+        if (!line || typeof line !== 'object') return ''
+        const label = (line as { label?: unknown }).label
+        return typeof label === 'string' ? label.trim() : ''
+      })
+      .filter(Boolean)
+    if (labels.length) return labels.join(' · ')
+  }
+  return item.description?.trim() || 'Invoice'
+}
+
 function readInitialInvoices() {
   const uid = peekWarmedOverview()?.userId
   if (!uid) {
@@ -141,6 +157,9 @@ export default function InvoicesListScreen() {
   const [annualBudgetCurrency, setAnnualBudgetCurrency] = useState(boot.annualBudgetCurrency)
   const [annualBudgetYear, setAnnualBudgetYear] = useState(boot.annualBudgetYear)
   const [savingAnnualBudget, setSavingAnnualBudget] = useState(false)
+  const [annualBudgetOpen, setAnnualBudgetOpen] = useState(false)
+  const [segment, setSegment] = useState<'invoices' | 'budget'>('invoices')
+  const [parties, setParties] = useState<Record<string, string>>({})
   const [invoicingAllowed, setInvoicingAllowed] = useState(boot.invoicingAllowed)
   const [readyToInvoice, setReadyToInvoice] = useState<ReadyInvoiceJob[]>(boot.readyToInvoice)
 
@@ -236,6 +255,36 @@ export default function InvoicesListScreen() {
       void load()
     }, [load])
   )
+
+  useEffect(() => {
+    const ids = [
+      ...new Set(
+        rows
+          .map((row) => (perspective === 'company' ? row.freelancer_id : row.company_id))
+          .filter((id): id is string => Boolean(id))
+      ),
+    ]
+    if (!ids.length) {
+      setParties({})
+      return
+    }
+    let cancelled = false
+    void supabase
+      .from('profiles')
+      .select('id, name')
+      .in('id', ids)
+      .then(({ data }) => {
+        if (cancelled || !data) return
+        const next: Record<string, string> = {}
+        for (const profile of data) {
+          next[profile.id] = (profile.name || '').trim() || 'CREA'
+        }
+        setParties(next)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [rows, perspective])
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null
@@ -335,10 +384,8 @@ export default function InvoicesListScreen() {
 
       <View style={styles.headerRow}>
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>{perspective === 'freelancer' ? 'Finance' : 'Invoices'}</Text>
-          {perspective === 'freelancer' ? (
-            <Text style={styles.titleSub}>Invoices & earnings</Text>
-          ) : null}
+          <Text style={styles.title}>Finance</Text>
+          <Text style={styles.titleSub}>Invoices and budget</Text>
         </View>
         <View style={styles.headerRight}>
           <View style={styles.badge}>
@@ -349,121 +396,101 @@ export default function InvoicesListScreen() {
         </View>
       </View>
 
+      <View style={styles.segmentRow}>
+        {([
+          ['invoices', 'Invoices'],
+          ['budget', 'Budget'],
+        ] as const).map(([key, label]) => {
+          const active = segment === key
+          return (
+            <TouchableOpacity
+              key={key}
+              style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+              onPress={() => setSegment(key)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          )
+        })}
+      </View>
+
       <FlatList
         style={{ flex: 1, marginBottom: tabBarInset + 12 }}
-        data={rows}
+        data={segment === 'invoices' ? rows : []}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            {perspective && (
+            {segment === 'invoices' && perspective ? (
               <Text style={styles.hint}>
                 {perspective === 'company'
-                  ? 'Received from freelancers'
-                  : 'Paid work, pending payouts, and projects ready to bill'}
+                  ? 'Who sent it, the role, and the amount.'
+                  : 'Invoices you have sent.'}
               </Text>
-            )}
-            {showBudgetOverview && budgetOverview ? (
-              <View style={styles.overviewCard}>
-                {perspective === 'company' ? (
-                  <>
-                    <Text style={styles.overviewTitleCompany}>Budget overview</Text>
-                    <Text style={styles.overviewSubCompany}>All invoices and active job listings</Text>
-                    <View style={styles.kpiStackCompany}>
-                      <View style={[styles.kpiStatRow, styles.kpiStatRowCompany, styles.kpiRowAccentPaid]}>
-                        <View style={styles.kpiStatLeft}>
-                          <Text style={styles.kpiStatLabel}>Total paid</Text>
-                          <Text style={styles.kpiStatMeta}>
-                            {rows.filter((r) => String(r.status).toLowerCase() === 'paid').length} invoices
-                          </Text>
-                        </View>
-                        <Text style={[styles.kpiStatValue, styles.kpiStatValuePaid]}>
-                          {money(budgetOverview.paidInvoices, budgetOverview.currency)}
-                        </Text>
-                      </View>
-                      <View style={[styles.kpiStatRow, styles.kpiStatRowCompany, styles.kpiRowAccentPending]}>
-                        <View style={styles.kpiStatLeft}>
-                          <Text style={styles.kpiStatLabel}>Pending</Text>
-                          <Text style={styles.kpiStatMeta}>
-                            {rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} invoices
-                          </Text>
-                        </View>
-                        <Text style={[styles.kpiStatValue, styles.kpiStatValuePendingMuted]}>
-                          {money(budgetOverview.pendingCosts, budgetOverview.currency)}
-                        </Text>
-                      </View>
-                      <View style={[styles.kpiStatRow, styles.kpiStatRowCompany, styles.kpiRowAccentOverdue]}>
-                        <View style={styles.kpiStatLeft}>
-                          <Text style={styles.kpiStatLabel}>Overdue</Text>
-                          <Text style={styles.kpiStatMeta}>
-                            {rows.filter((r) => String(r.status).toLowerCase() === 'overdue').length} invoices
-                          </Text>
-                        </View>
-                        <Text style={[styles.kpiStatValue, styles.kpiStatValueOverdue]}>
-                          {money(budgetOverview.overdueCosts, budgetOverview.currency)}
-                        </Text>
-                      </View>
-                      <View style={[styles.kpiStatRow, styles.kpiStatRowCompany, styles.kpiStatRowLast, styles.kpiRowAccentActive]}>
-                        <View style={styles.kpiStatLeft}>
-                          <Text style={styles.kpiStatLabel}>Est. active</Text>
-                          <Text style={styles.kpiStatMeta}>{budgetOverview.projects} open jobs/projects</Text>
-                        </View>
-                        <Text style={[styles.kpiStatValue, styles.kpiStatValueActive]}>
-                          {money(budgetOverview.activeProjectCosts, budgetOverview.currency)}
-                        </Text>
-                      </View>
+            ) : null}
+            {segment === 'budget' && showBudgetOverview && budgetOverview ? (
+              <View style={styles.pillStack}>
+                {(perspective === 'company'
+                  ? [
+                      {
+                        label: 'Total paid',
+                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'paid').length} invoices`,
+                        value: money(budgetOverview.paidInvoices, budgetOverview.currency),
+                        bg: 'rgba(0,223,111,0.14)',
+                        color: '#00df6f',
+                      },
+                      {
+                        label: 'Pending',
+                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} invoices`,
+                        value: money(budgetOverview.pendingCosts, budgetOverview.currency),
+                        bg: 'rgba(255,212,92,0.14)',
+                        color: '#ffd45c',
+                      },
+                      {
+                        label: 'Overdue',
+                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'overdue').length} invoices`,
+                        value: money(budgetOverview.overdueCosts, budgetOverview.currency),
+                        bg: 'rgba(255,107,107,0.14)',
+                        color: '#ff6b6b',
+                      },
+                      {
+                        label: 'Est. active',
+                        meta: `${budgetOverview.projects} open jobs`,
+                        value: money(budgetOverview.activeProjectCosts, budgetOverview.currency),
+                        bg: 'rgba(155,157,255,0.16)',
+                        color: '#9b9dff',
+                      },
+                    ]
+                  : [
+                      {
+                        label: 'Earned',
+                        meta: `${new Date().getFullYear()} · paid`,
+                        value: money(budgetOverview.paidInvoices, budgetOverview.currency),
+                        bg: 'rgba(0,223,111,0.14)',
+                        color: '#00df6f',
+                      },
+                      {
+                        label: 'Pending',
+                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} open`,
+                        value: money(budgetOverview.pendingCosts, budgetOverview.currency),
+                        bg: 'rgba(255,212,92,0.14)',
+                        color: '#ffd45c',
+                      },
+                    ]
+                ).map((pill) => (
+                  <View key={pill.label} style={[styles.budgetPill, { backgroundColor: pill.bg }]}>
+                    <View style={styles.kpiStatLeft}>
+                      <Text style={[styles.budgetPillLabel, { color: pill.color }]}>{pill.label}</Text>
+                      <Text style={styles.budgetPillMeta}>{pill.meta}</Text>
                     </View>
-                    <View style={styles.legendBar} />
-                    <View style={styles.legendRow}>
-                      <Text style={styles.legendItem}>● Paid</Text>
-                      <Text style={styles.legendItem}>● Pending</Text>
-                      <Text style={styles.legendItem}>● Overdue</Text>
-                      <Text style={styles.legendItem}>● Est. Active</Text>
-                    </View>
-                    <View style={styles.yearBudgetWrap}>
-                      <Text style={styles.overviewLabel}>
-                        Annual budget {budgetOverview.annualBudgetYear ? `(${budgetOverview.annualBudgetYear})` : ''}
-                      </Text>
-                      <Text style={styles.yearBudgetValue}>
-                        {budgetOverview.annualBudget != null
-                          ? money(budgetOverview.annualBudget, budgetOverview.currency)
-                          : 'Not set in profile'}
-                      </Text>
-                      <Text style={styles.overviewMeta}>
-                        Caused costs: {money(budgetOverview.causedCosts, budgetOverview.currency)}
-                      </Text>
-                    </View>
-                  </>
-                ) : (
-                  <>
-                    <Text style={styles.overviewTitleFreelancer}>Earnings</Text>
-                    <Text style={styles.overviewSubFreelancer}>
-                      {new Date().getFullYear()} · paid invoices
-                    </Text>
-                    <View style={styles.earningsSimpleCard}>
-                      <View style={styles.earningsSimpleCol}>
-                        <Text style={styles.earningsSimpleLabel}>Earned</Text>
-                        <Text style={[styles.earningsSimpleAmount, styles.earningsSimpleEarned]}>
-                          {money(budgetOverview.paidInvoices, budgetOverview.currency)}
-                        </Text>
-                      </View>
-                      <View style={styles.earningsSimpleDivider} />
-                      <View style={styles.earningsSimpleCol}>
-                        <Text style={styles.earningsSimpleLabel}>Pending</Text>
-                        <Text style={[styles.earningsSimpleAmount, styles.earningsSimplePending]}>
-                          {money(budgetOverview.pendingCosts, budgetOverview.currency)}
-                        </Text>
-                        <Text style={styles.earningsSimpleMeta}>
-                          {rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} open
-                        </Text>
-                      </View>
-                    </View>
-                  </>
-                )}
+                    <Text style={[styles.budgetPillValue, { color: pill.color }]}>{pill.value}</Text>
+                  </View>
+                ))}
               </View>
             ) : null}
-            {perspective === 'freelancer' && readyToInvoice.length > 0 ? (
+            {segment === 'invoices' && perspective === 'freelancer' && readyToInvoice.length > 0 ? (
               <View style={styles.readyListWrap}>
                 {readyToInvoice.map((r) => (
                   <View key={r.jobId} style={[styles.readyAlertCard, styles.readyAlertCardActive]}>
@@ -479,16 +506,28 @@ export default function InvoicesListScreen() {
                 ))}
               </View>
             ) : null}
-            {perspective === 'freelancer' && showBudgetOverview ? (
-              <Text style={styles.sectionLabel}>Invoice history</Text>
-            ) : null}
-            {perspective === 'company' ? (
-              <View style={styles.annualBudgetCard}>
-                <Text style={styles.annualBudgetTitle}>Annual budget</Text>
-                <Text style={styles.annualBudgetSub}>
-                  Set yearly company budget here (moved from Settings to Invoice and bank).
-                </Text>
-                <Text style={styles.fieldLabel}>Year</Text>
+            {segment === 'budget' && perspective === 'company' ? (
+              <View style={styles.annualBudgetBlock}>
+                <TouchableOpacity
+                  style={styles.annualBudgetPill}
+                  activeOpacity={0.75}
+                  onPress={() => setAnnualBudgetOpen((open) => !open)}
+                >
+                  <View style={styles.kpiStatLeft}>
+                    <Text style={styles.annualBudgetTitle}>Annual budget</Text>
+                    <Text style={styles.annualBudgetSub}>
+                      {annualBudgetAmount.trim() ? annualBudgetYear : 'Not set'}
+                    </Text>
+                  </View>
+                  <Text style={styles.annualBudgetValue}>
+                    {annualBudgetAmount.trim()
+                      ? `${annualBudgetAmount.trim()} ${annualBudgetCurrency}`
+                      : '+'}
+                  </Text>
+                </TouchableOpacity>
+                {annualBudgetOpen ? (
+                  <>
+                <Text style={[styles.fieldLabel, styles.fieldLabelOpen]}>Year</Text>
                 <TextInput
                   style={styles.input}
                   value={annualBudgetYear}
@@ -526,9 +565,11 @@ export default function InvoicesListScreen() {
                     <Text style={styles.saveAnnualBudgetText}>Save annual budget</Text>
                   )}
                 </TouchableOpacity>
+                  </>
+                ) : null}
               </View>
             ) : null}
-            {error ? (
+            {segment === 'invoices' && error ? (
               <View style={styles.errorBox}>
                 <Text style={styles.errorTitle}>Couldn’t load invoices</Text>
                 <Text style={styles.errorText}>{error}</Text>
@@ -538,10 +579,13 @@ export default function InvoicesListScreen() {
           </>
         }
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffd45c" />
         }
         renderItem={({ item }) => {
           const sb = statusBadgeFor(statusVariant(item.status))
+          const partyId = perspective === 'company' ? item.freelancer_id : item.company_id
+          const partyName = (partyId && parties[partyId]) || 'Invoice'
+          const project = item.invoice_project_title || item.title || ''
           return (
             <TouchableOpacity
               style={styles.card}
@@ -549,26 +593,26 @@ export default function InvoicesListScreen() {
               onPress={() => router.push(`/(tabs)/invoices/${item.id}`)}
             >
               <View style={styles.cardTop}>
-                <Text style={styles.invoiceTitle} numberOfLines={2}>
-                  {item.invoice_project_title || item.title || item.description || item.invoice_number || 'Invoice'}
-                </Text>
-                {(item.version_no ?? 1) > 1 ? (
-                  <Text style={styles.versionTag}>v{item.version_no}</Text>
-                ) : null}
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.invoiceTitle} numberOfLines={1}>
+                    {partyName}
+                  </Text>
+                  <Text style={styles.partyMeta} numberOfLines={1}>
+                    {invoiceRole(item)}
+                    {project ? ` · ${project}` : ''}
+                  </Text>
+                </View>
                 <View style={[styles.statusBadge, sb.wrap]}>
                   <Text style={[invoiceBadgeStyles.statusText, sb.text]}>{invoiceStatusLabel(item.status)}</Text>
                 </View>
               </View>
               <Text style={styles.amount}>{money(item.amount, item.currency)}</Text>
-              <View style={styles.metaRow}>
-                <Text style={styles.meta}>Due: {formatDate(item.due_date)}</Text>
-                <Text style={styles.meta}>{formatDate(item.created_at)}</Text>
-              </View>
+              <Text style={styles.meta}>Due {formatDate(item.due_date)}</Text>
             </TouchableOpacity>
           )
         }}
         ListEmptyComponent={
-          !error ? (
+          segment === 'invoices' && !error ? (
             <View style={styles.emptyWrap}>
               <Text style={styles.emptyText}>
                 {perspective === 'freelancer' && readyToInvoice.length > 0
@@ -601,7 +645,7 @@ const styles = StyleSheet.create({
   upgradeSub: { fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 21, marginBottom: 20 },
   upgradeBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -618,21 +662,35 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   titleBlock: { flex: 1, minWidth: 0 },
   title: { fontSize: 28, fontWeight: '900', color: '#ffffff', letterSpacing: 1 },
+  segmentRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 12,
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: '#141414',
+  },
+  segmentBtn: { flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: 'center' },
+  segmentBtnActive: { backgroundColor: '#ffd45c' },
+  segmentText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
+  segmentTextActive: { color: '#0a0a0a' },
+  partyMeta: { marginTop: 4, fontSize: 13, color: 'rgba(255,255,255,0.5)' },
   titleSub: {
     marginTop: 4,
     fontSize: 13,
     fontWeight: '600',
     color: 'rgba(255,255,255,0.38)',
   },
-  badge: { backgroundColor: 'rgba(255,220,0,0.12)', borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
+  badge: { backgroundColor: 'rgba(255,212,92,0.12)', borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
   newBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   newBtnText: { color: '#0a0a0a', fontSize: 12, fontWeight: '800' },
-  badgeText: { color: '#FFDC00', fontSize: 11, fontWeight: '700' },
+  badgeText: { color: '#ffd45c', fontSize: 11, fontWeight: '700' },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', paddingHorizontal: 20, marginBottom: 16 },
   readyListWrap: {
     marginHorizontal: 20,
@@ -648,10 +706,10 @@ const styles = StyleSheet.create({
   },
   readyAlertCardActive: {
     backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,220,0,0.15)',
+    borderColor: 'rgba(255,212,92,0.15)',
   },
   readyKickerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  readyKicker: { color: '#FFDC00', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
+  readyKicker: { color: '#ffd45c', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
   readyTime: { color: 'rgba(255,255,255,0.35)', fontSize: 11 },
   readyCardTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 4 },
   readyCardBody: { color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 17 },
@@ -665,7 +723,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0f0f10',
   },
   overviewTitleCompany: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -674,7 +732,7 @@ const styles = StyleSheet.create({
   },
   overviewSubCompany: { color: 'rgba(255,255,255,0.42)', fontSize: 12, marginBottom: 12, lineHeight: 17 },
   overviewTitleFreelancer: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -716,7 +774,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   earningsSimpleEarned: { color: '#00df6f' },
-  earningsSimplePending: { color: '#FFDC00' },
+  earningsSimplePending: { color: '#ffd45c' },
   earningsSimpleMeta: {
     marginTop: 4,
     fontSize: 11,
@@ -760,7 +818,7 @@ const styles = StyleSheet.create({
   kpiStatRowCompany: { paddingVertical: 11 },
   kpiStatRowLast: { borderBottomWidth: 0 },
   kpiRowAccentPaid: { borderLeftWidth: 3, borderLeftColor: 'rgba(0,230,120,0.5)' },
-  kpiRowAccentPending: { borderLeftWidth: 3, borderLeftColor: 'rgba(255,220,0,0.45)' },
+  kpiRowAccentPending: { borderLeftWidth: 3, borderLeftColor: 'rgba(255,212,92,0.45)' },
   kpiRowAccentOverdue: { borderLeftWidth: 3, borderLeftColor: 'rgba(255,90,90,0.5)' },
   kpiRowAccentActive: { borderLeftWidth: 3, borderLeftColor: 'rgba(120,120,255,0.45)' },
   kpiStatLeft: { flex: 1, minWidth: 0 },
@@ -775,7 +833,7 @@ const styles = StyleSheet.create({
   kpiStatValue: { fontSize: 17, fontWeight: '800', color: 'rgba(255,255,255,0.88)' },
   kpiStatValueEarned: { color: '#00df6f' },
   kpiStatValuePaid: { color: '#00df6f' },
-  kpiStatValuePendingMuted: { color: '#FFDC00' },
+  kpiStatValuePendingMuted: { color: '#ffd45c' },
   kpiStatValueOverdue: { color: '#ff6b6b' },
   kpiStatValueActive: { color: '#9b9dff' },
   legendBar: { height: 14, borderRadius: 8, backgroundColor: '#1a1a1b', marginBottom: 10 },
@@ -820,7 +878,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1.2,
   },
-  historyCta: { color: '#FFDC00', fontSize: 12, fontWeight: '600' },
+  historyCta: { color: '#ffd45c', fontSize: 12, fontWeight: '600' },
   yearBudgetWrap: {
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.08)',
@@ -855,26 +913,42 @@ const styles = StyleSheet.create({
     marginRight: 8,
     fontSize: 11,
     fontWeight: '800',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
   },
   statusBadge: { borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
-  amount: { fontSize: 22, fontWeight: '800', color: '#FFDC00', marginBottom: 8 },
+  amount: { fontSize: 22, fontWeight: '800', color: '#ffd45c', marginBottom: 8 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
   meta: { fontSize: 12, color: 'rgba(255,255,255,0.3)' },
   emptyWrap: { paddingTop: 48, paddingHorizontal: 12, alignItems: 'center' },
   emptyText: { color: 'rgba(255,255,255,0.45)', fontSize: 16, fontWeight: '600', marginBottom: 8 },
   emptySub: { color: 'rgba(255,255,255,0.25)', fontSize: 13, textAlign: 'center', lineHeight: 18 },
-  annualBudgetCard: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111111',
-    padding: 14,
+  pillStack: { gap: 10, marginBottom: 14 },
+  budgetPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
   },
-  annualBudgetTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 6 },
-  annualBudgetSub: { fontSize: 12, color: 'rgba(255,255,255,0.38)', lineHeight: 18, marginBottom: 14 },
+  budgetPillLabel: { fontSize: 15, fontWeight: '800' },
+  budgetPillMeta: { marginTop: 2, fontSize: 12, color: 'rgba(255,255,255,0.55)' },
+  budgetPillValue: { fontSize: 16, fontWeight: '800' },
+  annualBudgetBlock: { gap: 12, marginBottom: 16 },
+  annualBudgetPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  annualBudgetTitle: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.78)' },
+  annualBudgetSub: { marginTop: 2, fontSize: 12, color: 'rgba(255,255,255,0.45)' },
+  annualBudgetValue: { fontSize: 16, fontWeight: '800', color: 'rgba(255,255,255,0.88)' },
   fieldLabel: {
     fontSize: 10,
     fontWeight: '700',
@@ -883,6 +957,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 8,
   },
+  fieldLabelOpen: { marginTop: 16 },
   fieldLabelSpaced: { marginTop: 12 },
   input: {
     backgroundColor: '#0a0a0a',
@@ -899,7 +974,7 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     paddingVertical: 14,
     alignItems: 'center',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   btnDisabled: { opacity: 0.45 },
   saveAnnualBudgetText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },

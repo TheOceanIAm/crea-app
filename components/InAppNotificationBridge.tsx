@@ -502,8 +502,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: 'rgba(26,26,26,0.96)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
-  bannerTitle: { color: '#FFDC00', fontSize: 13, fontWeight: '800', marginBottom: 4 },
+  bannerTitle: { color: '#ffd45c', fontSize: 13, fontWeight: '800', marginBottom: 4 },
   bannerBody: { color: 'rgba(255,255,255,0.88)', fontSize: 13, lineHeight: 18 },
 })

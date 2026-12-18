@@ -12,7 +12,7 @@ type Props = {
 }
 
 /** Climate Crisis CREA outlines. Same path as the website wordmark. */
-export function CreaWordmark({ width = 248, color = '#FFDC00', style }: Props) {
+export function CreaWordmark({ width = 248, color = '#ffd45c', style }: Props) {
   const height = width * (VIEWBOX_HEIGHT / VIEWBOX_WIDTH)
   return (
     <View

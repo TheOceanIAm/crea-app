@@ -18,7 +18,7 @@ export function SocialLinkButton({ platform, url, accessibilityLabel, style }: P
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}
     >
-      <SocialPlatformIcon platform={platform} size={18} color="#FFDC00" />
+      <SocialPlatformIcon platform={platform} size={18} color="#ffd45c" />
     </TouchableOpacity>
   )
 }

@@ -14,9 +14,8 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
-import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
-import { ChevronLeft, MapPin, Plus, Star } from 'lucide-react-native'
+import { MapPin, Plus, Star } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { formatProfileLocationEnglish } from '@/lib/formatProfileLocationEnglish'
@@ -699,10 +698,6 @@ export default function TalentPoolScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ResponsiveScreen>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
         <View style={styles.center}>
           <Text style={styles.blockTitle}>Talent pool</Text>
           <Text style={styles.blockSub}>
@@ -717,11 +712,6 @@ export default function TalentPoolScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ResponsiveScreen>
-      <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-        <Text style={styles.backText}>Dashboard</Text>
-      </TouchableOpacity>
-
       <Text style={styles.title}>Talent pool</Text>
       <Text style={styles.subtitle}>Freelancers on Crea — open a public profile to learn more.</Text>
 
@@ -800,7 +790,7 @@ export default function TalentPoolScreen() {
                     onPress={() => void createFolder()}
                     accessibilityLabel="Create folder"
                   >
-                    <Plus size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                    <Plus size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -881,7 +871,7 @@ export default function TalentPoolScreen() {
         maxToRenderPerBatch={10}
         windowSize={7}
         extraData={skillsQuery}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#ffd45c" />}
         ListEmptyComponent={
           !loadError ? (
             <Text style={styles.empty}>
@@ -962,9 +952,9 @@ export default function TalentPoolScreen() {
                   >
                     <Star
                       size={22}
-                      color="#FFDC00"
+                      color="#ffd45c"
                       strokeWidth={ICON_STROKE}
-                      fill={isFav ? '#FFDC00' : 'transparent'}
+                      fill={isFav ? '#ffd45c' : 'transparent'}
                     />
                   </TouchableOpacity>
                   {isFav && folders.length > 0 ? (
@@ -1000,7 +990,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a' },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 20, paddingTop: 8 },
-  backText: { fontSize: 16, fontWeight: '600', color: '#FFDC00' },
+  backText: { fontSize: 16, fontWeight: '600', color: '#ffd45c' },
   title: {
     fontSize: 26,
     fontWeight: '900',
@@ -1035,9 +1025,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
     backgroundColor: '#111',
   },
-  chipOn: { borderColor: '#FFDC00', backgroundColor: 'rgba(255,220,0,0.12)' },
+  chipOn: { borderColor: '#ffd45c', backgroundColor: 'rgba(255,212,92,0.12)' },
   chipText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
-  chipTextOn: { color: '#FFDC00' },
+  chipTextOn: { color: '#ffd45c' },
   searchInput: {
     backgroundColor: '#111',
     borderRadius: 12,
@@ -1067,15 +1057,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarLetter: { fontSize: 20, fontWeight: '800', color: '#FFDC00' },
+  avatarLetter: { fontSize: 20, fontWeight: '800', color: '#ffd45c' },
   meta: { flex: 1, minWidth: 0 },
   name: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2, minWidth: 0 },
   nameFlex: { flexShrink: 1, marginBottom: 0 },
   proPill: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: 'rgba(255,212,92,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderRadius: 999,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -1083,7 +1073,7 @@ const styles = StyleSheet.create({
   proPillText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 0.6,
   },
   headline: { fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 4 },
@@ -1093,7 +1083,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 11,
     fontWeight: '600',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     textTransform: 'capitalize',
   },
   empty: { color: 'rgba(255,255,255,0.35)', textAlign: 'center', marginTop: 40 },
@@ -1110,5 +1100,5 @@ const styles = StyleSheet.create({
   },
   bannerText: { fontSize: 13, color: 'rgba(255,200,200,0.95)', marginBottom: 6 },
   bannerHint: { fontSize: 11, color: 'rgba(255,255,255,0.45)', lineHeight: 16 },
-  mono: { fontFamily: 'monospace', fontSize: 11, color: '#FFDC00' },
+  mono: { fontFamily: 'monospace', fontSize: 11, color: '#ffd45c' },
 })

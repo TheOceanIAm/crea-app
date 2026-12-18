@@ -191,7 +191,7 @@ export function DevDemoProjectWorkspace() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topRow}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
@@ -321,7 +321,7 @@ export function DevDemoProjectWorkspace() {
                           <Text style={styles.prodCategoryTitle}>Sun Planner</Text>
                           <Text style={styles.prodCategorySub}>Map, sun path, and a 7-day forecast</Text>
                         </View>
-                        <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={styles.prodCategoryCard}
@@ -332,7 +332,7 @@ export function DevDemoProjectWorkspace() {
                           <Text style={styles.prodCategoryTitle}>Shotlist</Text>
                           <Text style={styles.prodCategorySub}>Scene-by-scene list and status (demo)</Text>
                         </View>
-                        <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={styles.prodCategoryCard}
@@ -343,7 +343,7 @@ export function DevDemoProjectWorkspace() {
                           <Text style={styles.prodCategoryTitle}>Call Sheet</Text>
                           <Text style={styles.prodCategorySub}>Crew calls and locations (demo)</Text>
                         </View>
-                        <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={styles.prodCategoryCard}
@@ -354,7 +354,7 @@ export function DevDemoProjectWorkspace() {
                           <Text style={styles.prodCategoryTitle}>Tasks</Text>
                           <Text style={styles.prodCategorySub}>Manual checklist (demo)</Text>
                         </View>
-                        <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={styles.prodCategoryCard}
@@ -365,14 +365,14 @@ export function DevDemoProjectWorkspace() {
                           <Text style={styles.prodCategoryTitle}>Equipment</Text>
                           <Text style={styles.prodCategorySub}>Manual kit list (demo)</Text>
                         </View>
-                        <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                     </ScrollView>
                   ) : (
                     <View style={styles.prodDetailRoot}>
                       <View style={styles.prodDetailHeader}>
                         <TouchableOpacity style={styles.prodBackRow} onPress={() => setProdFeature(null)} hitSlop={10}>
-                          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                           <Text style={styles.prodBackText}>Categories</Text>
                         </TouchableOpacity>
                         <Text style={styles.prodDetailTitle} numberOfLines={1}>
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   flexTabInner: { flex: 1, minHeight: 0 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 16 },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   tabScroll: { maxHeight: 48, marginBottom: 8 },
   tabRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
     backgroundColor: '#141414',
   },
-  tabActive: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  tabActive: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   tabInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tabText: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.55)' },
   tabTextActive: { color: '#0a0a0a' },
@@ -565,11 +565,11 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     textTransform: 'uppercase',
   },
-  statValue: { fontSize: 22, fontWeight: '900', color: '#FFDC00' },
+  statValue: { fontSize: 22, fontWeight: '900', color: '#ffd45c' },
   statValueBudget: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     lineHeight: 20,
   },
   statusPill: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.06)',
     gap: 8,
   },
-  toolCardActive: { borderColor: 'rgba(255,220,0,0.55)' },
+  toolCardActive: { borderColor: 'rgba(255,212,92,0.55)' },
   toolTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },
   toolSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
   outputBox: {
@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   genBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   prodBackRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4 },
-  prodBackText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  prodBackText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   prodDetailTitle: {
     flex: 1,
     fontSize: 17,
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  bubbleMine: { backgroundColor: 'rgba(255,220,0,0.15)', borderColor: 'rgba(255,220,0,0.35)' },
+  bubbleMine: { backgroundColor: 'rgba(255,212,92,0.15)', borderColor: 'rgba(255,212,92,0.35)' },
   bubbleText: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 20 },
   bubbleTextMine: { color: '#fff' },
   mRow: {
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 6,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
   addBtn: {
     width: 48,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },

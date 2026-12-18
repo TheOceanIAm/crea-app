@@ -429,7 +429,7 @@ export default function PaywallScreen() {
           <View style={styles.featureList}>
             {copy.features.map((line) => (
               <View key={line} style={styles.featureRow}>
-                <Check size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <Check size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.featureText}>{line}</Text>
               </View>
             ))}
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
   },
   proBadge: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   headline: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 30,
     fontWeight: '800',
     lineHeight: 36,
@@ -626,9 +626,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
   },
   planCardSelected: {
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderWidth: 2,
-    shadowColor: '#FFDC00',
+    shadowColor: '#ffd45c',
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   planCardLength: { color: 'rgba(10,10,10,0.45)', fontSize: 12, marginTop: 3, fontWeight: '600' },
   savePill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
   planCardSubPrice: { color: 'rgba(10,10,10,0.42)', fontSize: 12, marginTop: 2, fontWeight: '600' },
   ctaBtn: {
     marginTop: 8,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 16,
     alignItems: 'center',

@@ -198,7 +198,7 @@ export default function CeoSettingsScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -207,7 +207,7 @@ export default function CeoSettingsScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -229,7 +229,7 @@ export default function CeoSettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
@@ -248,7 +248,7 @@ export default function CeoSettingsScreen() {
 
       {loading && !settings ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color="#ffd45c" />
         </View>
       ) : null}
 
@@ -257,7 +257,7 @@ export default function CeoSettingsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#ffd45c" />
         }
       >
         {settings?.ok ? (
@@ -273,8 +273,8 @@ export default function CeoSettingsScreen() {
                   value={maintenance}
                   onValueChange={onToggleMaintenance}
                   disabled={saving}
-                  trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                  thumbColor={maintenance ? '#FFDC00' : '#888'}
+                  trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                  thumbColor={maintenance ? '#ffd45c' : '#888'}
                 />
               </View>
               <View style={styles.divider} />
@@ -287,8 +287,8 @@ export default function CeoSettingsScreen() {
                   value={registrationOpen}
                   onValueChange={onToggleRegistration}
                   disabled={saving}
-                  trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                  thumbColor={registrationOpen ? '#FFDC00' : '#888'}
+                  trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                  thumbColor={registrationOpen ? '#ffd45c' : '#888'}
                 />
               </View>
             </View>
@@ -387,7 +387,7 @@ function LinkRow({
           {sub}
         </Text>
       </View>
-      <ExternalLink size={18} color={disabled ? 'rgba(255,255,255,0.2)' : '#FFDC00'} strokeWidth={ICON_STROKE} />
+      <ExternalLink size={18} color={disabled ? 'rgba(255,255,255,0.2)' : '#ffd45c'} strokeWidth={ICON_STROKE} />
     </TouchableOpacity>
   )
 }
@@ -396,23 +396,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   kicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 6,
   },
   title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 8 },
   subtitle: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 19, marginBottom: 14 },
   hintBox: {
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
   listPad: { paddingVertical: 24 },
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   },
   textArea: { minHeight: 88, textAlignVertical: 'top' },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
@@ -468,9 +468,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
-  secondaryBtnText: { color: '#FFDC00', fontSize: 15, fontWeight: '700' },
+  secondaryBtnText: { color: '#ffd45c', fontSize: 15, fontWeight: '700' },
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   linkRowDisabled: { opacity: 0.45 },
   linkRowText: { flex: 1 },

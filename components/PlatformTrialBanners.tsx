@@ -97,8 +97,8 @@ const styles = StyleSheet.create({
     gap: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.3)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: 'rgba(255,212,92,0.3)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   dismiss: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FFDC00',
+    color: '#ffd45c',
     flexShrink: 0,
   },
 })

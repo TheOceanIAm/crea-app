@@ -13,7 +13,7 @@ export default function CompanyMyJobsRedirectScreen() {
   }, [router])
   return (
     <View style={styles.center}>
-      <ActivityIndicator color="#FFDC00" size="large" />
+      <ActivityIndicator color="#ffd45c" size="large" />
     </View>
   )
 }

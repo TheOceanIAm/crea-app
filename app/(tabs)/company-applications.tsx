@@ -243,7 +243,7 @@ export default function CompanyApplicationsScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -258,7 +258,7 @@ export default function CompanyApplicationsScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Tools</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -277,7 +277,7 @@ export default function CompanyApplicationsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Tools</Text>
       </TouchableOpacity>
 
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a' },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 10 },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   header: { paddingHorizontal: 20, paddingBottom: 12 },
   title: { fontSize: 26, fontWeight: '900', color: '#fff' },
   count: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 6 },
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
     backgroundColor: '#111',
   },
-  filterChipActive: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  filterChipActive: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   filterChipText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
   filterChipTextActive: { color: '#0a0a0a', fontWeight: '800' },
   list: { paddingHorizontal: 20, paddingBottom: 40, gap: 10 },
@@ -451,11 +451,11 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   body: { flex: 1 },
   name: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 4 },
   jobLine: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
@@ -466,11 +466,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  statusPillPending: { backgroundColor: 'rgba(255,220,0,0.1)', borderColor: 'rgba(255,220,0,0.3)' },
+  statusPillPending: { backgroundColor: 'rgba(255,212,92,0.1)', borderColor: 'rgba(255,212,92,0.3)' },
   statusPillAccepted: { backgroundColor: 'rgba(40,205,65,0.12)', borderColor: 'rgba(40,205,65,0.3)' },
   statusPillDeclined: { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.16)' },
   statusPillText: { fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
-  statusPillTextPending: { color: '#FFDC00' },
+  statusPillTextPending: { color: '#ffd45c' },
   statusPillTextAccepted: { color: '#5fe07a' },
   statusPillTextDeclined: { color: 'rgba(255,255,255,0.5)' },
   actions: {
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionDisabled: { opacity: 0.6 },
-  acceptBtn: { backgroundColor: '#FFDC00' },
+  acceptBtn: { backgroundColor: '#ffd45c' },
   acceptBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
   declineBtn: { borderWidth: 1, borderColor: 'rgba(255,120,120,0.4)', backgroundColor: 'rgba(255,80,80,0.06)' },
   declineBtnText: { color: '#ff8e8e', fontWeight: '800', fontSize: 14 },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center', lineHeight: 20, paddingHorizontal: 12 },
   upgradeBtn: {
     marginTop: 20,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 14,
     paddingHorizontal: 24,

@@ -16,6 +16,7 @@ const MAIN_TAB_ROUTE_NAMES = new Set([
   'dashboard',
   'jobs',
   'workspace-projects',
+  'talent-pool',
   'notifications',
   'profile',
 ])
@@ -65,7 +66,7 @@ export function FloatingGlassTabBar({ state, descriptors, navigation }: BottomTa
         <View style={styles.row}>
           {visibleRoutes.map(({ route, options }) => {
             const isFocused = state.routes[state.index]?.key === route.key
-            const color = isFocused ? '#FFDC00' : 'rgba(255,255,255,0.42)'
+            const color = isFocused ? '#ffd45c' : 'rgba(255,255,255,0.42)'
 
             const onPress = () => {
               clearScreenReturn()

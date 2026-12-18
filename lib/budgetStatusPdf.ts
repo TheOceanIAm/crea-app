@@ -53,8 +53,8 @@ export function buildBudgetStatusHtml(input: BudgetStatusExportInput): string {
     .join('')
   return `<!DOCTYPE html><html><head><meta charset="utf-8"/><style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #141414; margin: 0; padding: 0 0 24px; }
-    .band { background: #0a0a0a; color: #fff; padding: 22px 24px 18px; border-bottom: 4px solid #FFDC00; }
-    .brand { color: #FFDC00; font-weight: 800; letter-spacing: 0.14em; font-size: 12px; margin: 0; }
+    .band { background: #0a0a0a; color: #fff; padding: 22px 24px 18px; border-bottom: 4px solid #ffd45c; }
+    .brand { color: #ffd45c; font-weight: 800; letter-spacing: 0.14em; font-size: 12px; margin: 0; }
     .kind { color: rgba(255,255,255,0.62); font-size: 11px; letter-spacing: 0.16em; margin: 6px 0 0; }
     h1 { font-size: 26px; line-height: 1.15; margin: 10px 0 0; }
     .body { padding: 18px 24px 8px; }
@@ -68,7 +68,7 @@ export function buildBudgetStatusHtml(input: BudgetStatusExportInput): string {
     .caption { color: #666; font-size: 12px; margin: 0 0 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #e5e5e5; padding: 7px 8px; text-align: left; vertical-align: top; }
-    th { background: #FFDC00; color: #0a0a0a; }
+    th { background: #ffd45c; color: #0a0a0a; }
     td:last-child, th:last-child { text-align: right; font-weight: 700; }
     table.plain td { border: none; border-top: 1px solid #eee; }
     tr.emph td { font-weight: 800; font-size: 13px; }

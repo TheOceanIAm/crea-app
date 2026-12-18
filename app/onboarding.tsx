@@ -299,7 +299,7 @@ export default function OnboardingScreen() {
   if (checking) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -353,7 +353,7 @@ export default function OnboardingScreen() {
                 activeOpacity={0.85}
               >
                 <View style={styles.roleIconWrap}>
-                  <Briefcase size={28} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Briefcase size={28} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 </View>
                 <Text style={styles.roleTitle}>{ACCOUNT_ROLE_COPY.getBooked.label}</Text>
                 <Text style={styles.roleDesc}>{ACCOUNT_ROLE_COPY.getBooked.desc}</Text>
@@ -365,7 +365,7 @@ export default function OnboardingScreen() {
                 activeOpacity={0.85}
               >
                 <View style={styles.roleIconWrap}>
-                  <Building2 size={28} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Building2 size={28} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 </View>
                 <Text style={styles.roleTitle}>{ACCOUNT_ROLE_COPY.hireCrew.label}</Text>
                 <Text style={styles.roleDesc}>{ACCOUNT_ROLE_COPY.hireCrew.desc}</Text>
@@ -377,7 +377,7 @@ export default function OnboardingScreen() {
           {step === 1 && roleChoice && !IOS_SUBSCRIPTION_PURCHASE_ON_WEB_ONLY ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -423,7 +423,7 @@ export default function OnboardingScreen() {
           {step === 2 ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -459,7 +459,7 @@ export default function OnboardingScreen() {
           {step === 3 ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -483,7 +483,7 @@ export default function OnboardingScreen() {
                   ) : profileInitial ? (
                     <Text style={styles.avatarLetter}>{profileInitial}</Text>
                   ) : (
-                    <Camera size={28} color="rgba(255,220,0,0.5)" strokeWidth={ICON_STROKE} />
+                    <Camera size={28} color="rgba(255,212,92,0.5)" strokeWidth={ICON_STROKE} />
                   )}
                 </View>
                 <View style={styles.avatarMeta}>
@@ -553,8 +553,8 @@ export default function OnboardingScreen() {
                   <Switch
                     value={termsAccepted}
                     onValueChange={setTermsAccepted}
-                    trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                    thumbColor={termsAccepted ? '#FFDC00' : '#888'}
+                    trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                    thumbColor={termsAccepted ? '#ffd45c' : '#888'}
                   />
                 </View>
               </View>
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
   kicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 10,
     marginTop: 8,
@@ -644,16 +644,16 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
   },
   roleCardSelected: {
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    borderColor: 'rgba(255,212,92,0.45)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
   },
   roleIconWrap: {
     width: 52,
     height: 52,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.15)',
+    borderColor: 'rgba(255,212,92,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 20, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   fieldLabel: {
     fontSize: 11,
     fontWeight: '700',
@@ -709,21 +709,21 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   avatarCircleInitial: {
-    backgroundColor: '#FFDC00',
-    borderColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
+    borderColor: '#ffd45c',
   },
   avatarLetter: { fontSize: 28, fontWeight: '800', color: '#0a0a0a' },
   avatarImage: { width: 72, height: 72, borderRadius: 36 },
   avatarMeta: { flex: 1 },
-  avatarCta: { fontSize: 16, fontWeight: '700', color: '#FFDC00', marginBottom: 4 },
+  avatarCta: { fontSize: 16, fontWeight: '700', color: '#ffd45c', marginBottom: 4 },
   avatarHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
   rateChipRow: {
     flexDirection: 'row',
@@ -740,8 +740,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   rateChipSelected: {
-    backgroundColor: '#FFDC00',
-    borderColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
+    borderColor: '#ffd45c',
   },
   rateChipText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
   rateChipTextSelected: { color: '#0a0a0a' },
@@ -765,9 +765,9 @@ const styles = StyleSheet.create({
   notifyBlockText: { flex: 1 },
   notifyBlockTitle: { fontSize: 15, fontWeight: '600', color: '#ffffff', marginBottom: 6 },
   notifyBlockSub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 19 },
-  linkInline: { color: '#FFDC00', fontWeight: '700', textDecorationLine: 'underline' },
+  linkInline: { color: '#ffd45c', fontWeight: '700', textDecorationLine: 'underline' },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 16,
     alignItems: 'center',

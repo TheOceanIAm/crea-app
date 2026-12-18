@@ -31,9 +31,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    borderColor: 'rgba(255,212,92,0.28)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
   },
-  title: { color: '#FFDC00', fontSize: 12, fontWeight: '800', marginBottom: 4, letterSpacing: 0.4 },
+  title: { color: '#ffd45c', fontSize: 12, fontWeight: '800', marginBottom: 4, letterSpacing: 0.4 },
   body: { color: 'rgba(255,255,255,0.7)', fontSize: 12, lineHeight: 17 },
 })

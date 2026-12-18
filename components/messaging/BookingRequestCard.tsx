@@ -101,7 +101,7 @@ export function BookingRequestCard({
       </View>
 
       <View style={styles.rangeRow}>
-        <CalendarRange size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <CalendarRange size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.rangeText}>{rangeLabel}</Text>
         <Text style={styles.dayCount}>
           {days.length} day{days.length === 1 ? '' : 's'}
@@ -132,7 +132,7 @@ export function BookingRequestCard({
         accessibilityRole="link"
         accessibilityLabel="Open job or project workspace"
       >
-        <ExternalLink size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ExternalLink size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.linkBtnText}>Open job / project</Text>
       </TouchableOpacity>
 
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   cardMine: {
     alignSelf: 'flex-end',
     backgroundColor: '#141414',
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
   cardTheirs: {
     alignSelf: 'flex-start',
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     textTransform: 'uppercase',
   },
   title: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   linkBtnText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
   },
   statusPill: {
     alignSelf: 'flex-start',
@@ -292,12 +292,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
   },
   statusPillText: {
     fontSize: 11,
     fontWeight: '700',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
   },
   resolvedPill: {
     alignSelf: 'flex-start',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 44,

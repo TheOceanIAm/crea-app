@@ -347,7 +347,7 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
 const styles = StyleSheet.create({
   wrap: { marginBottom: 10 },
   addBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 12,
     alignItems: 'center',
@@ -376,12 +376,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  chipOn: { borderColor: '#FFDC00', backgroundColor: 'rgba(255,220,0,0.12)' },
+  chipOn: { borderColor: '#ffd45c', backgroundColor: 'rgba(255,212,92,0.12)' },
   chipText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '600' },
-  chipTextOn: { color: '#FFDC00' },
+  chipTextOn: { color: '#ffd45c' },
   photoRow: { flexDirection: 'row', gap: 8 },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -410,6 +410,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowTitle: { color: '#fff', fontWeight: '600', fontSize: 14 },
   rowMeta: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 2 },
-  link: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
+  link: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
   remove: { color: '#ff6b6b', fontWeight: '700', fontSize: 13 },
 })

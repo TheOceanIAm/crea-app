@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg'
 import { CreaWordmark } from '@/components/CreaWordmark'
 
 const CREA_BLACK = '#0a0a0a'
-const CREA_YELLOW = '#FFDC00'
+const CREA_YELLOW = '#ffd45c'
 
 type Pt = [number, number]
 

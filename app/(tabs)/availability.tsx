@@ -134,7 +134,7 @@ function MonthPage({
           accessibilityLabel="Previous month"
           style={styles.monthNavHit}
         >
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
         <Text style={styles.monthTitle}>{formatMonthTitle(year, monthIndex)}</Text>
         <TouchableOpacity
@@ -144,7 +144,7 @@ function MonthPage({
           accessibilityLabel="Next month"
           style={styles.monthNavHit}
         >
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
       <View style={styles.dayHeaderRow}>
@@ -324,7 +324,7 @@ export default function AvailabilityScreen() {
             onPress={() => returnToPreviousScreen(router)}
             hitSlop={12}
           >
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.backLabel}>Dashboard</Text>
           </TouchableOpacity>
         </View>
@@ -345,7 +345,7 @@ export default function AvailabilityScreen() {
             onPress={() => returnToPreviousScreen(router)}
             hitSlop={12}
           >
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.backLabel}>Dashboard</Text>
           </TouchableOpacity>
         </View>
@@ -480,13 +480,13 @@ const styles = StyleSheet.create({
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
   topBar: { paddingHorizontal: 12, paddingBottom: 8 },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   scroll: { flex: 1 },
   scrollContent: {},
   kicker: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 10,
     paddingHorizontal: 20,
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   titleAccent: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 0.3,
     marginBottom: 12,
     paddingHorizontal: 20,
@@ -524,14 +524,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
   },
   modeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.12)',
   },
   modeChipText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  modeChipTextOn: { color: '#FFDC00' },
+  modeChipTextOn: { color: '#ffd45c' },
   applyBtn: {
     marginLeft: 'auto',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 14,
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
   cellOff: { backgroundColor: '#0d0d0d' },
   cellAvailable: { backgroundColor: '#1a3d2e', borderColor: 'rgba(80,180,120,0.25)' },
   cellBooked: { backgroundColor: '#321818', borderColor: 'rgba(200,80,80,0.25)' },
-  cellTodayRing: { borderWidth: 2, borderColor: '#FFDC00' },
+  cellTodayRing: { borderWidth: 2, borderColor: '#ffd45c' },
   cellSelectionRing: { borderWidth: 2, borderColor: '#ffffff' },
   selectionInfo: {
     fontSize: 12,
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendAvailable: { backgroundColor: '#2a6b4a' },
   legendBooked: { backgroundColor: '#6b2a2a' },
-  legendToday: { backgroundColor: '#FFDC00' },
+  legendToday: { backgroundColor: '#ffd45c' },
   legendText: { fontSize: 12, color: 'rgba(255,255,255,0.55)' },
   sectionLabel: {
     fontSize: 11,
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   saveBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 16,
     alignItems: 'center',

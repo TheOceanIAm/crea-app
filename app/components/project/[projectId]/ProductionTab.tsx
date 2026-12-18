@@ -1242,7 +1242,7 @@ export function ProductionTab({
               <Text style={styles.categoryTitle}>{s.label}</Text>
               <Text style={styles.categorySub}>{s.sub}</Text>
             </View>
-            <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -1253,7 +1253,7 @@ export function ProductionTab({
     <View style={styles.detailRoot}>
       <View style={styles.detailHeader}>
         <TouchableOpacity style={styles.detailBack} onPress={() => setOpenFeature(null)} hitSlop={10}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.detailBackText}>Categories</Text>
         </TouchableOpacity>
         <Text style={styles.detailTitle} numberOfLines={1}>
@@ -1277,7 +1277,7 @@ export function ProductionTab({
               <Text style={styles.shootDaySelectText} numberOfLines={1}>
                 {formatShootDayOptionLabel(shootDay)}
               </Text>
-              <ChevronDown size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronDown size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           ) : (
             <View style={styles.shootDayControls}>
@@ -1381,7 +1381,7 @@ export function ProductionTab({
 
       {showDataLoading ? (
         <View style={styles.loadingBlock}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color="#ffd45c" />
           <Text style={styles.loadingHint}>Loading shots, crew, and day data…</Text>
         </View>
       ) : null}
@@ -1422,7 +1422,7 @@ export function ProductionTab({
                 {editingShotId === s.id ? (
                   <Check size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
                 ) : (
-                  <Pencil size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Pencil size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 )}
               </TouchableOpacity>
               <TouchableOpacity
@@ -1926,7 +1926,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   detailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6, paddingRight: 8 },
-  detailBackText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  detailBackText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   detailTitle: {
     flex: 1,
     fontSize: 17,
@@ -1955,7 +1955,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 10,
@@ -1982,11 +1982,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
-  shootDayBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 13 },
+  shootDayBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
   shootDayHint: {
     fontSize: 11,
     color: 'rgba(255,255,255,0.32)',
@@ -2004,7 +2004,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
     paddingTop: 16,
     paddingBottom: 24,
   },
@@ -2025,12 +2025,12 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   dayPickerRowActive: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
   },
   dayPickerRowText: { color: 'rgba(255,255,255,0.85)', fontSize: 16, fontWeight: '600' },
-  dayPickerRowTextActive: { color: '#FFDC00' },
+  dayPickerRowTextActive: { color: '#ffd45c' },
   sectionHead: {
     fontSize: 20,
     fontWeight: '900',
@@ -2048,7 +2048,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 4,
   },
   progressLabel: { fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16 },
@@ -2085,12 +2085,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  shotCardIndex: { fontSize: 15, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.3 },
+  shotCardIndex: { fontSize: 15, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.3 },
   syncedBadge: {
     fontSize: 10,
     fontWeight: '800',
     color: '#0a0a0a',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -2101,8 +2101,8 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    borderColor: 'rgba(255,212,92,0.45)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2116,7 +2116,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalTitle: { fontSize: 30, fontWeight: '900', color: '#FFDC00', textTransform: 'uppercase', marginBottom: 6 },
+  modalTitle: { fontSize: 30, fontWeight: '900', color: '#ffd45c', textTransform: 'uppercase', marginBottom: 6 },
   modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.4)', marginBottom: 16, lineHeight: 18 },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
   modalBtn: {
@@ -2129,7 +2129,7 @@ const styles = StyleSheet.create({
   },
   modalBtnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
   modalBtnGhostText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14, textAlign: 'center' },
-  modalBtnAccent: { backgroundColor: '#FFDC00' },
+  modalBtnAccent: { backgroundColor: '#ffd45c' },
   modalBtnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14, textAlign: 'center' },
   shotFieldLabel: {
     fontSize: 10,
@@ -2158,7 +2158,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   shotSummaryLabel: {
-    color: 'rgba(255,220,0,0.9)',
+    color: 'rgba(255,212,92,0.9)',
     fontWeight: '700',
   },
   statusBtn: {
@@ -2173,7 +2173,7 @@ const styles = StyleSheet.create({
   statusBtnText: { fontSize: 11, fontWeight: '800' },
   st_open: { backgroundColor: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.2)' },
   st_rolling: { backgroundColor: '#378ADD', borderColor: '#378ADD' },
-  st_done: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  st_done: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   st_pick: { backgroundColor: '#5fd68a', borderColor: '#5fd68a' },
   statusTxtDark: { color: '#0a0a0a' },
   statusTxtLight: { color: 'rgba(255,255,255,0.95)' },
@@ -2182,7 +2182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingVertical: 12,
     marginTop: 12,
@@ -2207,20 +2207,20 @@ const styles = StyleSheet.create({
   accentBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   outlineBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
+    borderColor: 'rgba(255,212,92,0.45)',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 8,
     marginBottom: 8,
   },
-  outlineBtnText: { color: '#FFDC00', fontWeight: '700', fontSize: 14 },
+  outlineBtnText: { color: '#ffd45c', fontWeight: '700', fontSize: 14 },
   csLogisticsCard: {
     marginBottom: 20,
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
     backgroundColor: '#121212',
   },
   csLogisticsHeader: { flexDirection: 'row', gap: 14, marginBottom: 14 },
@@ -2228,17 +2228,17 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
   },
   csLogisticsHeaderText: { flex: 1, minWidth: 0 },
   csLogisticsKicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     marginBottom: 4,
@@ -2286,7 +2286,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
   },
   csMemberCardMine: {
-    borderColor: 'rgba(255,220,0,0.45)',
+    borderColor: 'rgba(255,212,92,0.45)',
     backgroundColor: '#16140a',
   },
   csMemberHead: {
@@ -2305,7 +2305,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 100,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   csYouPillText: {
     fontSize: 10,
@@ -2320,7 +2320,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: 'rgba(255,255,255,0.55)',
   },
-  csMemberPreviewMine: { color: '#FFDC00' },
+  csMemberPreviewMine: { color: '#ffd45c' },
   csRolePill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -2388,7 +2388,7 @@ const styles = StyleSheet.create({
   },
   saveCallSheetBtn: {
     marginTop: 20,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,

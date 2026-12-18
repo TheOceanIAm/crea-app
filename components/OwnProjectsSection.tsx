@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  all: { color: '#FFDC00', fontSize: 13, fontWeight: '700' },
+  all: { color: '#ffd45c', fontSize: 13, fontWeight: '700' },
   row: {
     backgroundColor: '#111',
     borderRadius: 12,

@@ -201,11 +201,11 @@ export function AvailabilityMonthPreview({
       </View>
       <View style={styles.monthNav}>
         <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
         <Text style={styles.month}>{monthLabel}</Text>
         <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
       {interactive ? (
@@ -316,7 +316,7 @@ export function AvailabilityMonthPreview({
         <LegendDot color="rgba(34,197,94,0.85)" label="Available" />
         <LegendDot color="rgba(239,68,68,0.85)" label="Busy" />
         <LegendDot color="rgba(255,255,255,0.2)" label="Off" />
-        <LegendDot color="#FFDC00" label="Today" small />
+        <LegendDot color="#ffd45c" label="Today" small />
       </View>
       {interactive ? (
         <View style={styles.commitRow}>
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     zIndex: 2,
   },
   dayBox: {
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   dayBooked: { backgroundColor: 'rgba(239,68,68,0.2)', borderColor: 'rgba(239,68,68,0.4)' },
   dayOff: { backgroundColor: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.06)' },
   daySelected: {
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderWidth: 2,
   },
   cellNum: { fontSize: 11, color: 'rgba(255,255,255,0.25)', fontWeight: '600' },
@@ -447,11 +447,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
   },
   selectModeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.12)',
   },
   selectModeText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  selectModeTextOn: { color: '#FFDC00' },
+  selectModeTextOn: { color: '#ffd45c' },
   selectModeClear: { marginLeft: 'auto', paddingVertical: 6, paddingHorizontal: 10 },
   selectModeClearText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.45)' },
   commitRow: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   },
   commitInfo: { flex: 1, fontSize: 11, color: 'rgba(255,255,255,0.4)' },
   commitBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 10,
     paddingHorizontal: 14,

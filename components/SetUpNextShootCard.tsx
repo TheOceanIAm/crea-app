@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   button: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
   },
-  demo: { color: '#FFDC00', fontSize: 14, fontWeight: '600', marginTop: 12 },
+  demo: { color: '#ffd45c', fontSize: 14, fontWeight: '600', marginTop: 12 },
 })

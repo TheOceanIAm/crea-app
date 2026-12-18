@@ -460,7 +460,7 @@ export default function JobsListScreen() {
           accessibilityLabel="Add listing to external job pool"
           onPress={() => setAddExternalOpen(true)}
         >
-          <PlusCircle size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <PlusCircle size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.ceoAddExternalBtnText}>Add external job</Text>
         </TouchableOpacity>
       ) : null}
@@ -507,7 +507,7 @@ export default function JobsListScreen() {
         windowSize={8}
         removeClippedSubviews
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#ffd45c" />
         }
         contentContainerStyle={[styles.list, feedListData.length === 0 && styles.listEmpty]}
         showsVerticalScrollIndicator={false}
@@ -1014,12 +1014,12 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 28, fontWeight: '900', color: '#ffffff', letterSpacing: 1 },
   badge: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     borderRadius: 100,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  badgeText: { color: '#FFDC00', fontSize: 11, fontWeight: '700' },
+  badgeText: { color: '#ffd45c', fontSize: 11, fontWeight: '700' },
   postJobBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1029,7 +1029,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingVertical: 14,
     borderRadius: 14,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   postJobBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
   feedTabs: {
@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   feedTabBtnActive: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   feedTabText: {
     fontSize: 12,
@@ -1103,13 +1103,13 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 15, fontWeight: '800', color: '#FFDC00' },
+  companyLogoLetter: { fontSize: 15, fontWeight: '800', color: '#ffd45c' },
   companyName: {
     flex: 1,
     fontSize: 13,
@@ -1133,25 +1133,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: 'rgba(255,212,92,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
+    borderColor: 'rgba(255,212,92,0.28)',
   },
-  lockPillText: { fontSize: 10, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.5 },
+  lockPillText: { fontSize: 10, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.5 },
   emptyWrap: { paddingVertical: 32, alignItems: 'center' },
   freePlanBanner: {
     marginBottom: 16,
     padding: 16,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+    borderColor: 'rgba(255,212,92,0.22)',
   },
-  freePlanBannerTitle: { fontSize: 13, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
+  freePlanBannerTitle: { fontSize: 13, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
   freePlanBannerText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 12 },
   freePlanBannerBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -1165,12 +1165,12 @@ const styles = StyleSheet.create({
   },
   jobTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#ffffff', marginRight: 8 },
   budgetBadge: {
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderRadius: 100,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  budgetText: { color: '#FFDC00', fontSize: 11, fontWeight: '600' },
+  budgetText: { color: '#ffd45c', fontSize: 11, fontWeight: '600' },
   jobMeta: { fontSize: 12, color: 'rgba(255,255,255,0.3)', letterSpacing: 0.5 },
   emptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 15 },
   externalActions: {
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   externalActionBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1227,7 +1227,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalKicker: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     textTransform: 'uppercase',
     letterSpacing: 1.5,
     fontSize: 10,
@@ -1244,7 +1244,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalStoryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     minHeight: 44,
     alignItems: 'center',
@@ -1286,7 +1286,7 @@ const styles = StyleSheet.create({
   },
   modalDetailValueHighlight: {
     fontSize: 13,
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontWeight: '800',
     flex: 1,
     textAlign: 'right',
@@ -1325,7 +1325,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   modalContactMail: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1347,11 +1347,11 @@ const styles = StyleSheet.create({
   },
   modalApplyCard: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
+    borderColor: 'rgba(255,212,92,0.28)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
-    backgroundColor: 'rgba(255,220,0,0.07)',
+    backgroundColor: 'rgba(255,212,92,0.07)',
   },
   modalApplyTitle: {
     color: '#fff',
@@ -1360,7 +1360,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   modalApplyUrl: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 13,
     fontWeight: '600',
     textDecorationLine: 'underline',
@@ -1385,7 +1385,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   modalPrimary: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -1405,10 +1405,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    borderColor: 'rgba(255,212,92,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
   },
-  ceoAddExternalBtnText: { fontSize: 15, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.2 },
+  ceoAddExternalBtnText: { fontSize: 15, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.2 },
   ceoModalSafe: { flex: 1, backgroundColor: '#0a0a0a' },
   ceoModalHeader: {
     flexDirection: 'row',
@@ -1421,7 +1421,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   ceoModalTitle: { fontSize: 20, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
-  ceoModalClose: { fontSize: 16, fontWeight: '700', color: '#FFDC00' },
+  ceoModalClose: { fontSize: 16, fontWeight: '700', color: '#ffd45c' },
   ceoModalHint: {
     color: 'rgba(255,255,255,0.45)',
     fontSize: 13,
@@ -1441,7 +1441,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#111111',
   },
-  ceoEngagementBtnOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
+  ceoEngagementBtnOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
   ceoEngagementBtnText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700' },
   ceoEngagementBtnTextOn: { color: '#0a0a0a' },
   ceoLabel: {
@@ -1466,7 +1466,7 @@ const styles = StyleSheet.create({
   ceoTextArea: { minHeight: 110, textAlignVertical: 'top' },
   ceoPublishBtn: {
     marginTop: 22,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 15,
     alignItems: 'center',

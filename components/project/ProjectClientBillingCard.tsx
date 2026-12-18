@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)' },
   dotCleared: { backgroundColor: '#34d399' },
-  dotWaiting: { backgroundColor: '#FFDC00' },
+  dotWaiting: { backgroundColor: '#ffd45c' },
   statusText: { flex: 1, color: '#fff', fontWeight: '700', fontSize: 14 },
 })

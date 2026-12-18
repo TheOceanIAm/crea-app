@@ -86,11 +86,11 @@ export function CrewMemberBookedDaysCalendar({
       ) : null}
       <View style={styles.monthNav}>
         <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
         <Text style={styles.month}>{monthLabel}</Text>
         <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
       <View style={styles.weekRow}>
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     zIndex: 2,
   },
   dayBox: {
@@ -216,25 +216,25 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   daySelected: {
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderWidth: 2,
-    backgroundColor: 'rgba(255,220,0,0.14)',
+    backgroundColor: 'rgba(255,212,92,0.14)',
   },
   dayHalf: {
-    borderColor: 'rgba(255,220,0,0.65)',
+    borderColor: 'rgba(255,212,92,0.65)',
     borderWidth: 2,
     borderStyle: 'dashed',
-    backgroundColor: 'rgba(255,220,0,0.07)',
+    backgroundColor: 'rgba(255,212,92,0.07)',
   },
   halfBadge: {
     position: 'absolute',
     bottom: 1,
     fontSize: 8,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
   },
   cellNum: { fontSize: 11, color: 'rgba(134,239,172,0.95)', fontWeight: '600' },
   cellNumMuted: { color: 'rgba(255,255,255,0.22)' },
-  cellNumSel: { color: '#FFDC00' },
+  cellNumSel: { color: '#ffd45c' },
   dimmed: { opacity: 0.45 },
 })

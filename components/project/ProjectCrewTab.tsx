@@ -1105,7 +1105,7 @@ export function ProjectCrewTab({
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -1214,7 +1214,7 @@ export function ProjectCrewTab({
                     onBlur={scheduleCloseCrewDropdown}
                   />
                   {crewSearchLoading && proFeaturesEnabled ? (
-                    <ActivityIndicator style={styles.inputSpinner} color="#FFDC00" size="small" />
+                    <ActivityIndicator style={styles.inputSpinner} color="#ffd45c" size="small" />
                   ) : null}
                 </View>
                 {proFeaturesEnabled && crewDropdownOpen && crewSearch.trim().length >= 2 ? (
@@ -1907,7 +1907,7 @@ const styles = StyleSheet.create({
   },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 12 },
   hintTight: { fontSize: 12, color: 'rgba(255,255,255,0.32)', marginBottom: 14, lineHeight: 17 },
-  proHint: { fontSize: 12, color: '#FFDC00', marginBottom: 10, fontWeight: '700' },
+  proHint: { fontSize: 12, color: '#ffd45c', marginBottom: 10, fontWeight: '700' },
   searchBlock: { marginBottom: 12, position: 'relative', zIndex: 20 },
   searchBlockOpen: { marginBottom: 8 },
   inputWithSpinner: { position: 'relative', width: '100%' },
@@ -1982,14 +1982,14 @@ const styles = StyleSheet.create({
   addBtn: {
     paddingHorizontal: 18,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
   addBtnText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
   addBtnWide: {
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
@@ -2004,9 +2004,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
-  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,220,0,0.12)' },
-  inviteAvatarLetter: { color: '#FFDC00', fontSize: 16, fontWeight: '800' },
-  invitePending: { fontSize: 12, color: 'rgba(255,220,0,0.7)', marginTop: 2, fontWeight: '600' },
+  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,212,92,0.12)' },
+  inviteAvatarLetter: { color: '#ffd45c', fontSize: 16, fontWeight: '800' },
+  invitePending: { fontSize: 12, color: 'rgba(255,212,92,0.7)', marginTop: 2, fontWeight: '600' },
   inviteCancelBtn: {
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -2028,7 +2028,7 @@ const styles = StyleSheet.create({
   role: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
   scheduleLine: {
     fontSize: 11,
-    color: 'rgba(255,220,0,0.75)',
+    color: 'rgba(255,212,92,0.75)',
     marginTop: 6,
     fontWeight: '600',
     lineHeight: 15,
@@ -2093,7 +2093,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '700',
-    color: '#FFDC00',
+    color: '#ffd45c',
     lineHeight: 20,
   },
   modalHintSmall: { fontSize: 11, color: 'rgba(255,255,255,0.38)', marginBottom: 10, lineHeight: 16 },
@@ -2121,7 +2121,7 @@ const styles = StyleSheet.create({
   },
   inviteChip: {
     borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
@@ -2139,11 +2139,11 @@ const styles = StyleSheet.create({
   inviteActionBtn: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  inviteActionText: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
+  inviteActionText: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
   inviteActionBtnMuted: {
     borderRadius: 999,
     borderWidth: 1,
@@ -2207,7 +2207,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   modalSaveText: { color: '#0a0a0a', fontWeight: '800' },
   modalDelete: {

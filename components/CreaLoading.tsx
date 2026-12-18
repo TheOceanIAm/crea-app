@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 
-/** Shared loading palette — matches app shell (#0a0a0a / #FFDC00). */
+/** Shared loading palette — matches app shell (#0a0a0a / #ffd45c). */
 export const CREA_LOAD = {
   black: '#0a0a0a',
-  yellow: '#FFDC00',
+  yellow: '#ffd45c',
   card: '#111',
   bone: 'rgba(255,255,255,0.065)',
   boneHi: 'rgba(255,255,255,0.11)',
-  accent: 'rgba(255,220,0,0.22)',
-  accentSoft: 'rgba(255,220,0,0.08)',
+  accent: 'rgba(255,212,92,0.22)',
+  accentSoft: 'rgba(255,212,92,0.08)',
 } as const
 
 const SHIMMER_MS = 1100

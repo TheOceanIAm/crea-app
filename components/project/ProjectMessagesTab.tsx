@@ -353,7 +353,7 @@ export function ProjectMessagesTab({ projectId, userId }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
-  bubbleMine: { backgroundColor: 'rgba(255,220,0,0.15)', borderColor: 'rgba(255,220,0,0.35)' },
+  bubbleMine: { backgroundColor: 'rgba(255,212,92,0.15)', borderColor: 'rgba(255,212,92,0.35)' },
   bubbleText: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 20 },
   bubbleTextMine: { color: '#fff' },
   deleteBtn: {
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  mention: { color: '#FFDC00', fontWeight: '600' },
+  mention: { color: '#ffd45c', fontWeight: '600' },
   composer: {
     paddingTop: 10,
     borderTopWidth: 1,
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },

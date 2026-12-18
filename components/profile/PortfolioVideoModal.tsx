@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   web: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  fallbackText: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
+  fallbackText: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
   external: { paddingVertical: 12, paddingHorizontal: 16, alignItems: 'flex-end' },
   externalText: {
     fontSize: 11,

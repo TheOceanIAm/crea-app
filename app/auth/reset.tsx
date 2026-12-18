@@ -43,7 +43,7 @@ export default function AuthResetEntryScreen() {
 
   return (
     <View style={styles.wrap}>
-      <ActivityIndicator color="#FFDC00" size="large" />
+      <ActivityIndicator color="#ffd45c" size="large" />
       <Text style={styles.text}>{status}</Text>
     </View>
   )

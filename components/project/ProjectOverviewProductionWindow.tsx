@@ -180,7 +180,7 @@ export function ProjectOverviewProductionWindow({
           </View>
           <ChevronDown
             size={22}
-            color="#FFDC00"
+            color="#ffd45c"
             strokeWidth={ICON_STROKE}
             style={{ transform: [{ rotate: calendarExpanded ? '180deg' : '0deg' }] }}
           />
@@ -200,11 +200,11 @@ export function ProjectOverviewProductionWindow({
           </Text>
           <View style={styles.monthNav}>
             <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-              <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
             <Text style={styles.month}>{monthLabel}</Text>
             <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-              <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
             </TouchableOpacity>
           </View>
           <View style={styles.selectModeRow}>
@@ -331,16 +331,16 @@ const styles = StyleSheet.create({
   },
   lockedHint: {
     fontSize: 11,
-    color: '#FFDC00',
+    color: '#ffd45c',
     marginBottom: 8,
     fontWeight: '700',
     lineHeight: 15,
   },
   summaryPill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderColor: 'rgba(255,212,92,0.25)',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -393,11 +393,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
   },
   selectModeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.12)',
   },
   selectModeText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  selectModeTextOn: { color: '#FFDC00' },
+  selectModeTextOn: { color: '#ffd45c' },
   weekRow: { flexDirection: 'row', marginBottom: 4 },
   weekCell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   weekLbl: {
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     zIndex: 2,
   },
   dayBox: {
@@ -441,16 +441,16 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   daySelected: {
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderWidth: 2,
-    backgroundColor: 'rgba(255,220,0,0.14)',
+    backgroundColor: 'rgba(255,212,92,0.14)',
   },
   cellNum: { fontSize: 11, color: 'rgba(134,239,172,0.95)', fontWeight: '600' },
   cellNumPast: { color: 'rgba(255,255,255,0.22)' },
-  cellNumSel: { color: '#FFDC00' },
+  cellNumSel: { color: '#ffd45c' },
   actions: { gap: 8, marginTop: 12 },
   saveBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingVertical: 11,
     alignItems: 'center',

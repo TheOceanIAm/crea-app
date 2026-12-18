@@ -623,7 +623,7 @@ export function FreelancerPublicProfileContent({
           accessibilityLabel="Manage availability calendar"
         >
           <Text style={styles.availabilityPreviewLinkText}>Manage availability</Text>
-          <ChevronRight size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       ) : null}
 
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
   previewBannerTitle: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 2,
     marginBottom: 6,
   },
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
   igRateValue: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     lineHeight: 26,
   },
   igRateValueTablet: {
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
     width: 86,
     height: 86,
     borderRadius: 43,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -879,8 +879,8 @@ const styles = StyleSheet.create({
   igNameTablet: { fontSize: 18 },
   proPill: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: 'rgba(255,212,92,0.35)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderRadius: 999,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -888,7 +888,7 @@ const styles = StyleSheet.create({
   proPillText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 0.6,
   },
   igLocation: {
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 100,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     marginBottom: 8,
   },
   yellowPillText: {
@@ -935,15 +935,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   availPill: {
     backgroundColor: 'rgba(34,197,94,0.15)',
     borderColor: 'rgba(34,197,94,0.35)',
   },
-  rolePillText: { fontSize: 10, fontWeight: '800', color: '#FFDC00', letterSpacing: 1 },
+  rolePillText: { fontSize: 10, fontWeight: '800', color: '#ffd45c', letterSpacing: 1 },
   tagPill: {
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderColor: 'rgba(255,255,255,0.12)',
@@ -996,7 +996,7 @@ const styles = StyleSheet.create({
   essentialMark: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     marginTop: 1,
     width: 18,
   },
@@ -1033,7 +1033,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1065,7 +1065,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     backgroundColor: '#111',
   },
-  moreProjectsBtnText: { fontSize: 12, fontWeight: '700', color: '#FFDC00' },
+  moreProjectsBtnText: { fontSize: 12, fontWeight: '700', color: '#ffd45c' },
   /** Under public availability calendar on own profile preview only */
   availabilityPreviewLink: {
     flexDirection: 'row',
@@ -1076,9 +1076,9 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     paddingVertical: 6,
   },
-  availabilityPreviewLinkText: { fontSize: 13, fontWeight: '700', color: '#FFDC00' },
+  availabilityPreviewLinkText: { fontSize: 13, fontWeight: '700', color: '#ffd45c' },
   browseLink: { marginTop: 20, marginBottom: 8, paddingVertical: 8, alignItems: 'center' },
-  browseLinkText: { fontSize: 14, fontWeight: '700', color: '#FFDC00' },
+  browseLinkText: { fontSize: 14, fontWeight: '700', color: '#ffd45c' },
   companyDetailRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   button: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 15,
     alignItems: 'center',
@@ -182,9 +182,9 @@ const styles = StyleSheet.create({
   forgotRow: { alignSelf: 'center', marginTop: 16, paddingVertical: 8 },
   forgotText: { color: 'rgba(255,255,255,0.45)', fontSize: 14, fontWeight: '600' },
   subscribeRow: { alignSelf: 'center', marginTop: 8, paddingVertical: 8 },
-  subscribeLink: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
+  subscribeLink: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
   previewRow: { alignSelf: 'center', marginTop: 4, paddingVertical: 8 },
   previewLink: { color: 'rgba(255,255,255,0.35)', fontSize: 12, fontWeight: '600' },
   footer: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 32 },
-  link: { color: '#FFDC00' },
+  link: { color: '#ffd45c' },
 })

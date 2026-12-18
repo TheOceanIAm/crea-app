@@ -236,8 +236,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    borderColor: 'rgba(255,212,92,0.25)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     padding: 14,
   },
   purchaseBannerText: {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   button: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 15,
     alignItems: 'center',
@@ -275,5 +275,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   footer: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 16 },
-  link: { color: '#FFDC00' },
+  link: { color: '#ffd45c' },
 })

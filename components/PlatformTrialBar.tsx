@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   fill: {
     height: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(255,220,0,0.6)',
+    backgroundColor: 'rgba(255,212,92,0.6)',
   },
   fillEnded: {
     backgroundColor: 'rgba(255,255,255,0.15)',

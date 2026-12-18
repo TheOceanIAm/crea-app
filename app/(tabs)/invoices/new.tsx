@@ -255,7 +255,7 @@ export default function NewInvoiceScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color="#ffd45c" size="large" />
       </View>
     )
   }
@@ -264,7 +264,7 @@ export default function NewInvoiceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Invoices</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -292,7 +292,7 @@ export default function NewInvoiceScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backLabel}>Invoices</Text>
       </TouchableOpacity>
 
@@ -410,12 +410,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0a0a0a' },
   center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12, alignSelf: 'flex-start' },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   scroll: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 48 },
   title: { fontSize: 26, fontWeight: '900', color: '#fff', marginBottom: 8 },
   sub: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginBottom: 20, lineHeight: 18 },
-  warn: { fontSize: 14, color: 'rgba(255,220,0,0.75)', lineHeight: 20, marginBottom: 16 },
+  warn: { fontSize: 14, color: 'rgba(255,212,92,0.75)', lineHeight: 20, marginBottom: 16 },
   card: { marginBottom: 20 },
   label: {
     fontSize: 10,
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   },
   bookedHint: {
     fontSize: 12,
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     marginTop: -4,
     marginBottom: 10,
     lineHeight: 17,
@@ -447,9 +447,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     backgroundColor: '#111',
   },
-  chipSelected: { borderColor: 'rgba(255,220,0,0.5)', backgroundColor: 'rgba(255,220,0,0.08)' },
+  chipSelected: { borderColor: 'rgba(255,212,92,0.5)', backgroundColor: 'rgba(255,212,92,0.08)' },
   chipText: { color: 'rgba(255,255,255,0.75)', fontWeight: '600' },
-  chipTextSelected: { color: '#FFDC00' },
+  chipTextSelected: { color: '#ffd45c' },
   input: {
     backgroundColor: '#111',
     borderRadius: 12,
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   curInput: { width: 88 },
   bio: { minHeight: 100 },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: 'center',
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
   blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
   upgradeBtn: {
     marginTop: 20,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,

@@ -242,7 +242,7 @@ export function ProjectTimesheetPanel({
   if (loading) {
     return (
       <View style={styles.card}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   foldHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   foldHeaderText: { flex: 1, minWidth: 0 },
-  foldAmount: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  foldAmount: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
   foldBody: { marginTop: 12 },
   nameInHeader: { flex: 1, marginBottom: 0 },
   muted: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8, lineHeight: 17 },

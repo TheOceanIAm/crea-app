@@ -322,7 +322,7 @@ export function FlexibleShotList({
   if (!ready) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color="#ffd45c" />
       </View>
     )
   }
@@ -331,7 +331,7 @@ export function FlexibleShotList({
     <View>
       {readOnly ? null : (
         <TouchableOpacity style={styles.uploadBtn} onPress={() => void pickFile()} disabled={busy}>
-          {busy ? <ActivityIndicator color="#FFDC00" /> : <Upload size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />}
+          {busy ? <ActivityIndicator color="#ffd45c" /> : <Upload size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />}
           <Text style={styles.uploadText}>{busy ? 'Reading…' : 'Upload Excel or PDF'}</Text>
         </TouchableOpacity>
       )}
@@ -531,17 +531,17 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.4)',
+    borderColor: 'rgba(255,212,92,0.4)',
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
     marginBottom: 8,
   },
-  uploadText: { color: '#FFDC00', fontWeight: '800', fontSize: 13 },
+  uploadText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
   hint: { color: 'rgba(255,255,255,0.4)', fontSize: 12, lineHeight: 17, marginBottom: 10 },
   standardLink: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700', marginBottom: 12 },
   progressTrack: { height: 8, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: 'rgba(255,220,0,0.8)' },
+  progressFill: { height: 8, backgroundColor: 'rgba(255,212,92,0.8)' },
   progressLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 6, marginBottom: 12 },
   card: {
     backgroundColor: '#111',
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   summary: { flex: 1 },
   summaryFacts: { color: '#fff', fontSize: 15, fontWeight: '700', lineHeight: 20 },
-  summaryLabel: { color: '#FFDC00', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  summaryLabel: { color: '#ffd45c', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   summaryMeta: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 2 },
   summaryPreview: { color: 'rgba(255,255,255,0.82)', fontSize: 14, lineHeight: 20, marginTop: 6 },
   chevron: { color: 'rgba(255,255,255,0.4)', fontSize: 12 },
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   expanded: { gap: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', paddingTop: 10 },
   compactWrap: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   compactField: { width: '46%' },
-  compactLabel: { color: '#FFDC00', fontSize: 10, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
+  compactLabel: { color: '#ffd45c', fontSize: 10, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
   compactInput: { color: '#fff', fontSize: 15, paddingVertical: 2 },
   cardActions: { alignItems: 'flex-end', gap: 8 },
   storyLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', paddingBottom: 6 },
   headerCell: {
     width: 140,
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1,
@@ -607,11 +607,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     alignItems: 'center',
   },
-  statusText: { color: '#FFDC00', fontSize: 11, fontWeight: '800' },
+  statusText: { color: '#ffd45c', fontSize: 11, fontWeight: '800' },
   deleteText: { color: 'rgba(255,255,255,0.35)', paddingHorizontal: 8, fontSize: 14 },
   addBtn: {
     marginTop: 14,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -627,22 +627,22 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: { backgroundColor: '#161616', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', padding: 18 },
-  modalTitle: { color: '#FFDC00', fontSize: 22, fontWeight: '800' },
+  modalTitle: { color: '#ffd45c', fontSize: 22, fontWeight: '800' },
   modalMeta: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 4, marginBottom: 12 },
   chips: { marginBottom: 12 },
   chip: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     borderRadius: 99,
     paddingHorizontal: 10,
     paddingVertical: 4,
     marginRight: 6,
   },
-  chipText: { color: '#FFDC00', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  chipText: { color: '#ffd45c', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
   previewCard: { marginBottom: 10 },
   previewLine: { color: 'rgba(255,255,255,0.7)', fontSize: 13, marginBottom: 4 },
   previewStory: { color: 'rgba(255,255,255,0.9)', fontSize: 14, lineHeight: 20 },
-  primaryBtn: { marginTop: 14, backgroundColor: '#FFDC00', borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
+  primaryBtn: { marginTop: 14, backgroundColor: '#ffd45c', borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
   primaryBtnText: { color: '#0a0a0a', fontWeight: '800' },
   secondaryBtn: {
     marginTop: 8,

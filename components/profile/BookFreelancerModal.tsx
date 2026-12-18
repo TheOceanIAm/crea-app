@@ -198,7 +198,7 @@ export function BookFreelancerModal({
           <Text style={styles.fieldLbl}>PROJECT</Text>
           {loading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color="#ffd45c" />
             </View>
           ) : targets.length === 0 ? (
             <View style={styles.emptyProj}>
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     backgroundColor: '#222',
   },
   avatarRing: {
@@ -322,8 +322,8 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#FFDC00',
-    backgroundColor: '#FFDC00',
+    borderColor: '#ffd45c',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
   kicker: {
     fontSize: 12,
     fontWeight: '900',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 1.2,
   },
   nameSub: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.45)', marginTop: 2 },
   dateBox: {
     borderWidth: 1,
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderRadius: 12,
     padding: 14,
     marginBottom: 18,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   dateBig: { fontSize: 11, fontWeight: '800', color: '#fff', lineHeight: 14 },
-  arrow: { fontSize: 18, color: '#FFDC00', fontWeight: '700', paddingBottom: 4 },
+  arrow: { fontSize: 18, color: '#ffd45c', fontWeight: '700', paddingBottom: 4 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255,255,255,0.08)',
   },
   dayCountLbl: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.38)' },
-  rateLbl: { fontSize: 11, fontWeight: '900', color: '#FFDC00', letterSpacing: 0.6 },
+  rateLbl: { fontSize: 11, fontWeight: '900', color: '#ffd45c', letterSpacing: 0.6 },
   totalEst: { marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,0.35)' },
   fieldLbl: {
     fontSize: 9,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   pickerScroll: { maxHeight: 160 },
   pickerRow: { paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
-  pickerRowActive: { backgroundColor: 'rgba(255,220,0,0.12)' },
+  pickerRowActive: { backgroundColor: 'rgba(255,212,92,0.12)' },
   pickerRowText: { fontSize: 14, fontWeight: '600', color: '#fff' },
   messageInput: {
     minHeight: 100,
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     minWidth: 168,
     paddingVertical: 14,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,

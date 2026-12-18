@@ -402,7 +402,7 @@ export default function MessagesScreen() {
         removeClippedSubviews
         contentContainerStyle={[styles.list, { paddingBottom: tabBarInset + 24 }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFDC00" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffd45c" />}
         renderItem={({ item }) => renderRow(item, false)}
         ListEmptyComponent={
           <View style={showArchived && archived.length > 0 ? styles.emptyInline : styles.center}>
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarLetter: { color: '#FFDC00', fontSize: 18, fontWeight: '700' },
+  avatarLetter: { color: '#ffd45c', fontSize: 18, fontWeight: '700' },
   dot: {
     position: 'absolute',
     top: 0,
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderWidth: 2,
     borderColor: '#0a0a0a',
   },
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   emptySub: { color: 'rgba(255,255,255,0.28)', fontSize: 13, marginTop: 8, textAlign: 'center' },
   loginBtn: {
     marginTop: 20,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 28,
     paddingVertical: 12,
     borderRadius: 12,

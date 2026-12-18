@@ -99,7 +99,7 @@ export function LocationAutocompleteInput({
         <View style={styles.dropdown}>
           {loading && suggestions.length === 0 ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color="#FFDC00" size="small" />
+              <ActivityIndicator color="#ffd45c" size="small" />
               <Text style={styles.loadingText}>Searching locations...</Text>
             </View>
           ) : null}

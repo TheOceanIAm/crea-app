@@ -1442,7 +1442,7 @@ export default function ProfileScreen() {
       <Text style={styles.cardTitle}>{title}</Text>
       <Text style={styles.cardSubtitle}>{body}</Text>
       <View style={styles.placeholderBox}>
-        <Hammer size={28} color="rgba(255,220,0,0.35)" strokeWidth={ICON_STROKE_LARGE} />
+        <Hammer size={28} color="rgba(255,212,92,0.35)" strokeWidth={ICON_STROKE_LARGE} />
         <Text style={styles.placeholderText}>Coming soon</Text>
       </View>
     </View>
@@ -1474,7 +1474,7 @@ export default function ProfileScreen() {
                 hitSlop={10}
                 accessibilityLabel="Share profile"
               >
-                <Share2 size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <Share2 size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
             ) : null}
             <View style={styles.roleBadge}>
@@ -1501,7 +1501,7 @@ export default function ProfileScreen() {
               >
                 <MenuIcon
                   size={16}
-                  color={active ? '#FFDC00' : 'rgba(255,255,255,0.35)'}
+                  color={active ? '#ffd45c' : 'rgba(255,255,255,0.35)'}
                   strokeWidth={ICON_STROKE}
                 />
                 <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>{item.label}</Text>
@@ -1634,7 +1634,7 @@ export default function ProfileScreen() {
                       disabled={uploadingAvatar}
                     >
                       {uploadingAvatar ? (
-                        <ActivityIndicator color="#FFDC00" />
+                        <ActivityIndicator color="#ffd45c" />
                       ) : (
                         <Text style={styles.photoUploadBtnText}>Choose from library</Text>
                       )}
@@ -2014,7 +2014,7 @@ export default function ProfileScreen() {
           {activeMenu === 'billing' && freelancer && (
             <>
               <View style={styles.infoBanner}>
-                <FileText size={20} color="rgba(255,220,0,0.7)" strokeWidth={ICON_STROKE} />
+                <FileText size={20} color="rgba(255,212,92,0.7)" strokeWidth={ICON_STROKE} />
                 <Text style={styles.infoBannerText}>
                   For the invoice editor: saved details are prefilled when you create an invoice (you can still edit
                   each invoice).
@@ -2028,7 +2028,7 @@ export default function ProfileScreen() {
                   still used for manual transfers and PDF invoices.
                 </Text>
                 {connectStatusLoading ? (
-                  <ActivityIndicator color="#FFDC00" style={styles.connectSpinner} />
+                  <ActivityIndicator color="#ffd45c" style={styles.connectSpinner} />
                 ) : (
                   <>
                     {connectStatusError ? (
@@ -2071,7 +2071,7 @@ export default function ProfileScreen() {
                   }
                 >
                   {connectBusy ? (
-                    <ActivityIndicator color="#FFDC00" />
+                    <ActivityIndicator color="#ffd45c" />
                   ) : (
                     <Text style={styles.secondaryBtnText}>
                       {connectStatus?.connected ? 'Update payout details in Stripe' : 'Set up Stripe payouts'}
@@ -2156,8 +2156,8 @@ export default function ProfileScreen() {
                   <Switch
                     value={vatRegistered}
                     onValueChange={setVatRegistered}
-                    trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                    thumbColor={vatRegistered ? '#FFDC00' : '#888'}
+                    trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                    thumbColor={vatRegistered ? '#ffd45c' : '#888'}
                   />
                 </View>
               </View>
@@ -2180,7 +2180,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.7}
               >
                 <Text style={styles.linkToInvoicesText}>My invoices</Text>
-                <ChevronRight size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronRight size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
             </>
           )}
@@ -2189,7 +2189,7 @@ export default function ProfileScreen() {
             <View style={styles.sectionCard}>
               <Text style={styles.cardTitle}>Invoice &amp; bank</Text>
               <Text style={styles.cardSubtitle}>
-                Bank details are for freelancer invoices. As a company, use the invoice list in the Invoices tab.
+                Bank details are for freelancer invoices. As a company, open Finance.
               </Text>
               <Text style={styles.fieldLabel}>Account holder</Text>
               <TextInput
@@ -2236,7 +2236,7 @@ export default function ProfileScreen() {
                 disabled={savingInvoice}
               >
                 {savingInvoice ? (
-                  <ActivityIndicator color="#FFDC00" />
+                  <ActivityIndicator color="#ffd45c" />
                 ) : (
                   <Text style={styles.secondaryBtnText}>Save bank details</Text>
                 )}
@@ -2520,8 +2520,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushJobMatch}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushJobMatch: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushJobMatch ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushJobMatch ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2532,8 +2532,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushMessage}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushMessage ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2544,8 +2544,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoicePaid}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoicePaid: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushInvoicePaid ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushInvoicePaid ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2558,8 +2558,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoiceReceiptConfirmed}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoiceReceiptConfirmed: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushInvoiceReceiptConfirmed ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushInvoiceReceiptConfirmed ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2572,8 +2572,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushProfileCompletion}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushProfileCompletion: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushProfileCompletion ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushProfileCompletion ? '#ffd45c' : '#888'}
                             />
                           </View>
                         </>
@@ -2588,8 +2588,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushNewApplication}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushNewApplication: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushNewApplication ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushNewApplication ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2600,8 +2600,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushMessage}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushMessage ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2612,8 +2612,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoiceReceived}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoiceReceived: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushInvoiceReceived ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushInvoiceReceived ? '#ffd45c' : '#888'}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2626,8 +2626,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushProfileCompletion}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushProfileCompletion: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                              thumbColor={notif.pushProfileCompletion ? '#FFDC00' : '#888'}
+                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                              thumbColor={notif.pushProfileCompletion ? '#ffd45c' : '#888'}
                             />
                           </View>
                         </>
@@ -2641,8 +2641,8 @@ export default function ProfileScreen() {
                           <Switch
                             value={notif.pushMessage}
                             onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                            trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                            thumbColor={notif.pushMessage ? '#FFDC00' : '#888'}
+                            trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                            thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
                           />
                         </View>
                       ) : null}
@@ -2671,8 +2671,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailJobMatch}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailJobMatch: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailJobMatch ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailJobMatch ? '#ffd45c' : '#888'}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2683,8 +2683,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailMessage}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailMessage ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2695,8 +2695,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailInvoicePaid}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailInvoicePaid: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailInvoicePaid ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailInvoicePaid ? '#ffd45c' : '#888'}
                       />
                     </View>
                   </>
@@ -2712,8 +2712,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailNewApplication}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailNewApplication: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailNewApplication ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailNewApplication ? '#ffd45c' : '#888'}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2724,8 +2724,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailMessage}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailMessage ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2736,8 +2736,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailInvoiceReceived}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailInvoiceReceived: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                        thumbColor={notif.emailInvoiceReceived ? '#FFDC00' : '#888'}
+                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                        thumbColor={notif.emailInvoiceReceived ? '#ffd45c' : '#888'}
                       />
                     </View>
                   </>
@@ -2752,8 +2752,8 @@ export default function ProfileScreen() {
                     <Switch
                       value={notif.emailMessage}
                       onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                      trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                      thumbColor={notif.emailMessage ? '#FFDC00' : '#888'}
+                      trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
+                      thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
                     />
                   </View>
                 ) : null}
@@ -2826,7 +2826,7 @@ export default function ProfileScreen() {
                   disabled={savingPassword || !newPassword}
                 >
                   {savingPassword ? (
-                    <ActivityIndicator color="#FFDC00" />
+                    <ActivityIndicator color="#ffd45c" />
                   ) : (
                     <Text style={styles.secondaryBtnText}>Update password</Text>
                   )}
@@ -2884,7 +2884,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 10,
   },
-  brand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1 },
+  brand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerShareBtn: { padding: 4, position: 'relative' },
   headerMsgDot: {
@@ -2897,14 +2897,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#ff2d55',
   },
   roleBadge: {
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    backgroundColor: 'rgba(255,212,92,0.1)',
     borderRadius: 100,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
-  roleText: { color: '#FFDC00', fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  roleText: { color: '#ffd45c', fontSize: 10, fontWeight: '700', letterSpacing: 1 },
   menuScroll: { flexGrow: 0, marginBottom: 8 },
   menuScrollContent: { paddingHorizontal: 16, gap: 8, paddingBottom: 4 },
   menuItem: {
@@ -2919,11 +2919,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#111111',
   },
   menuItemActive: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.08)',
   },
   menuLabel: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.45)' },
-  menuLabelActive: { color: '#FFDC00' },
+  menuLabelActive: { color: '#ffd45c' },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20 },
   errorBanner: {
@@ -2941,7 +2941,7 @@ const styles = StyleSheet.create({
   retryBtn: {
     marginTop: 12,
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -2963,7 +2963,7 @@ const styles = StyleSheet.create({
   },
   profileStrengthTitle: { fontSize: 14, fontWeight: '700', color: '#ffffff' },
   profileStrengthPct: { fontSize: 14, fontWeight: '900', color: 'rgba(255,255,255,0.55)', fontVariant: ['tabular-nums'] },
-  profileStrengthPctDone: { color: '#FFDC00' },
+  profileStrengthPctDone: { color: '#ffd45c' },
   profileStrengthTrack: {
     height: 8,
     borderRadius: 999,
@@ -2973,7 +2973,7 @@ const styles = StyleSheet.create({
   profileStrengthFill: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
   },
   profileStrengthHint: {
     marginTop: 10,
@@ -2982,17 +2982,17 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   billingReadinessCard: {
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
     borderRadius: 14,
     padding: 14,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.18)',
+    borderColor: 'rgba(255,212,92,0.18)',
   },
   billingReadinessFill: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,220,0,0.92)',
+    backgroundColor: 'rgba(255,212,92,0.92)',
   },
   billingReadinessPrivacy: {
     marginTop: 10,
@@ -3045,7 +3045,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -3058,10 +3058,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     marginBottom: 12,
   },
-  photoUploadBtnText: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
+  photoUploadBtnText: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
   chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingVertical: 8,
@@ -3072,11 +3072,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   chipSelected: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.12)',
   },
   chipText: { fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: '500' },
-  chipTextSelected: { color: '#FFDC00', fontWeight: '700' },
+  chipTextSelected: { color: '#ffd45c', fontWeight: '700' },
   presetLabel: {
     fontSize: 10,
     fontWeight: '700',
@@ -3091,12 +3091,12 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     justifyContent: 'center',
     alignItems: 'center',
   },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 100,
     paddingVertical: 16,
     alignItems: 'center',
@@ -3110,7 +3110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
+    borderColor: 'rgba(255,212,92,0.45)',
   },
   planIosPricingHeading: {
     alignSelf: 'flex-start',
@@ -3118,14 +3118,14 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     fontSize: 11,
     fontWeight: '800',
-    color: 'rgba(255,220,0,0.88)',
+    color: 'rgba(255,212,92,0.88)',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   secondaryBtnText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#FFDC00',
+    color: '#ffd45c',
     textAlign: 'center',
   },
   btnDisabled: { opacity: 0.55 },
@@ -3194,16 +3194,16 @@ const styles = StyleSheet.create({
   },
   currentPlanBox: {
     borderWidth: 1,
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
     borderRadius: 12,
     padding: 16,
     marginBottom: 14,
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
   },
   currentPlanLabel: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 1.5,
     marginBottom: 8,
   },
@@ -3257,19 +3257,19 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     backgroundColor: '#0a0a0a',
   },
-  planRowCardCurrent: { borderColor: 'rgba(255,220,0,0.35)' },
+  planRowCardCurrent: { borderColor: 'rgba(255,212,92,0.35)' },
   planRowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   planRowTitleCol: { flex: 1 },
   planRowTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   planRowTitle: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
   currentTag: {
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    backgroundColor: 'rgba(255,212,92,0.15)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  currentTagText: { fontSize: 9, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.5 },
-  planRowPrice: { fontSize: 14, fontWeight: '700', color: '#FFDC00', marginTop: 4, marginBottom: 6 },
+  currentTagText: { fontSize: 9, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.5 },
+  planRowPrice: { fontSize: 14, fontWeight: '700', color: '#ffd45c', marginTop: 4, marginBottom: 6 },
   planRowDesc: { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 17 },
   planRowCta: {
     borderWidth: 1,
@@ -3292,12 +3292,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   segmentBtnActive: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    borderColor: '#ffd45c',
+    backgroundColor: 'rgba(255,212,92,0.1)',
   },
   segmentBtnText: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.45)' },
-  segmentBtnTextActive: { color: '#FFDC00' },
-  pushStatusOn: { fontSize: 13, color: 'rgba(255,220,0,0.85)', fontWeight: '600', marginBottom: 10 },
+  segmentBtnTextActive: { color: '#ffd45c' },
+  pushStatusOn: { fontSize: 13, color: 'rgba(255,212,92,0.85)', fontWeight: '600', marginBottom: 10 },
   pushUnregisterBtn: { marginTop: 4, marginBottom: 12, alignSelf: 'stretch' },
   pushTypesTitle: { marginTop: 8, marginBottom: 8 },
   notifyBlock: {
@@ -3315,23 +3315,23 @@ const styles = StyleSheet.create({
   infoBanner: {
     flexDirection: 'row',
     gap: 12,
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: 'rgba(255,212,92,0.06)',
     borderRadius: 12,
     padding: 14,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.15)',
+    borderColor: 'rgba(255,212,92,0.15)',
   },
   infoBannerText: { flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19 },
   premiumHint: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: 'rgba(255,212,92,0.35)',
     borderRadius: 10,
     padding: 12,
-    backgroundColor: 'rgba(255,220,0,0.05)',
+    backgroundColor: 'rgba(255,212,92,0.05)',
   },
   premiumHintText: { fontSize: 12, color: 'rgba(255,255,255,0.55)', lineHeight: 17 },
-  premiumHintLink: { color: '#FFDC00', fontWeight: '700' },
+  premiumHintLink: { color: '#ffd45c', fontWeight: '700' },
   linkToInvoices: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3340,7 +3340,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 20,
   },
-  linkToInvoicesText: { fontSize: 14, fontWeight: '600', color: '#FFDC00' },
+  linkToInvoicesText: { fontSize: 14, fontWeight: '600', color: '#ffd45c' },
   projectRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -3353,6 +3353,6 @@ const styles = StyleSheet.create({
   projectRowBody: { flex: 1 },
   projectTitle: { fontSize: 15, fontWeight: '700', color: '#ffffff', marginBottom: 4 },
   projectMeta: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 2 },
-  projectLink: { fontSize: 12, color: 'rgba(255,220,0,0.7)' },
+  projectLink: { fontSize: 12, color: 'rgba(255,212,92,0.7)' },
   addProjectBtn: { marginTop: 12 },
 })

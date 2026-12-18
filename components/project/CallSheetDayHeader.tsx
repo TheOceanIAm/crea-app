@@ -254,7 +254,7 @@ export function CallSheetDayHeader({
                 {you.roleLabel ? ` · ${you.roleLabel}` : ''}
               </Text>
               <View style={styles.youLocRow}>
-                <MapPin size={14} color="rgba(255,220,0,0.85)" strokeWidth={ICON_STROKE} />
+                <MapPin size={14} color="rgba(255,212,92,0.85)" strokeWidth={ICON_STROKE} />
                 <Text style={styles.youLoc} numberOfLines={2}>
                   {you.location.trim() || 'Location still open'}
                 </Text>
@@ -338,7 +338,7 @@ export function CallSheetDayHeader({
       {weatherEnabled ? (
         <Fold title="Weather" preview={weatherPreview}>
           <View style={styles.sideHead}>
-            <Cloud size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Cloud size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
             <Text style={styles.sideKicker}>Live forecast</Text>
           </View>
           {weather ? (
@@ -364,7 +364,7 @@ export function CallSheetDayHeader({
 
       <Fold title="Safety first" preview={safetyPreview}>
         <View style={styles.sideHead}>
-          <Shield size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <Shield size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.sideKicker}>On-set safety</Text>
         </View>
         <TextInput
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   callCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
+    borderColor: 'rgba(255,212,92,0.28)',
     backgroundColor: '#121212',
     padding: 16,
     marginBottom: 12,
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   kicker: {
     fontSize: 10,
     fontWeight: '800',
-    color: 'rgba(255,220,0,0.85)',
+    color: 'rgba(255,212,92,0.85)',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     marginBottom: 6,
@@ -497,13 +497,13 @@ const styles = StyleSheet.create({
     marginTop: 6,
     fontSize: 11,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 1.1,
     textTransform: 'uppercase',
   },
   callTimeBox: {
     minWidth: 118,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 10,
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   youCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.55)',
+    borderColor: 'rgba(255,212,92,0.55)',
     backgroundColor: '#16140a',
     padding: 16,
     marginBottom: 12,
@@ -529,14 +529,14 @@ const styles = StyleSheet.create({
   youKicker: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 1.6,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
   youRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   youTimeBox: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,

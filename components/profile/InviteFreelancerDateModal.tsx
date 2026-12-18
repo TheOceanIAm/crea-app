@@ -131,7 +131,7 @@ export function InviteFreelancerDateModal({
 
           {loading ? (
             <View style={styles.centerPad}>
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color="#ffd45c" />
             </View>
           ) : (
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
@@ -162,7 +162,7 @@ export function InviteFreelancerDateModal({
           {loadError ? <Text style={styles.err}>{loadError}</Text> : null}
           {sending ? (
             <View style={styles.sendingRow}>
-              <ActivityIndicator color="#FFDC00" size="small" />
+              <ActivityIndicator color="#ffd45c" size="small" />
               <Text style={styles.sendingText}>Sending…</Text>
             </View>
           ) : null}
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
   },
   rowTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#fff', marginRight: 12 },
-  rowChev: { fontSize: 16, color: '#FFDC00', fontWeight: '700' },
+  rowChev: { fontSize: 16, color: '#ffd45c', fontWeight: '700' },
   emptyBox: { paddingVertical: 8 },
   emptyText: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 19, marginBottom: 16 },
   err: { marginTop: 10, fontSize: 12, color: 'rgba(248,113,113,0.95)' },
