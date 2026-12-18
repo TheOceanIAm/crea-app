@@ -699,24 +699,27 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                     <View style={styles.checkOff} />
                   )}
                 </TouchableOpacity>
-                <View style={styles.rowBody}>
-                  <View style={styles.summary}>
-                    <View style={styles.titleRow}>
-                      <Text style={[styles.title, m.completed && styles.titleDone]} numberOfLines={isExpanded ? undefined : 1}>
-                        {m.title}
-                      </Text>
-                      {isExpanded ? <Text style={styles.badgeText}>{statusCfg.label}</Text> : null}
-                    </View>
-                    {isExpanded ? (
-                      m.description ? (
-                        <Text style={styles.descriptionPreview}>{m.description}</Text>
-                      ) : (
-                        <Text style={styles.expandedEmpty}>No description</Text>
-                      )
-                    ) : null}
-                    {isExpanded && when ? <Text style={styles.when}>Delivery: {when}</Text> : null}
-                  </View>
-                  {isExpanded && m.frameioUrl && reviewColors && reviewKind ? (
+                <Text style={[styles.title, m.completed && styles.titleDone]} numberOfLines={1}>
+                  {m.title}
+                </Text>
+                <StatusTag label={cfg.short} dotColor={priorityColor(m.priority)} />
+                <ChevronDown
+                  size={18}
+                  color={color.textOnGlass}
+                  strokeWidth={ICON_STROKE}
+                  style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }}
+                />
+              </View>
+              {isExpanded ? (
+                <View style={styles.detail}>
+                  <Text style={styles.badgeText}>{statusCfg.label}</Text>
+                  {m.description ? (
+                    <Text style={styles.descriptionPreview}>{m.description}</Text>
+                  ) : (
+                    <Text style={styles.expandedEmpty}>No description</Text>
+                  )}
+                  {when ? <Text style={styles.when}>Delivery: {when}</Text> : null}
+                  {m.frameioUrl && reviewColors && reviewKind ? (
                     <TouchableOpacity
                       style={[
                         styles.frameioChip,
@@ -733,7 +736,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                       </Text>
                     </TouchableOpacity>
                   ) : null}
-                  {isExpanded && m.deliverables.length > 0 ? (
+                  {m.deliverables.length > 0 ? (
                     <View style={styles.expandedBlock}>
                       <Text style={styles.expandedLabel}>Deliverables</Text>
                       {canCheck ? (
@@ -767,37 +770,28 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                         )
                       })}
                     </View>
-                  ) : isExpanded ? (
+                  ) : (
                     <Text style={styles.expandedEmpty}>No deliverables listed</Text>
+                  )}
+                  {canManage ? (
+                    <View style={styles.cardActions}>
+                      <TouchableOpacity
+                        onPress={() => (editingId === m.id ? setEditingId(null) : startEdit(m))}
+                        hitSlop={8}
+                      >
+                        <Pencil
+                          size={18}
+                          color={editingId === m.id ? color.text : color.textDisabled}
+                          strokeWidth={ICON_STROKE}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => remove(m)} hitSlop={8}>
+                        <Trash2 size={18} color={color.textDisabled} strokeWidth={ICON_STROKE} />
+                      </TouchableOpacity>
+                    </View>
                   ) : null}
                 </View>
-                {isExpanded && canManage ? (
-                  <View style={styles.cardActions}>
-                    <TouchableOpacity
-                      onPress={() => (editingId === m.id ? setEditingId(null) : startEdit(m))}
-                      hitSlop={8}
-                    >
-                      <Pencil
-                        size={18}
-                        color={editingId === m.id ? color.text : color.textDisabled}
-                        strokeWidth={ICON_STROKE}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => remove(m)} hitSlop={8}>
-                      <Trash2 size={18} color={color.textDisabled} strokeWidth={ICON_STROKE} />
-                    </TouchableOpacity>
-                  </View>
-                ) : isExpanded ? (
-                  <View style={styles.trashSpacer} />
-                ) : null}
-                <StatusTag label={cfg.short} dotColor={priorityColor(m.priority)} />
-                <ChevronDown
-                  size={18}
-                  color={color.textOnGlass}
-                  strokeWidth={ICON_STROKE}
-                  style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }], marginTop: 4 }}
-                />
-              </View>
+              ) : null}
 
               {isExpanded && (canManage || canCheck) ? (
                 <View style={styles.expanded}>
@@ -1119,21 +1113,22 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.5 },
   empty: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
   card: { borderBottomWidth: 1, borderBottomColor: color.line },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY, paddingVertical: space.rowY },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.gap, paddingVertical: space.rowY },
   checkWrap: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
   checkOff: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: color.textDisabled },
   checkOn: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: color.good, alignItems: 'center', justifyContent: 'center' },
   rowBody: { flex: 1, gap: space.gap },
   summary: { gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.gap },
-  title: { ...typeScale.rowTitle, flexShrink: 1 },
+  title: { ...typeScale.rowTitle, flex: 1 },
   titleDone: { color: color.textMuted },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: space.gap, paddingVertical: 3, borderRadius: radius.pill },
   badgeText: { ...typeScale.caption, color: color.textOnGlass },
   descriptionPreview: { ...typeScale.rowMeta },
   when: { ...typeScale.caption, color: color.textOnGlass },
   trashSpacer: { width: 18 },
-  cardActions: { flexDirection: 'row', alignItems: 'center', gap: space.gap, marginTop: space.gap / 2 },
+  detail: { gap: space.gap, paddingBottom: space.rowY },
+  cardActions: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
   editBlock: { gap: space.gap },
   editActions: { flexDirection: 'row', gap: space.gap, marginTop: space.gap / 2 },
   editCancel: { flex: 1, minHeight: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: color.fieldFill },
