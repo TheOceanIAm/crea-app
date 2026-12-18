@@ -20,6 +20,7 @@ import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ProgressBar } from '@/components/ui/ProgressBar'
+import { StatusTag } from '@/components/ui/StatusTag'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { formatMilestoneSchedule, isoFromDateAndTime, splitIsoToDateAndTime } from '@/lib/milestoneSchedule'
 import {
@@ -62,6 +63,12 @@ type Props = {
 }
 
 const PRIORITIES: WorkspaceMilestonePriority[] = ['p1', 'p2', 'p3']
+
+function priorityColor(priority: WorkspaceMilestonePriority) {
+  if (priority === 'p1') return color.warn
+  if (priority === 'p2') return color.priorityMid
+  return color.good
+}
 const STATUSES: WorkspaceMilestoneStatus[] = ['pending', 'in_progress', 'completed']
 
 function defaultScheduleDate(): Date {
@@ -528,6 +535,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                   onPress={() => setNewPriority(p)}
                   activeOpacity={0.8}
                 >
+                  <View style={[styles.priorityDot, { backgroundColor: priorityColor(p) }]} />
                   <Text style={[styles.priorityChipText, active && styles.priorityChipTextOn]}>
                     {cfg.short}
                   </Text>
@@ -697,12 +705,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                       <Text style={[styles.title, m.completed && styles.titleDone]} numberOfLines={isExpanded ? undefined : 1}>
                         {m.title}
                       </Text>
-                      {isExpanded ? (
-                        <>
-                          <Text style={styles.badgeText}>{cfg.short}</Text>
-                          <Text style={styles.badgeText}>{statusCfg.label}</Text>
-                        </>
-                      ) : null}
+                      {isExpanded ? <Text style={styles.badgeText}>{statusCfg.label}</Text> : null}
                     </View>
                     {isExpanded ? (
                       m.description ? (
@@ -787,6 +790,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                 ) : isExpanded ? (
                   <View style={styles.trashSpacer} />
                 ) : null}
+                <StatusTag label={cfg.short} dotColor={priorityColor(m.priority)} />
                 <ChevronDown
                   size={18}
                   color={color.textOnGlass}
@@ -832,6 +836,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                               onPress={() => setEditPriority(p)}
                               activeOpacity={0.8}
                             >
+                              <View style={[styles.priorityDot, { backgroundColor: priorityColor(p) }]} />
                               <Text style={[styles.priorityChipText, active ? styles.priorityChipTextOn : null]}>
                                 {cfg.short}
                               </Text>
@@ -962,6 +967,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                             onPress={() => void setPriority(m, p)}
                             activeOpacity={0.8}
                           >
+                            <View style={[styles.priorityDot, { backgroundColor: priorityColor(p) }]} />
                             <Text
                               style={[
                                 styles.priorityChipCompactText,
@@ -1147,7 +1153,7 @@ const styles = StyleSheet.create({
   deliverableCheckOn: { borderColor: color.good, backgroundColor: color.good },
   deliverableText: { ...typeScale.body, flex: 1 },
   priorityRowCompact: { flexDirection: 'row', gap: space.gap },
-  priorityChipCompact: { minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.fieldFill, justifyContent: 'center' },
+  priorityChipCompact: { minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.fieldFill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.gap },
   priorityChipCompactText: { ...typeScale.caption, color: color.textOnGlass },
   statusColumn: { gap: space.gap },
   statusChip: { minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.fieldFill, justifyContent: 'center' },

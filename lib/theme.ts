@@ -31,6 +31,7 @@ export const color = {
   warn: '#ff6b6b', // warning: Overdue, Delete, Safety
   warnFill: 'rgba(255,107,107,0.12)',
   warnBorder: 'rgba(255,107,107,0.45)',
+  priorityMid: '#ff9f45', // milestone priority P2
   pick: '#8b7cff', // shotlist status "Pick" only
 
   // chat
