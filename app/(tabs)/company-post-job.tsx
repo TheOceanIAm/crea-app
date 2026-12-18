@@ -2,10 +2,8 @@ import { useCallback, useMemo, useState } from 'react'
 import {
   View,
   Text,
-  ScrollView,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  TextInput,
   ActivityIndicator,
   Alert,
 } from 'react-native'
@@ -13,11 +11,18 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { returnToPreviousScreen } from '@/lib/screenReturn'
-import { ChevronLeft, Plus } from 'lucide-react-native'
+import { ChevronLeft } from 'lucide-react-native'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { supabase } from '@/lib/supabase'
 import { isCompanyProfile, resolveAppRole } from '@/lib/profileRole'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { Button } from '@/components/ui/Button'
+import { Chip } from '@/components/ui/Chip'
+import { Field } from '@/components/ui/Field'
+import { Segmented } from '@/components/ui/Segmented'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 import { parseIsoDateInput } from '@/lib/isoDateInput'
 import { formatJobCategoryRoles } from '@/lib/jobCategoryRoles'
 import {
@@ -32,18 +37,19 @@ import {
 import { proToolsUnlocked } from '@/lib/proEntitlement'
 
 const BUDGET_TYPES = [
-  { id: 'negotiable', label: 'Negotiable' },
-  { id: 'day_rate', label: 'Day rate' },
   { id: 'fixed', label: 'Fixed budget' },
+  { id: 'day_rate', label: 'Day rate' },
+  { id: 'negotiable', label: 'Negotiable' },
 ] as const
 const LOCATIONS = [
-  { id: 'remote', label: 'Remote' },
   { id: 'on_site', label: 'On-site' },
+  { id: 'remote', label: 'Remote' },
   { id: 'hybrid', label: 'Hybrid' },
 ] as const
 
 export default function CompanyPostJobScreen() {
   const router = useRouter()
+  const tabBarInset = useFloatingTabBarBottomInset()
   const [loading, setLoading] = useState(true)
   const [allowed, setAllowed] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -229,81 +235,89 @@ export default function CompanyPostJobScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <View style={styles.center}>
+          <ActivityIndicator color={color.text} size="large" />
+        </View>
+      </ScreenBackground>
     )
   }
 
   if (!allowed) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.blockTitle}>Companies only</Text>
-          <Text style={styles.blockSub}>
-            The public job board is for company accounts. Freelancers create private projects (Dashboard → Private
-            projects) and invite others there — those listings never appear in Jobs.
-          </Text>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <Pressable
+            style={styles.backRow}
+            onPress={() => returnToPreviousScreen(router)}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backText}>Back</Text>
+          </Pressable>
+          <View style={styles.center}>
+            <Text style={styles.blockTitle}>Companies only</Text>
+            <Text style={styles.blockSub}>
+              The public job board is for company accounts. Freelancers create private projects (Dashboard → Private
+              projects) and invite others there — those listings never appear in Jobs.
+            </Text>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-        <Text style={styles.backText}>Tools</Text>
-      </TouchableOpacity>
+      <View style={styles.header}>
+        <Pressable
+          style={styles.backRow}
+          onPress={() => returnToPreviousScreen(router)}
+          accessibilityRole="button"
+          accessibilityLabel="Tools"
+        >
+          <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+          <Text style={styles.backText}>Tools</Text>
+        </Pressable>
+        <Text style={[typeScale.subScreenTitle, styles.headerTitle]}>Post a project</Text>
+      </View>
 
-      <KeyboardAwareScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Post a project</Text>
+      <KeyboardAwareScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + space.section }]}
+      >
         <Text style={styles.sub}>Freelancers can apply from the Jobs tab. Review applicants on Pro.</Text>
 
-        <Text style={styles.label}>Project title</Text>
-        <Text style={styles.hintInline}>
-          Shown on the listing; freelancers see it prefilled in the invoice flow and can adjust it.
-        </Text>
-        <TextInput
-          style={styles.input}
+        <Field
+          label="Project title"
           value={title}
           onChangeText={setTitle}
           placeholder="e.g. Spring campaign — hero film"
-          placeholderTextColor="rgba(255,255,255,0.28)"
         />
+        <Text style={styles.hint}>
+          Shown on the listing; freelancers see it prefilled in the invoice flow and can adjust it.
+        </Text>
 
-        <Text style={styles.label}>Roles</Text>
-        <Text style={styles.hintInline}>
+        <Text style={typeScale.label}>Roles</Text>
+        <Text style={styles.hint}>
           Pick every discipline you need — shown as one listing; feed filters match any role.
         </Text>
         {selectedCategories.length > 0 ? (
-          <View style={[styles.chipRow, styles.selectedRoleRow]}>
+          <View style={styles.chipRow}>
             {selectedCategories.map((c) => (
-              <TouchableOpacity
-                key={`sel-${c}`}
-                style={[styles.chip, styles.chipSelected, styles.selectedRoleChip]}
-                onPress={() => toggleRole(c)}
-              >
-                <Text style={[styles.chipText, styles.chipTextSelected]}>
-                  {c}
-                  <Text style={styles.chipRemove}> ×</Text>
-                </Text>
-              </TouchableOpacity>
+              <Chip key={`sel-${c}`} label={`${c} ×`} selected onPress={() => toggleRole(c)} />
             ))}
           </View>
         ) : null}
         {rolesExpanded ? (
           <>
-            <TextInput
-              style={[styles.input, styles.roleSearchInput]}
+            <Field
+              label="Search roles"
               value={roleFilter}
               onChangeText={setRoleFilter}
               placeholder="Search roles…"
-              placeholderTextColor="rgba(255,255,255,0.28)"
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -311,277 +325,158 @@ export default function CompanyPostJobScreen() {
               {filteredRoles.length === 0 ? (
                 <Text style={styles.roleEmpty}>No matching roles</Text>
               ) : (
-                filteredRoles.map((c) => {
-                  const sel = selectedCategories.includes(c)
-                  return (
-                    <TouchableOpacity
-                      key={c}
-                      style={[styles.chip, sel && styles.chipSelected]}
-                      onPress={() => toggleRole(c)}
-                    >
-                      <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{c}</Text>
-                    </TouchableOpacity>
-                  )
-                })
+                filteredRoles.map((c) => (
+                  <Chip
+                    key={c}
+                    label={c}
+                    selected={selectedCategories.includes(c)}
+                    onPress={() => toggleRole(c)}
+                  />
+                ))
               )}
             </View>
-            <TouchableOpacity
+            <Pressable
               style={styles.roleLessBtn}
               onPress={() => {
                 setRolesExpanded(false)
                 setRoleFilter('')
               }}
-              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Show fewer roles"
             >
               <Text style={styles.roleLessBtnText}>Show fewer roles</Text>
-            </TouchableOpacity>
+            </Pressable>
           </>
         ) : (
           <View style={styles.chipRow}>
-            {FEATURED_JOB_LISTING_ROLES.map((c) => {
-              const sel = selectedCategories.includes(c)
-              return (
-                <TouchableOpacity
-                  key={c}
-                  style={[styles.chip, sel && styles.chipSelected]}
-                  onPress={() => toggleRole(c)}
-                >
-                  <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{c}</Text>
-                </TouchableOpacity>
-              )
-            })}
-            <TouchableOpacity
-              style={[styles.chip, styles.chipMore]}
-              onPress={() => setRolesExpanded(true)}
-              accessibilityLabel="Show more roles"
-            >
-              <Plus size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
-            </TouchableOpacity>
+            {FEATURED_JOB_LISTING_ROLES.map((c) => (
+              <Chip
+                key={c}
+                label={c}
+                selected={selectedCategories.includes(c)}
+                onPress={() => toggleRole(c)}
+              />
+            ))}
+            <Chip label="Add role" accessibilityLabel="Show more roles" onPress={() => setRolesExpanded(true)} />
           </View>
         )}
 
-        <Text style={styles.label}>Budget</Text>
-        <View style={styles.chipRow}>
-          {BUDGET_TYPES.map((b) => {
-            const sel = budgetType === b.id
-            return (
-              <TouchableOpacity
-                key={b.id}
-                style={[styles.chip, sel && styles.chipSelected]}
-                onPress={() => setBudgetType(b.id)}
-              >
-                <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{b.label}</Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+        <Text style={typeScale.label}>Budget</Text>
+        <Segmented
+          options={BUDGET_TYPES.map((b) => ({ value: b.id, label: b.label }))}
+          value={budgetType}
+          onChange={(value) => setBudgetType(value as (typeof BUDGET_TYPES)[number]['id'])}
+        />
         {budgetType !== 'negotiable' ? (
-          <>
-            <Text style={styles.label}>Currency (ISO 4217)</Text>
-            <TextInput
-              style={styles.input}
-              value={budgetCurrency}
-              onChangeText={(x) => setBudgetCurrency(x.toUpperCase().replace(/[^A-Za-z]/g, '').slice(0, 3))}
-              placeholder="EUR"
-              placeholderTextColor="rgba(255,255,255,0.28)"
-              autoCapitalize="characters"
-              maxLength={3}
-            />
-            <Text style={styles.label}>{budgetType === 'day_rate' ? 'Day rate' : 'Fixed budget'}</Text>
-            <TextInput
-              style={styles.input}
-              value={budgetAmount}
-              onChangeText={setBudgetAmount}
-              placeholder="e.g. 1200"
-              placeholderTextColor="rgba(255,255,255,0.28)"
-              keyboardType="decimal-pad"
-            />
-          </>
+          <View style={styles.split}>
+            <View style={styles.splitItem}>
+              <Field
+                label={budgetType === 'day_rate' ? 'Day rate' : 'Amount'}
+                value={budgetAmount}
+                onChangeText={setBudgetAmount}
+                placeholder="e.g. 1200"
+                keyboardType="decimal-pad"
+              />
+            </View>
+            <View style={styles.currency}>
+              <Field
+                label="Currency"
+                value={budgetCurrency}
+                onChangeText={(x) => setBudgetCurrency(x.toUpperCase().replace(/[^A-Za-z]/g, '').slice(0, 3))}
+                placeholder="EUR"
+                autoCapitalize="characters"
+                maxLength={3}
+              />
+            </View>
+          </View>
+        ) : null}
+        {budgetType !== 'negotiable' ? (
+          <Text style={styles.hint}>Currency is a three-letter ISO 4217 code.</Text>
         ) : null}
 
-        <Text style={styles.label}>Location</Text>
-        <View style={styles.chipRow}>
-          {LOCATIONS.map((l) => {
-            const sel = locationType === l.id
-            return (
-              <TouchableOpacity
-                key={l.id}
-                style={[styles.chip, sel && styles.chipSelected]}
-                onPress={() => setLocationType(l.id)}
-              >
-                <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{l.label}</Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+        <Text style={typeScale.label}>Location</Text>
+        <Segmented
+          options={LOCATIONS.map((l) => ({ value: l.id, label: l.label }))}
+          value={locationType}
+          onChange={(value) => setLocationType(value as (typeof LOCATIONS)[number]['id'])}
+        />
 
-        <Text style={styles.label}>Production window (optional)</Text>
-        <Text style={styles.hintInline}>
+        <Text style={typeScale.label}>Production window (optional)</Text>
+        <Text style={styles.hint}>
           Inclusive dates for the whole job — blocks the lead freelancer&apos;s public calendar when active. Per-role
           lengths: Crew tab in the workspace.
         </Text>
-        <View style={styles.dateRow}>
-          <View style={styles.dateField}>
-            <Text style={styles.dateFieldLbl}>Start</Text>
-            <TextInput
-              style={[styles.input, styles.inputNoMb]}
+        <View style={styles.split}>
+          <View style={styles.splitItem}>
+            <Field
+              label="Start"
               value={prodStart}
               onChangeText={setProdStart}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor="rgba(255,255,255,0.28)"
               autoCapitalize="none"
               autoCorrect={false}
             />
           </View>
-          <View style={styles.dateField}>
-            <Text style={styles.dateFieldLbl}>End</Text>
-            <TextInput
-              style={[styles.input, styles.inputNoMb]}
+          <View style={styles.splitItem}>
+            <Field
+              label="End"
               value={prodEnd}
               onChangeText={setProdEnd}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor="rgba(255,255,255,0.28)"
               autoCapitalize="none"
               autoCorrect={false}
             />
           </View>
         </View>
 
-        <Text style={styles.label}>Description</Text>
-        <TextInput
-          style={[styles.input, styles.bio]}
+        <Field
+          label="Description"
           value={description}
           onChangeText={setDescription}
           placeholder="Deliverables, dates, kit, usage…"
-          placeholderTextColor="rgba(255,255,255,0.28)"
           multiline
-          textAlignVertical="top"
         />
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, saving && styles.dim]}
-          onPress={onPublish}
+        <Button
+          label={saving ? 'Publishing…' : 'Publish project'}
+          onPress={() => void onPublish()}
           disabled={saving}
-        >
-          {saving ? (
-            <ActivityIndicator color="#0a0a0a" />
-          ) : (
-            <Text style={styles.primaryBtnText}>Publish project</Text>
-          )}
-        </TouchableOpacity>
+        />
       </KeyboardAwareScrollView>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 10 },
-  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  title: { fontSize: 26, fontWeight: '900', color: '#fff', marginBottom: 8 },
-  sub: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginBottom: 20, lineHeight: 18 },
-  label: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.2,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-  },
-  input: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    color: '#fff',
-    fontSize: 15,
-    marginBottom: 16,
-  },
-  bio: { minHeight: 120 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#111',
-  },
-  chipSelected: { borderColor: 'rgba(255,212,92,0.45)', backgroundColor: 'rgba(255,212,92,0.08)' },
-  chipText: { color: 'rgba(255,255,255,0.65)', fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#ffd45c' },
-  selectedRoleRow: { marginBottom: 8 },
-  selectedRoleChip: { paddingRight: 10 },
-  chipRemove: { color: 'rgba(255,212,92,0.55)', fontWeight: '700' },
-  roleSearchInput: { marginBottom: 10 },
-  chipMore: {
-    minWidth: 44,
-    paddingHorizontal: 14,
+  content: { paddingHorizontal: space.screenX, gap: space.section, paddingTop: space.gap },
+  header: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderColor: 'rgba(255,212,92,0.35)',
-    backgroundColor: 'rgba(255,212,92,0.06)',
+    gap: space.gap,
+    paddingHorizontal: space.screenX,
+    minHeight: size.touch,
   },
-  roleLessBtn: { alignSelf: 'flex-start', marginBottom: 16, marginTop: -4 },
-  roleLessBtnText: {
-    color: 'rgba(255,212,92,0.85)',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  roleEmpty: {
-    color: 'rgba(255,255,255,0.35)',
-    fontSize: 13,
-    paddingVertical: 8,
-    width: '100%',
-  },
-  hintInline: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.32)',
-    lineHeight: 17,
-    marginBottom: 10,
-    marginTop: -6,
-  },
-  dateRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  dateField: { flex: 1, minWidth: 0 },
-  dateFieldLbl: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  inputNoMb: { marginBottom: 0 },
-  primaryBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 14,
-    paddingVertical: 16,
+  headerTitle: { flex: 1 },
+  backRow: {
+    minHeight: size.touch,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    gap: space.gap,
   },
-  primaryBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
-  dim: { opacity: 0.55 },
-  blockTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 8 },
-  blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  trialBanner: {
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,212,92,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.22)',
-  },
-  trialBannerTitle: { fontSize: 14, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
-  trialBannerText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 12 },
-  trialBannerBtn: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#ffd45c',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  trialBannerBtnText: { fontSize: 13, fontWeight: '800', color: '#0a0a0a' },
+  backText: { ...typeScale.rowMeta, color: color.text },
+  sub: typeScale.rowMeta,
+  hint: typeScale.caption,
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  roleLessBtn: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
+  roleLessBtnText: { ...typeScale.pillButton, color: color.text },
+  roleEmpty: { ...typeScale.rowMeta, width: '100%' },
+  split: { flexDirection: 'row', gap: space.rowY },
+  splitItem: { flex: 1, minWidth: 0 },
+  currency: { width: 110 },
+  blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.gap },
+  blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
 })
