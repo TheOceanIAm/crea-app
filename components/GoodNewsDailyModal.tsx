@@ -1,4 +1,7 @@
-import { Modal, View, Text, TouchableOpacity, StyleSheet, Platform, Pressable } from 'react-native'
+import { Modal, View, Text, Pressable, StyleSheet } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Button } from '@/components/ui/Button'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   visible: boolean
@@ -8,21 +11,22 @@ type Props = {
 }
 
 export function GoodNewsDailyModal({ visible, body, source, onDismiss }: Props) {
+  const insets = useSafeAreaInsets()
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} />
-        <View style={styles.cardWrap} pointerEvents="box-none">
-          <View style={styles.card}>
-            <Text style={styles.kicker}>GOOD NEWS OF THE DAY</Text>
-            <Text style={styles.body}>{body}</Text>
-            {source ? <Text style={styles.source}>{source}</Text> : null}
-            <TouchableOpacity style={styles.btn} onPress={onDismiss} activeOpacity={0.85}>
-              <Text style={styles.btnText}>Nice</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
+      <Pressable style={styles.backdrop} onPress={onDismiss}>
+        <Pressable
+          style={[styles.sheet, { paddingBottom: space.section + insets.bottom }]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={styles.sheetFill} pointerEvents="none" />
+          <View style={styles.handle} />
+          <Text style={styles.title}>Good news of the day</Text>
+          <Text style={styles.body}>{body}</Text>
+          {source ? <Text style={styles.source}>{source}</Text> : null}
+          <Button label="Nice" onPress={onDismiss} />
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }
@@ -30,52 +34,30 @@ export function GoodNewsDailyModal({ visible, body, source, onDismiss }: Props) 
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
-  cardWrap: {
-    zIndex: 1,
-    ...Platform.select({
-      web: { maxWidth: 420, width: '100%', alignSelf: 'center' },
-      default: {},
-    }),
+  sheet: {
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    paddingTop: space.group,
+    paddingHorizontal: space.screenX,
+    overflow: 'hidden',
   },
-  card: {
-    backgroundColor: '#161616',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.25)',
-    padding: 22,
+  sheetFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: color.fieldFill,
   },
-  kicker: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    color: '#4ade80',
-    marginBottom: 12,
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginBottom: space.section,
   },
-  body: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#f5f5f5',
-    marginBottom: 14,
-  },
-  source: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.38)',
-    marginBottom: 18,
-  },
-  btn: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#ffd45c',
-    paddingVertical: 12,
-    paddingHorizontal: 22,
-    borderRadius: 999,
-  },
-  btnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0a0a0a',
-  },
+  title: { ...typeScale.subScreenTitle, marginBottom: space.group },
+  body: { ...typeScale.body, marginBottom: space.section },
+  source: { ...typeScale.caption, marginBottom: space.section },
 })
