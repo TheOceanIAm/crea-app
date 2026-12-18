@@ -18,8 +18,8 @@ import { supabase } from '@/lib/supabase'
 import {
   budgetVarianceTone,
   computeCrewSpendLines,
-  crewAutoWithTimesheet,
   computeCurrentCrewCost,
+  crewCostForLoggedHours,
   computeCurrentHeadroom,
   computeCurrentOtherSpend,
   computeEquipmentSpend,
@@ -27,6 +27,7 @@ import {
   computeWrapUpVariance,
   formatMoneyAmount,
   sumBudgetLineSpent,
+  type CrewSpendLine,
   type CrewSpendMemberRow,
   type EquipmentSpendRow,
   type TimesheetHourEntry,
@@ -135,6 +136,32 @@ function countLabel(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`
 }
 
+function formatHours(hours: number) {
+  const rounded = Math.round(hours * 100) / 100
+  return rounded % 1 === 0 ? String(rounded) : String(rounded)
+}
+
+function loggedForCrewLine(line: CrewSpendLine, entries: readonly TimesheetHourEntry[]) {
+  const byDate = new Map<string, number>()
+  for (const entry of entries) {
+    if (entry.personKey !== line.profileIdKey || !(entry.hours > 0)) continue
+    const date = entry.workDate.slice(0, 10)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    byDate.set(date, entry.hours)
+  }
+  let hours = 0
+  let amount = 0
+  for (const value of byDate.values()) {
+    hours += value
+    amount += crewCostForLoggedHours(value, line.dayRate)
+  }
+  return {
+    logged: byDate.size > 0,
+    hours: Math.round(hours * 100) / 100,
+    amount: Math.round(amount * 100) / 100,
+  }
+}
+
 function expenseParts(label: string): { title: string; category: string | null } {
   const trimmed = label.trim()
   if (!trimmed) return { title: 'Expense', category: null }
@@ -186,6 +213,7 @@ function CostCard({
   title,
   count,
   amount,
+  basis,
   expanded,
   onPress,
   children,
@@ -193,6 +221,7 @@ function CostCard({
   title: string
   count: string
   amount: string
+  basis?: string
   expanded: boolean
   onPress: () => void
   children: ReactNode
@@ -221,6 +250,7 @@ function CostCard({
           style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
         />
       </Pressable>
+      {basis ? <Text style={styles.costBasis}>{basis}</Text> : null}
       {expanded ? <View style={styles.costBody}>{children}</View> : null}
     </View>
   )
@@ -404,7 +434,29 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
   }
 
   const crew = useMemo(() => computeCrewSpendLines(members, currency), [members, currency])
-  const crewAuto = useMemo(() => crewAutoWithTimesheet(crew.lines, sheetEntries), [crew.lines, sheetEntries])
+  const crewRows = useMemo(
+    () =>
+      crew.lines.map((line) => {
+        const logged = loggedForCrewLine(line, sheetEntries)
+        const booked =
+          (line.dayUnits % 1 === 0 ? String(line.dayUnits) : line.dayUnits.toFixed(1)) +
+          'd equiv' +
+          (line.halfDayRate != null && line.halfDayRate > 0
+            ? ` · day ${formatMoneyAmount(line.dayRate, currency)} / half ${formatMoneyAmount(line.halfDayRate, currency)}`
+            : ` · ${formatMoneyAmount(line.dayRate, currency)} day`)
+        if (!logged.logged) {
+          return { key: line.profileIdKey, title: line.displayName, meta: booked, amount: line.subtotal }
+        }
+        return {
+          key: line.profileIdKey,
+          title: line.displayName,
+          meta: `${formatHours(logged.hours)} h logged · ${formatMoneyAmount(line.dayRate, currency)} day`,
+          amount: logged.amount,
+        }
+      }),
+    [crew.lines, sheetEntries, currency],
+  )
+  const crewShownTotal = Math.round(crewRows.reduce((sum, row) => sum + row.amount, 0) * 100) / 100
   const equipment = useMemo(() => computeEquipmentSpend(equipmentRows), [equipmentRows])
   const lineTotals = useMemo(
     () =>
@@ -823,8 +875,15 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           {!hideCrewBudgeting ? (
             <CostCard
               title="Crew"
-              count={countLabel(crewAuto.lines.length, 'person', 'people')}
-              amount={formatMoneyAmount(crewAuto.total, currency)}
+              count={
+                currentCrew.loggedHours > 0
+                  ? `${countLabel(crewRows.length, 'person', 'people')} · ${formatHours(currentCrew.loggedHours)} h logged`
+                  : countLabel(crewRows.length, 'person', 'people')
+              }
+              basis={
+                currentCrew.loggedHours > 0 ? 'From logged hours. Forecast uses booked days.' : undefined
+              }
+              amount={formatMoneyAmount(crewShownTotal, currency)}
               expanded={openCost === 'crew'}
               onPress={() => toggleCost('crew')}
             >
@@ -832,23 +891,17 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                 Booked days × day rate until hours are logged, then the timesheet counts.
               </Text>
               {crew.currenciesMixed ? <Text style={styles.warn}>Mixed currencies. Totals may be off.</Text> : null}
-              {crewAuto.lines.length === 0 ? (
+              {crewRows.length === 0 ? (
                 <Text style={typeScale.caption}>No booked days or rates yet.</Text>
               ) : (
                 <View>
-                  {crewAuto.lines.map((ln, index) => (
+                  {crewRows.map((row, index) => (
                     <CostLine
-                      key={ln.profileIdKey}
-                      title={ln.displayName}
-                      meta={
-                        (ln.dayUnits % 1 === 0 ? String(ln.dayUnits) : ln.dayUnits.toFixed(1)) +
-                        'd equiv' +
-                        (ln.halfDayRate != null && ln.halfDayRate > 0
-                          ? ` · day ${formatMoneyAmount(ln.dayRate, currency)} / half ${formatMoneyAmount(ln.halfDayRate, currency)}`
-                          : ` · ${formatMoneyAmount(ln.dayRate, currency)} day`)
-                      }
-                      amount={formatMoneyAmount(ln.subtotal, currency)}
-                      last={index === crewAuto.lines.length - 1}
+                      key={row.key}
+                      title={row.title}
+                      meta={row.meta}
+                      amount={formatMoneyAmount(row.amount, currency)}
+                      last={index === crewRows.length - 1}
                     />
                   ))}
                 </View>
@@ -1116,6 +1169,7 @@ const styles = StyleSheet.create({
   },
   costHead: { flexDirection: 'row', alignItems: 'center', gap: space.group, minHeight: size.touch },
   costHeadCopy: { flex: 1, minWidth: 0 },
+  costBasis: { ...typeScale.caption, marginTop: space.gap },
   costSubtotal: { ...typeScale.rowTitle, fontVariant: ['tabular-nums'] },
   costBody: {
     marginTop: space.group,
