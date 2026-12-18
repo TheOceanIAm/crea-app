@@ -1,14 +1,7 @@
 import { useState } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-} from 'react-native'
-import { Pencil } from 'lucide-react-native'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native'
+import { Button } from '@/components/ui/Button'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   /** Project summary (workspace summary); driven by parent state when editing. */
@@ -43,109 +36,63 @@ export function ProjectOverviewAbout({
   return (
     <View style={styles.wrap}>
       <View style={styles.headerRow}>
-        <Text style={styles.label}>About This Project</Text>
+        <Text style={styles.label}>About this project</Text>
         {showEditChrome ? (
           <TouchableOpacity
             onPress={toggleEdit}
-            style={styles.pencilBtn}
+            style={styles.editHit}
             accessibilityRole="button"
             accessibilityLabel={editing ? 'Close editing' : 'Edit project summary'}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Pencil size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
+            <Text style={styles.editText}>{editing ? 'Close' : 'Edit'}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
-      <View style={styles.card}>
-        {showEditChrome && editing ? (
-          <>
-            <TextInput
-              style={styles.input}
-              multiline
-              placeholder="Same as job description when you posted…"
-              placeholderTextColor="rgba(255,255,255,0.25)"
-              value={briefContext ?? ''}
-              onChangeText={onChangeBrief}
-              textAlignVertical="top"
-            />
-            <TouchableOpacity
-              style={[styles.saveBtn, saving && styles.saveBtnDim]}
-              onPress={() => void handleSave()}
-              disabled={saving}
-            >
-              {saving ? (
-                <ActivityIndicator color="#0a0a0a" size="small" />
-              ) : (
-                <Text style={styles.saveBtnText}>Save</Text>
-              )}
-            </TouchableOpacity>
-          </>
-        ) : (
-          <Text style={styles.body} selectable>
-            {displayLine}
-          </Text>
-        )}
-      </View>
+      {showEditChrome && editing ? (
+        <>
+          <TextInput
+            style={styles.input}
+            multiline
+            placeholder="Same as job description when you posted…"
+            placeholderTextColor={color.textDisabled}
+            value={briefContext ?? ''}
+            onChangeText={onChangeBrief}
+            textAlignVertical="top"
+          />
+          <Button
+            label={saving ? 'Saving…' : 'Save'}
+            onPress={() => void handleSave()}
+            disabled={saving}
+          />
+        </>
+      ) : (
+        <Text style={styles.body} selectable>
+          {displayLine}
+        </Text>
+      )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 20 },
+  wrap: { gap: space.gap },
   headerRow: {
+    minHeight: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
-    gap: 12,
+    gap: space.rowY,
   },
-  label: {
-    flex: 1,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  pencilBtn: {
-    padding: 6,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,212,92,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.2)',
-  },
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  body: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.82)',
-    lineHeight: 21,
-  },
+  label: { ...typeScale.label, flex: 1 },
+  editHit: { minHeight: 44, justifyContent: 'center' },
+  editText: { ...typeScale.pillButton, color: color.text },
+  body: { ...typeScale.body },
   input: {
+    ...typeScale.body,
     minHeight: 140,
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 14,
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    padding: space.rowY,
+    color: color.text,
   },
-  saveBtn: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#ffd45c',
-    minWidth: 120,
-    alignItems: 'center',
-  },
-  saveBtnDim: { opacity: 0.55 },
-  saveBtnText: { fontSize: 13, fontWeight: '700', color: '#0a0a0a' },
 })

@@ -14,8 +14,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ChevronDown, ChevronLeft, ImageDown, Share2 } from 'lucide-react-native'
+import { GlassCard } from '@/components/ui/GlassCard'
 import { IconButton } from '@/components/ui/IconButton'
+import { MetricRow } from '@/components/ui/MetricRow'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { StatusTag } from '@/components/ui/StatusTag'
 import { ProjectWorkspaceSearch } from '@/components/project/ProjectWorkspaceSearch'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
@@ -38,11 +41,7 @@ import { ProjectReviewTab } from '@/components/project/ProjectReviewTab'
 import { ProjectOverviewAbout } from '@/components/project/ProjectOverviewAbout'
 import { ProjectOverviewProductionWindow } from '@/components/project/ProjectOverviewProductionWindow'
 import { formatProjectBudgetLine } from '@/lib/budgetFormatting'
-import {
-  PROJECT_STATUS_PILL,
-  projectStatusDisplayLabel,
-  projectStatusVariant,
-} from '@/lib/projectStatusDisplay'
+import { projectStatusDisplayLabel, projectStatusVariant } from '@/lib/projectStatusDisplay'
 import {
   isFreelancerStarterPlan,
   isFreelancerWorkspaceOnlyPlan,
@@ -1065,40 +1064,43 @@ export default function ProjectWorkspaceScreen() {
   }
 
   const statusKey = projectStatusVariant(project.status)
-  const pillTheme = PROJECT_STATUS_PILL[statusKey]
+  const statusTone =
+    statusKey === 'active' || statusKey === 'in_progress' || statusKey === 'completed'
+      ? 'good'
+      : statusKey === 'recruiting'
+        ? 'accent'
+        : 'neutral'
 
   const statusEditable = Boolean(linkedJobId && canEditJobProjectStatus)
+  const overviewMetrics = [
+    { value: budgetLine, label: 'Budget' },
+    { value: `${project.milestones_completed}/${project.milestones_total}`, label: 'Milestones' },
+    ...(viewerIsCompanyOnProject && (project.job_id || isPrivateWorkspace)
+      ? [{ value: String(pipelineStatCount), label: 'Applicants' }]
+      : []),
+  ]
   const statsRow = (
-    <View style={[styles.statsBlock, statusMenuOpen && styles.statsBlockOpen]}>
-      <View style={styles.compactRow}>
-        {viewerIsCompanyOnProject && (project.job_id || isPrivateWorkspace) ? (
-          <View style={styles.compactCard}>
-            <Text style={styles.statLabel}>Applicants</Text>
-            <Text style={styles.statValue}>{pipelineStatCount}</Text>
-          </View>
-        ) : null}
-        <View style={styles.compactCard}>
-          <Text style={styles.statLabel}>Milestones</Text>
-          <Text style={styles.statValue}>
-            {project.milestones_completed}/{project.milestones_total}
-          </Text>
-        </View>
-        <View style={styles.compactCard}>
-          <Text style={styles.statLabel}>Status</Text>
-          <TouchableOpacity
-            style={styles.statusMenuBtn}
-            activeOpacity={statusEditable ? 0.7 : 1}
-            disabled={!statusEditable || savingJobPhaseStatus}
-            onPress={() => setStatusMenuOpen((open) => !open)}
-          >
-            <Text style={[styles.statusMenuValue, { color: pillTheme.color }]} numberOfLines={1}>
-              {savingJobPhaseStatus ? 'Saving…' : projectStatusDisplayLabel(project.status)}
-            </Text>
-            {statusEditable ? (
-              <ChevronDown size={14} color={pillTheme.color} strokeWidth={ICON_STROKE} />
-            ) : null}
-          </TouchableOpacity>
-        </View>
+    <GlassCard style={[styles.statsBlock, statusMenuOpen && styles.statsBlockOpen]}>
+      <View style={styles.overviewTop}>
+        <Text style={styles.overviewTitle} numberOfLines={3}>
+          {project.title}
+        </Text>
+        <TouchableOpacity
+          style={styles.statusMenuBtn}
+          activeOpacity={statusEditable ? 0.7 : 1}
+          disabled={!statusEditable || savingJobPhaseStatus}
+          onPress={() => setStatusMenuOpen((open) => !open)}
+          accessibilityRole="button"
+          accessibilityLabel="Project status"
+        >
+          <StatusTag
+            label={savingJobPhaseStatus ? 'Saving…' : projectStatusDisplayLabel(project.status)}
+            tone={statusTone}
+          />
+          {statusEditable ? (
+            <ChevronDown size={14} color={color.text} strokeWidth={ICON_STROKE} />
+          ) : null}
+        </TouchableOpacity>
       </View>
       {statusMenuOpen && statusEditable ? (
         <View style={styles.statusMenu}>
@@ -1120,13 +1122,21 @@ export default function ProjectWorkspaceScreen() {
           })}
         </View>
       ) : null}
-      <View style={styles.budgetCard}>
-        <Text style={styles.statLabel}>Budget</Text>
-        <Text style={styles.statValueBudget} numberOfLines={1}>
-          {budgetLine}
-        </Text>
-      </View>
-    </View>
+      {!workspaceOnlyPlan ? (
+        <ProjectOverviewProductionWindow
+          scheduleStart={scheduleStart}
+          scheduleEnd={scheduleEnd}
+          onChangeStart={setScheduleStart}
+          onChangeEnd={setScheduleEnd}
+          onSave={saveSchedule}
+          onClear={clearSchedule}
+          saving={savingSchedule}
+          lockedByPlan={starterFreelancerPlan}
+          readOnly={!canEditProductionSchedule}
+        />
+      ) : null}
+      <MetricRow items={overviewMetrics} />
+    </GlassCard>
   )
 
   const canShareListing = Boolean(project.job_id && !isPrivateWorkspace)
@@ -1334,20 +1344,6 @@ export default function ProjectWorkspaceScreen() {
               automaticallyAdjustKeyboardInsets
             >
               {tab === 'overview' ? statsRow : null}
-
-            {tab === 'overview' && !workspaceOnlyPlan ? (
-              <ProjectOverviewProductionWindow
-                scheduleStart={scheduleStart}
-                scheduleEnd={scheduleEnd}
-                onChangeStart={setScheduleStart}
-                onChangeEnd={setScheduleEnd}
-                onSave={saveSchedule}
-                onClear={clearSchedule}
-                saving={savingSchedule}
-                lockedByPlan={starterFreelancerPlan}
-                readOnly={!canEditProductionSchedule}
-              />
-            ) : null}
 
             {tab === 'overview' && (
               <>
@@ -1559,13 +1555,9 @@ const styles = StyleSheet.create({
   overviewContentInput: { minHeight: 120 },
   statsBlock: { marginBottom: space.section, zIndex: 5 },
   statsBlockOpen: { zIndex: 20 },
-  compactRow: { flexDirection: 'row', alignItems: 'stretch', gap: space.gap, marginBottom: space.gap },
-  compactCard: { flex: 1, minHeight: 58 },
-  budgetCard: {},
-  statLabel: { ...typeScale.caption, marginBottom: 2 },
-  statValue: { ...typeScale.rowTitle, color: color.text },
-  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap / 2, marginTop: 1 },
-  statusMenuValue: { ...typeScale.rowTitle, flexShrink: 1 },
+  overviewTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY, marginBottom: space.section },
+  overviewTitle: { ...typeScale.hero, flex: 1 },
+  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap / 2, minHeight: size.touch },
   statusMenu: {
     alignSelf: 'flex-end',
     width: 148,
@@ -1579,7 +1571,6 @@ const styles = StyleSheet.create({
   statusMenuItemActive: { backgroundColor: color.selectedFill },
   statusMenuItemText: { ...typeScale.rowMeta, color: color.text },
   statusMenuItemTextActive: { color: color.text, fontWeight: '600' },
-  statValueBudget: { ...typeScale.rowTitle, color: color.text },
   briefInput: {
     ...typeScale.body,
     minHeight: 160,
