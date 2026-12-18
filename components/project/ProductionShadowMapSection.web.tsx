@@ -9,6 +9,7 @@ import {
 } from '@/lib/mapboxConfig'
 import { buildSunPlannerMapPayload } from '@/lib/sunPlannerMapModel'
 import type { ProductionShadowMapSectionProps } from '@/components/project/productionShadowMapTypes'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 const MAPBOX_JS_URL = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_GL_VERSION}/mapbox-gl.js`
 const MAPBOX_CSS_URL = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_GL_VERSION}/mapbox-gl.css`
@@ -421,51 +422,51 @@ export function ProductionShadowMapSection({
 const styles = StyleSheet.create({
   wrapper: { marginTop: 6, gap: 8 },
   hint: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 11,
+    color: color.textOnGlass,
+    ...typeScale.caption,
     lineHeight: 15,
   },
   mapShell: {
     width: '100%',
     height: MAP_HEIGHT,
-    borderRadius: 12,
+    borderRadius: radius.block,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#111',
+    borderColor: color.line,
+    backgroundColor: color.ground,
   },
-  metaHint: { color: 'rgba(255,255,255,0.52)', fontSize: 11, marginTop: 8 },
+  metaHint: { ...typeScale.caption, marginTop: 8 },
   timeOverlay: {
-    borderRadius: 12,
+    borderRadius: radius.field,
     paddingVertical: 8,
     paddingHorizontal: 10,
-    backgroundColor: 'rgba(10,10,10,0.72)',
+    backgroundColor: color.fieldFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: color.line,
   },
   timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  timeLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '700' },
-  timeValue: { color: '#ffd45c', fontSize: 12, fontWeight: '800' },
+  timeLabel: { ...typeScale.caption, fontWeight: '700' },
+  timeValue: { ...typeScale.caption, fontWeight: '800' },
   timeStepRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
   timeStepBtn: {
     flex: 1,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
-    backgroundColor: 'rgba(22,22,22,0.82)',
+    borderColor: color.line,
+    backgroundColor: color.fieldFill,
     paddingVertical: 5,
     alignItems: 'center',
   },
-  timeStepText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  timeStepText: { ...typeScale.caption, fontWeight: '700' },
   timeRange: { width: '100%' },
   resetBtn: {
     marginTop: 10,
     alignSelf: 'flex-start',
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: color.line,
   },
-  resetText: { color: '#ffd45c', fontWeight: '800', fontSize: 12 },
+  resetText: { ...typeScale.caption, fontWeight: '800' },
 })

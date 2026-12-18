@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { PanResponder, StyleSheet, View } from 'react-native'
+import { color, radius } from '@/lib/theme'
 
 type Props = {
   value: number
@@ -73,17 +74,17 @@ const styles = StyleSheet.create({
   hit: { height: 28, justifyContent: 'center' },
   track: {
     height: 4,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
     overflow: 'hidden',
   },
-  fill: { height: 4, backgroundColor: '#ffd45c' },
+  fill: { height: 4, backgroundColor: color.accent },
   thumb: {
     position: 'absolute',
-    width: 20,
-    height: 20,
-    marginLeft: -10,
-    borderRadius: 10,
-    backgroundColor: '#ffd45c',
+    width: 24,
+    height: 24,
+    marginLeft: -12,
+    borderRadius: radius.pill,
+    backgroundColor: color.text,
   },
 })
