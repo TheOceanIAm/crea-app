@@ -39,7 +39,10 @@ import {
   UserRound,
   Share2,
 } from 'lucide-react-native'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { SubscriptionLegalLinks } from '@/components/SubscriptionLegalLinks'
 import { LocationAutocompleteInput } from '@/components/LocationAutocompleteInput'
 import { PasswordField } from '@/components/PasswordField'
@@ -1429,9 +1432,11 @@ export default function ProfileScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <CreaProfileTabSkeleton />
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <CreaProfileTabSkeleton />
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -1442,13 +1447,14 @@ export default function ProfileScreen() {
       <Text style={styles.cardTitle}>{title}</Text>
       <Text style={styles.cardSubtitle}>{body}</Text>
       <View style={styles.placeholderBox}>
-        <Hammer size={28} color="rgba(255,212,92,0.35)" strokeWidth={ICON_STROKE_LARGE} />
+        <Hammer size={28} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
         <Text style={styles.placeholderText}>Coming soon</Text>
       </View>
     </View>
   )
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.flex}>
         <PreviousScreenButton />
@@ -1464,7 +1470,7 @@ export default function ProfileScreen() {
               hitSlop={10}
               accessibilityLabel="Messages"
             >
-              <MessageCircle size={20} color="rgba(255,255,255,0.55)" strokeWidth={ICON_STROKE} />
+              <MessageCircle size={20} color={color.text} strokeWidth={ICON_STROKE} />
               {unreadDmCount > 0 ? <View style={styles.headerMsgDot} /> : null}
             </TouchableOpacity>
             {(freelancer || company) && authUserId ? (
@@ -1474,7 +1480,7 @@ export default function ProfileScreen() {
                 hitSlop={10}
                 accessibilityLabel="Share profile"
               >
-                <Share2 size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                <Share2 size={20} color={color.text} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
             ) : null}
             <View style={styles.roleBadge}>
@@ -1501,7 +1507,7 @@ export default function ProfileScreen() {
               >
                 <MenuIcon
                   size={16}
-                  color={active ? '#ffd45c' : 'rgba(255,255,255,0.35)'}
+                  color={active ? color.text : color.textOnGlass}
                   strokeWidth={ICON_STROKE}
                 />
                 <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>{item.label}</Text>
@@ -1545,7 +1551,7 @@ export default function ProfileScreen() {
           ) : null}
 
           {profileStrengthPct !== null ? (
-            <View style={styles.profileStrengthCard}>
+            <GlassCard style={styles.profileStrengthCard}>
               <View style={styles.profileStrengthTop}>
                 <Text style={styles.profileStrengthTitle}>
                   {company ? 'Company profile strength' : 'Profile strength'}
@@ -1568,7 +1574,7 @@ export default function ProfileScreen() {
                   Notifications).
                 </Text>
               ) : null}
-            </View>
+            </GlassCard>
           ) : null}
 
           {billingReadinessPct !== null ? (
@@ -1617,7 +1623,7 @@ export default function ProfileScreen() {
                     ) : (
                       <View style={styles.photoPlaceholder}>
                         {uploadingAvatar ? (
-                          <ActivityIndicator color="#0a0a0a" />
+                          <ActivityIndicator color={color.text} />
                         ) : (
                           <Text style={styles.photoLetter}>{displayLetter}</Text>
                         )}
@@ -1634,7 +1640,7 @@ export default function ProfileScreen() {
                       disabled={uploadingAvatar}
                     >
                       {uploadingAvatar ? (
-                        <ActivityIndicator color="#ffd45c" />
+                        <ActivityIndicator color={color.accent} />
                       ) : (
                         <Text style={styles.photoUploadBtnText}>Choose from library</Text>
                       )}
@@ -1645,7 +1651,7 @@ export default function ProfileScreen() {
                       value={avatarUrl}
                       onChangeText={setAvatarUrl}
                       placeholder="https://…"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
@@ -1658,7 +1664,7 @@ export default function ProfileScreen() {
                   value={editName}
                   onChangeText={setEditName}
                   placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="words"
                 />
 
@@ -1668,7 +1674,7 @@ export default function ProfileScreen() {
                   value={headline}
                   onChangeText={setHeadline}
                   placeholder={company ? 'e.g. Production company · Commercials' : 'e.g. Web Designer · Director · DoP'}
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                 />
                 <Text style={styles.inlineHint}>
                   {company
@@ -1694,7 +1700,7 @@ export default function ProfileScreen() {
                       ? 'About your company — visible on your public profile.'
                       : '2–4 sentences about your work and style …'
                   }
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   multiline
                   textAlignVertical="top"
                 />
@@ -1707,7 +1713,7 @@ export default function ProfileScreen() {
                       value={portfolioWebsite}
                       onChangeText={setPortfolioWebsite}
                       placeholder="https://yourcompany.com"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
@@ -1717,7 +1723,7 @@ export default function ProfileScreen() {
                       value={portfolioInstagram}
                       onChangeText={setPortfolioInstagram}
                       placeholder="@handle or full URL"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
                     <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>LinkedIn</Text>
@@ -1726,7 +1732,7 @@ export default function ProfileScreen() {
                       value={portfolioLinkedin}
                       onChangeText={setPortfolioLinkedin}
                       placeholder="linkedin.com/company/… or full URL"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
                     <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Vimeo</Text>
@@ -1735,7 +1741,7 @@ export default function ProfileScreen() {
                       value={portfolioVimeo}
                       onChangeText={setPortfolioVimeo}
                       placeholder="vimeo.com/…"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
                     <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Behance</Text>
@@ -1744,7 +1750,7 @@ export default function ProfileScreen() {
                       value={portfolioBehance}
                       onChangeText={setPortfolioBehance}
                       placeholder="behance.net/…"
-                      placeholderTextColor="rgba(255,255,255,0.28)"
+                      placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
                     <Text style={styles.inlineHint}>
@@ -1770,11 +1776,11 @@ export default function ProfileScreen() {
                         value={customSkill}
                         onChangeText={setCustomSkill}
                         placeholder="Add a custom skill…"
-                        placeholderTextColor="rgba(255,255,255,0.28)"
+                        placeholderTextColor={color.textMuted}
                         onSubmitEditing={addCustomSkill}
                       />
                       <TouchableOpacity style={styles.addBtn} onPress={addCustomSkill} accessibilityLabel="Add skill">
-                        <Plus size={22} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                        <Plus size={22} color={color.onAccent} strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -1799,11 +1805,11 @@ export default function ProfileScreen() {
                         value={customEquip}
                         onChangeText={setCustomEquip}
                         placeholder="Add custom (e.g. lens kit)…"
-                        placeholderTextColor="rgba(255,255,255,0.28)"
+                        placeholderTextColor={color.textMuted}
                         onSubmitEditing={addCustomEquip}
                       />
                       <TouchableOpacity style={styles.addBtn} onPress={addCustomEquip} accessibilityLabel="Add item">
-                        <Plus size={22} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                        <Plus size={22} color={color.onAccent} strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -1816,7 +1822,7 @@ export default function ProfileScreen() {
                 disabled={savingProfile}
               >
                 {savingProfile ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.primaryBtnText}>Save profile</Text>
                 )}
@@ -1840,7 +1846,7 @@ export default function ProfileScreen() {
                   value={portfolioWebsite}
                   onChangeText={setPortfolioWebsite}
                   placeholder={company ? 'https://yourcompany.com' : 'https://yoursite.com'}
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                 />
 
@@ -1850,7 +1856,7 @@ export default function ProfileScreen() {
                   value={portfolioInstagram}
                   onChangeText={setPortfolioInstagram}
                   placeholder="@handle or full URL"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                 />
 
@@ -1860,7 +1866,7 @@ export default function ProfileScreen() {
                   value={portfolioLinkedin}
                   onChangeText={setPortfolioLinkedin}
                   placeholder={company ? 'linkedin.com/company/… or full URL' : 'linkedin.com/in/… or handle'}
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                 />
 
@@ -1870,7 +1876,7 @@ export default function ProfileScreen() {
                   value={portfolioVimeo}
                   onChangeText={setPortfolioVimeo}
                   placeholder="vimeo.com/…"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                 />
 
@@ -1880,7 +1886,7 @@ export default function ProfileScreen() {
                   value={portfolioBehance}
                   onChangeText={setPortfolioBehance}
                   placeholder="behance.net/…"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                 />
               </View>
@@ -1898,7 +1904,7 @@ export default function ProfileScreen() {
                         {p.link ? <Text style={styles.projectLink} numberOfLines={1}>{p.link}</Text> : null}
                       </View>
                       <TouchableOpacity onPress={() => removePortfolioProject(i)} hitSlop={10}>
-                        <Trash2 size={20} color="rgba(255,100,100,0.85)" strokeWidth={ICON_STROKE} />
+                        <Trash2 size={20} color={color.warn} strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                     </View>
                   ))}
@@ -1909,21 +1915,21 @@ export default function ProfileScreen() {
                     value={projTitle}
                     onChangeText={setProjTitle}
                     placeholder="Project title"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                   />
                   <TextInput
                     style={[styles.input, styles.inputSpaced]}
                     value={projClient}
                     onChangeText={setProjClient}
                     placeholder="Client"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                   />
                   <TextInput
                     style={[styles.input, styles.inputSpaced]}
                     value={projLink}
                     onChangeText={setProjLink}
                     placeholder="Link (Vimeo, YouTube, website …)"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                     autoCapitalize="none"
                   />
                   <TouchableOpacity style={[styles.primaryBtn, styles.addProjectBtn]} onPress={addPortfolioProject}>
@@ -1938,7 +1944,7 @@ export default function ProfileScreen() {
                 disabled={savingPortfolio}
               >
                 {savingPortfolio ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.primaryBtnText}>Save changes</Text>
                 )}
@@ -1960,7 +1966,7 @@ export default function ProfileScreen() {
                     value={dayRate}
                     onChangeText={setDayRate}
                     placeholder="e.g. 850"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                     keyboardType="decimal-pad"
                   />
                   <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Half-day rate (optional)</Text>
@@ -1969,7 +1975,7 @@ export default function ProfileScreen() {
                     value={halfDayRate}
                     onChangeText={setHalfDayRate}
                     placeholder="e.g. 500"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                     keyboardType="decimal-pad"
                   />
                   <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Currency</Text>
@@ -1978,7 +1984,7 @@ export default function ProfileScreen() {
                     value={ratesCurrency}
                     onChangeText={setRatesCurrency}
                     placeholder="EUR"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                     autoCapitalize="characters"
                   />
                   <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Packages &amp; notes</Text>
@@ -1987,7 +1993,7 @@ export default function ProfileScreen() {
                     value={ratesNotes}
                     onChangeText={setRatesNotes}
                     placeholder="e.g. Travel billed separately, buyout for 12 months web…"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
                     multiline
                     textAlignVertical="top"
                   />
@@ -1998,7 +2004,7 @@ export default function ProfileScreen() {
                   disabled={savingRates}
                 >
                   {savingRates ? (
-                    <ActivityIndicator color="#0a0a0a" />
+                    <ActivityIndicator color={color.onAccent} />
                   ) : (
                     <Text style={styles.primaryBtnText}>Save rates</Text>
                   )}
@@ -2014,7 +2020,7 @@ export default function ProfileScreen() {
           {activeMenu === 'billing' && freelancer && (
             <>
               <View style={styles.infoBanner}>
-                <FileText size={20} color="rgba(255,212,92,0.7)" strokeWidth={ICON_STROKE} />
+                <FileText size={20} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.infoBannerText}>
                   For the invoice editor: saved details are prefilled when you create an invoice (you can still edit
                   each invoice).
@@ -2028,7 +2034,7 @@ export default function ProfileScreen() {
                   still used for manual transfers and PDF invoices.
                 </Text>
                 {connectStatusLoading ? (
-                  <ActivityIndicator color="#ffd45c" style={styles.connectSpinner} />
+                  <ActivityIndicator color={color.accent} style={styles.connectSpinner} />
                 ) : (
                   <>
                     {connectStatusError ? (
@@ -2071,7 +2077,7 @@ export default function ProfileScreen() {
                   }
                 >
                   {connectBusy ? (
-                    <ActivityIndicator color="#ffd45c" />
+                    <ActivityIndicator color={color.accent} />
                   ) : (
                     <Text style={styles.secondaryBtnText}>
                       {connectStatus?.connected ? 'Update payout details in Stripe' : 'Set up Stripe payouts'}
@@ -2089,7 +2095,7 @@ export default function ProfileScreen() {
                   value={bankHolder}
                   onChangeText={setBankHolder}
                   placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                 />
                 <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>IBAN</Text>
                 <TextInput
@@ -2097,7 +2103,7 @@ export default function ProfileScreen() {
                   value={bankIban}
                   onChangeText={setBankIban}
                   placeholder="DE89 …"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="characters"
                 />
                 <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>BIC / SWIFT (optional)</Text>
@@ -2106,7 +2112,7 @@ export default function ProfileScreen() {
                   value={bankBic}
                   onChangeText={setBankBic}
                   placeholder="COBADEFFXXX"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="characters"
                 />
                 <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>PayPal (optional)</Text>
@@ -2115,7 +2121,7 @@ export default function ProfileScreen() {
                   value={paypalEmail}
                   onChangeText={setPaypalEmail}
                   placeholder="you@paypal.com"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="default"
@@ -2135,7 +2141,7 @@ export default function ProfileScreen() {
                   value={invoiceAddress}
                   onChangeText={setInvoiceAddress}
                   placeholder="Name, street, postal code, city, country"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   multiline
                   textAlignVertical="top"
                 />
@@ -2145,7 +2151,7 @@ export default function ProfileScreen() {
                   value={taxNumber}
                   onChangeText={setTaxNumber}
                   placeholder="e.g. 12/123/12345"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                 />
                 <Text style={styles.inlineHint}>Local tax number (e.g. Germany) — not the VAT ID.</Text>
                 <View style={styles.notifyBlock}>
@@ -2156,8 +2162,8 @@ export default function ProfileScreen() {
                   <Switch
                     value={vatRegistered}
                     onValueChange={setVatRegistered}
-                    trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                    thumbColor={vatRegistered ? '#ffd45c' : '#888'}
+                    trackColor={{ false: color.line, true: color.good }}
+                    thumbColor={vatRegistered ? color.text : color.textMuted}
                   />
                 </View>
               </View>
@@ -2168,7 +2174,7 @@ export default function ProfileScreen() {
                 disabled={savingInvoice}
               >
                 {savingInvoice ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.primaryBtnText}>Save changes</Text>
                 )}
@@ -2180,7 +2186,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.7}
               >
                 <Text style={styles.linkToInvoicesText}>My invoices</Text>
-                <ChevronRight size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                <ChevronRight size={18} color={color.text} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
             </>
           )}
@@ -2197,7 +2203,7 @@ export default function ProfileScreen() {
                 value={bankHolder}
                 onChangeText={setBankHolder}
                 placeholder="Company name or account holder"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>IBAN</Text>
               <TextInput
@@ -2205,7 +2211,7 @@ export default function ProfileScreen() {
                 value={bankIban}
                 onChangeText={setBankIban}
                 placeholder="DE89 …"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="characters"
               />
               <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>BIC / SWIFT (optional)</Text>
@@ -2214,7 +2220,7 @@ export default function ProfileScreen() {
                 value={bankBic}
                 onChangeText={setBankBic}
                 placeholder="COBADEFFXXX"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="characters"
               />
               <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>PayPal (optional)</Text>
@@ -2223,7 +2229,7 @@ export default function ProfileScreen() {
                 value={paypalEmail}
                 onChangeText={setPaypalEmail}
                 placeholder="billing@company.com"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="default"
@@ -2236,7 +2242,7 @@ export default function ProfileScreen() {
                 disabled={savingInvoice}
               >
                 {savingInvoice ? (
-                  <ActivityIndicator color="#ffd45c" />
+                  <ActivityIndicator color={color.accent} />
                 ) : (
                   <Text style={styles.secondaryBtnText}>Save bank details</Text>
                 )}
@@ -2500,7 +2506,7 @@ export default function ProfileScreen() {
                       activeOpacity={0.85}
                     >
                       {registeringPush ? (
-                        <ActivityIndicator color="#0a0a0a" />
+                        <ActivityIndicator color={color.onAccent} />
                       ) : (
                         <Text style={styles.primaryBtnText}>Register this device</Text>
                       )}
@@ -2520,8 +2526,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushJobMatch}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushJobMatch: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushJobMatch ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushJobMatch ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2532,8 +2538,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushMessage}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushMessage ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2544,8 +2550,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoicePaid}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoicePaid: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushInvoicePaid ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushInvoicePaid ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2558,8 +2564,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoiceReceiptConfirmed}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoiceReceiptConfirmed: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushInvoiceReceiptConfirmed ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushInvoiceReceiptConfirmed ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2572,8 +2578,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushProfileCompletion}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushProfileCompletion: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushProfileCompletion ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushProfileCompletion ? color.text : color.textMuted}
                             />
                           </View>
                         </>
@@ -2588,8 +2594,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushNewApplication}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushNewApplication: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushNewApplication ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushNewApplication ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2600,8 +2606,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushMessage}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushMessage ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2612,8 +2618,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushInvoiceReceived}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushInvoiceReceived: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushInvoiceReceived ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushInvoiceReceived ? color.text : color.textMuted}
                             />
                           </View>
                           <View style={styles.notifyBlock}>
@@ -2626,8 +2632,8 @@ export default function ProfileScreen() {
                             <Switch
                               value={notif.pushProfileCompletion}
                               onValueChange={(v) => setNotif((n) => ({ ...n, pushProfileCompletion: v }))}
-                              trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                              thumbColor={notif.pushProfileCompletion ? '#ffd45c' : '#888'}
+                              trackColor={{ false: color.line, true: color.good }}
+                              thumbColor={notif.pushProfileCompletion ? color.text : color.textMuted}
                             />
                           </View>
                         </>
@@ -2641,8 +2647,8 @@ export default function ProfileScreen() {
                           <Switch
                             value={notif.pushMessage}
                             onValueChange={(v) => setNotif((n) => ({ ...n, pushMessage: v }))}
-                            trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                            thumbColor={notif.pushMessage ? '#ffd45c' : '#888'}
+                            trackColor={{ false: color.line, true: color.good }}
+                            thumbColor={notif.pushMessage ? color.text : color.textMuted}
                           />
                         </View>
                       ) : null}
@@ -2671,8 +2677,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailJobMatch}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailJobMatch: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailJobMatch ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailJobMatch ? color.text : color.textMuted}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2683,8 +2689,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailMessage}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailMessage ? color.text : color.textMuted}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2695,8 +2701,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailInvoicePaid}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailInvoicePaid: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailInvoicePaid ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailInvoicePaid ? color.text : color.textMuted}
                       />
                     </View>
                   </>
@@ -2712,8 +2718,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailNewApplication}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailNewApplication: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailNewApplication ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailNewApplication ? color.text : color.textMuted}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2724,8 +2730,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailMessage}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailMessage ? color.text : color.textMuted}
                       />
                     </View>
                     <View style={styles.notifyBlock}>
@@ -2736,8 +2742,8 @@ export default function ProfileScreen() {
                       <Switch
                         value={notif.emailInvoiceReceived}
                         onValueChange={(v) => setNotif((n) => ({ ...n, emailInvoiceReceived: v }))}
-                        trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                        thumbColor={notif.emailInvoiceReceived ? '#ffd45c' : '#888'}
+                        trackColor={{ false: color.line, true: color.good }}
+                        thumbColor={notif.emailInvoiceReceived ? color.text : color.textMuted}
                       />
                     </View>
                   </>
@@ -2752,8 +2758,8 @@ export default function ProfileScreen() {
                     <Switch
                       value={notif.emailMessage}
                       onValueChange={(v) => setNotif((n) => ({ ...n, emailMessage: v }))}
-                      trackColor={{ false: '#333', true: 'rgba(255,212,92,0.35)' }}
-                      thumbColor={notif.emailMessage ? '#ffd45c' : '#888'}
+                      trackColor={{ false: color.line, true: color.good }}
+                      thumbColor={notif.emailMessage ? color.text : color.textMuted}
                     />
                   </View>
                 ) : null}
@@ -2783,7 +2789,7 @@ export default function ProfileScreen() {
                 disabled={savingNotif}
               >
                 {savingNotif ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.primaryBtnText}>Save changes</Text>
                 )}
@@ -2806,7 +2812,7 @@ export default function ProfileScreen() {
                   value={newPassword}
                   onChangeText={setNewPassword}
                   placeholder="New password"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   textContentType="newPassword"
                   autoComplete="password-new"
                 />
@@ -2816,7 +2822,7 @@ export default function ProfileScreen() {
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   placeholder="Confirm password"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   textContentType="newPassword"
                   autoComplete="password-new"
                 />
@@ -2826,7 +2832,7 @@ export default function ProfileScreen() {
                   disabled={savingPassword || !newPassword}
                 >
                   {savingPassword ? (
-                    <ActivityIndicator color="#ffd45c" />
+                    <ActivityIndicator color={color.accent} />
                   ) : (
                     <Text style={styles.secondaryBtnText}>Update password</Text>
                   )}
@@ -2834,9 +2840,9 @@ export default function ProfileScreen() {
               </View>
 
               <TouchableOpacity style={styles.linkRow} onPress={openHelp} activeOpacity={0.7}>
-                <MessageCircle size={20} color="rgba(255,255,255,0.5)" strokeWidth={ICON_STROKE} />
+                <MessageCircle size={20} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.linkRowLabel}>Contact support</Text>
-                <ChevronRight size={18} color="rgba(255,255,255,0.2)" strokeWidth={ICON_STROKE} />
+                <ChevronRight size={18} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
@@ -2850,7 +2856,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.6}
               >
                 {deleteAccountBusy ? (
-                  <ActivityIndicator color="rgba(255,107,107,0.7)" size="small" />
+                  <ActivityIndicator color={color.warn} size="small" />
                 ) : (
                   <Text style={styles.deleteAccountText}>Delete account</Text>
                 )}
@@ -2869,490 +2875,355 @@ export default function ProfileScreen() {
         mailSubject={`Crea profile: ${editName.trim() || 'Freelancer'}`}
       />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  safe: { flex: 1, backgroundColor: '#000000' },
-  center: { flex: 1, backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 10,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.screenTop,
+    paddingBottom: space.group,
   },
-  brand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headerShareBtn: { padding: 4, position: 'relative' },
+  brand: typeScale.screenTitle,
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.group },
+  headerShareBtn: {
+    minWidth: size.touch,
+    minHeight: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
   headerMsgDot: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 8,
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: '#ff2d55',
+    top: space.gap,
+    right: space.gap,
+    width: space.gap,
+    height: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
   roleBadge: {
-    backgroundColor: 'rgba(255,212,92,0.1)',
-    borderRadius: 100,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.2)',
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.group,
+    minHeight: 34,
+    justifyContent: 'center',
   },
-  roleText: { color: '#ffd45c', fontSize: 10, fontWeight: '700', letterSpacing: 1 },
-  menuScroll: { flexGrow: 0, marginBottom: 8 },
-  menuScrollContent: { paddingHorizontal: 16, gap: 8, paddingBottom: 4 },
+  roleText: { ...typeScale.caption, color: color.text },
+  menuScroll: { flexGrow: 0, height: 34, marginBottom: space.group },
+  menuScrollContent: { paddingHorizontal: space.screenX, gap: space.gap },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111111',
+    gap: space.gap,
+    height: 34,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
   menuItemActive: {
-    borderColor: '#ffd45c',
-    backgroundColor: 'rgba(255,212,92,0.08)',
+    backgroundColor: color.selectedFill,
   },
-  menuLabel: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.45)' },
-  menuLabelActive: { color: '#ffd45c' },
+  menuLabel: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  menuLabelActive: { color: color.text },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20 },
+  scrollContent: { paddingHorizontal: space.screenX, paddingBottom: space.section },
   errorBanner: {
-    backgroundColor: 'rgba(255,80,80,0.1)',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,80,80,0.25)',
+    borderLeftWidth: 4,
+    borderLeftColor: color.warn,
+    paddingVertical: space.group,
+    paddingHorizontal: space.rowY,
+    marginBottom: space.section,
   },
-  errorTitle: { color: '#ff8888', fontWeight: '700', marginBottom: 6 },
-  errorText: { color: 'rgba(255,255,255,0.7)', fontSize: 13, marginBottom: 8 },
-  errorHint: { color: 'rgba(255,255,255,0.35)', fontSize: 11, lineHeight: 16 },
-  errorMono: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 10 },
+  errorTitle: { ...typeScale.rowTitle, color: color.warn, marginBottom: space.gap },
+  errorText: { ...typeScale.rowMeta, marginBottom: space.gap },
+  errorHint: { ...typeScale.caption },
+  errorMono: { ...typeScale.caption, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
   retryBtn: {
-    marginTop: 12,
+    marginTop: space.group,
     alignSelf: 'flex-start',
-    backgroundColor: '#ffd45c',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
-  retryBtnText: { color: '#0a0a0a', fontWeight: '700', fontSize: 13 },
-  profileStrengthCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
+  retryBtnText: { ...typeScale.button, color: color.onAccent },
+  profileStrengthCard: { marginBottom: space.section },
   profileStrengthTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: space.group,
   },
-  profileStrengthTitle: { fontSize: 14, fontWeight: '700', color: '#ffffff' },
-  profileStrengthPct: { fontSize: 14, fontWeight: '900', color: 'rgba(255,255,255,0.55)', fontVariant: ['tabular-nums'] },
-  profileStrengthPctDone: { color: '#ffd45c' },
+  profileStrengthTitle: typeScale.rowTitle,
+  profileStrengthPct: { ...typeScale.rowTitle, fontVariant: ['tabular-nums'], color: color.textOnGlass },
+  profileStrengthPctDone: { color: color.text },
   profileStrengthTrack: {
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
   },
   profileStrengthFill: {
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: '#ffd45c',
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
-  profileStrengthHint: {
-    marginTop: 10,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.32)',
-    lineHeight: 15,
-  },
-  billingReadinessCard: {
-    backgroundColor: 'rgba(255,212,92,0.06)',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.18)',
-  },
+  profileStrengthHint: { ...typeScale.caption, marginTop: space.group },
+  billingReadinessCard: { marginBottom: space.section },
   billingReadinessFill: {
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,212,92,0.92)',
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
-  billingReadinessPrivacy: {
-    marginTop: 10,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 15,
-  },
-  sectionCard: {
-    backgroundColor: '#141414',
-    borderRadius: 14,
-    padding: 18,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 6 },
-  cardSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.38)', lineHeight: 18, marginBottom: 18 },
-  connectSpinner: { marginVertical: 6, alignSelf: 'flex-start' },
-  connectErrorText: { fontSize: 12, color: 'rgba(255,140,120,0.9)', lineHeight: 17, marginBottom: 12 },
-  connectWarningText: { fontSize: 12, color: 'rgba(255,211,106,0.85)', lineHeight: 17, marginBottom: 12 },
-  connectStatusSummary: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 18, marginBottom: 12 },
-  connectOk: { color: 'rgba(120,220,160,0.95)', fontWeight: '600' },
-  connectPending: { color: 'rgba(255,255,255,0.45)', fontWeight: '600' },
-  connectLinkedLine: { fontSize: 13, fontWeight: '600', color: 'rgba(120,220,160,0.92)', marginBottom: 10 },
-  fieldLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
-  fieldLabelSpaced: { marginTop: 16 },
+  billingReadinessPrivacy: { ...typeScale.caption, marginTop: space.group },
+  sectionCard: { marginBottom: space.section, gap: space.group },
+  cardTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  cardSubtitle: { ...typeScale.caption, marginBottom: space.group },
+  connectSpinner: { marginVertical: space.gap, alignSelf: 'flex-start' },
+  connectErrorText: { ...typeScale.caption, color: color.warn, marginBottom: space.group },
+  connectWarningText: { ...typeScale.caption, color: color.priorityMid, marginBottom: space.group },
+  connectStatusSummary: { ...typeScale.caption, marginBottom: space.group },
+  connectOk: { ...typeScale.rowMeta, color: color.good, fontWeight: '600' },
+  connectPending: { ...typeScale.rowMeta, fontWeight: '600' },
+  connectLinkedLine: { ...typeScale.rowMeta, color: color.good, fontWeight: '600', marginBottom: space.group },
+  fieldLabel: { ...typeScale.label, marginBottom: space.gap },
+  fieldLabelSpaced: { marginTop: space.section },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#ffffff',
-    fontSize: 15,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
   },
-  inputSpaced: { marginTop: 10 },
-  bioInput: { minHeight: 110, paddingTop: 12 },
-  inlineHint: { fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 6 },
-  photoRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  photoSquare: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#222' },
+  inputSpaced: { marginTop: space.group },
+  bioInput: { minHeight: size.field * 2, paddingTop: space.rowY },
+  inlineHint: { ...typeScale.caption, marginTop: space.gap },
+  photoRow: { flexDirection: 'row', gap: space.group, alignItems: 'flex-start' },
+  photoSquare: { width: 72, height: 72, borderRadius: radius.tile, backgroundColor: color.avatarFill },
   photoPlaceholder: {
     width: 72,
     height: 72,
-    borderRadius: 12,
-    backgroundColor: '#ffd45c',
+    borderRadius: radius.tile,
+    backgroundColor: color.avatarFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  photoLetter: { fontSize: 28, fontWeight: '900', color: '#0a0a0a' },
-  photoMeta: { flex: 1 },
-  photoHint: { fontSize: 11, color: 'rgba(255,255,255,0.32)', lineHeight: 16, marginBottom: 8 },
+  photoLetter: { ...typeScale.screenTitle, color: color.text },
+  photoMeta: { flex: 1, gap: space.gap },
+  photoHint: typeScale.caption,
   photoUploadBtn: {
     alignSelf: 'flex-start',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    marginBottom: 12,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  photoUploadBtnText: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
-  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  photoUploadBtnText: { ...typeScale.pillButton, color: color.text },
+  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    backgroundColor: 'transparent',
+    minHeight: 34,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  chipSelected: {
-    borderColor: '#ffd45c',
-    backgroundColor: 'rgba(255,212,92,0.12)',
-  },
-  chipText: { fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: '500' },
-  chipTextSelected: { color: '#ffd45c', fontWeight: '700' },
-  presetLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 10,
-  },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
+  chipSelected: { backgroundColor: color.selectedFill },
+  chipText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  chipTextSelected: { color: color.text },
+  presetLabel: { ...typeScale.label, marginBottom: space.group },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginTop: space.group },
   addInput: { flex: 1 },
   addBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: '#ffd45c',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     justifyContent: 'center',
     alignItems: 'center',
   },
   primaryBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 100,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  secondaryBtn: {
-    marginTop: 14,
-    borderRadius: 100,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.45)',
+    marginBottom: space.section,
   },
-  planIosPricingHeading: {
-    alignSelf: 'flex-start',
-    marginTop: 20,
-    marginBottom: 14,
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,212,92,0.88)',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  secondaryBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#ffd45c',
-    textAlign: 'center',
-  },
-  btnDisabled: { opacity: 0.55 },
-  inAppPayBlock: { marginTop: 20, gap: 0 },
-  inAppPayTitle: { fontSize: 14, fontWeight: '800', color: '#ffffff', marginTop: 4 },
-  inAppPaySub: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.42)',
-    marginTop: 8,
-    marginBottom: 4,
-    lineHeight: 18,
-  },
-  primaryBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
-  placeholderBox: {
-    marginTop: 20,
-    paddingVertical: 36,
+  secondaryBtn: {
+    marginTop: space.group,
+    borderRadius: radius.pill,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
     alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    borderStyle: 'dashed',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  placeholderText: { marginTop: 10, fontSize: 14, color: 'rgba(255,255,255,0.35)' },
+  planIosPricingHeading: { ...typeScale.label, marginTop: space.sectionBreak, marginBottom: space.group },
+  secondaryBtnText: { ...typeScale.button, color: color.text, textAlign: 'center' },
+  btnDisabled: { opacity: 0.55 },
+  inAppPayBlock: { marginTop: space.section, gap: space.gap },
+  inAppPayTitle: { ...typeScale.rowTitle, marginTop: space.gap },
+  inAppPaySub: { ...typeScale.caption, marginBottom: space.gap },
+  primaryBtnText: { ...typeScale.button, color: color.onAccent },
+  placeholderBox: {
+    marginTop: space.section,
+    paddingVertical: space.sectionBreak,
+    alignItems: 'center',
+  },
+  placeholderText: { ...typeScale.rowMeta, marginTop: space.group },
   notifyRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 8,
+    minHeight: size.touch,
   },
-  notifyLabel: { fontSize: 15, fontWeight: '600', color: '#ffffff' },
-  readOnly: { fontSize: 15, color: '#ffffff', fontWeight: '600' },
+  notifyLabel: typeScale.rowTitle,
+  readOnly: typeScale.rowTitle,
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#141414',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    gap: 12,
+    minHeight: size.touch,
+    paddingVertical: space.rowY,
+    marginBottom: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.group,
   },
-  linkRowLabel: { flex: 1, fontSize: 15, color: 'rgba(255,255,255,0.75)', fontWeight: '500' },
+  linkRowLabel: { ...typeScale.rowTitle, flex: 1 },
   logoutBtn: {
     alignSelf: 'stretch',
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,50,50,0.45)',
-    borderRadius: 100,
-    paddingVertical: 16,
+    marginTop: space.sectionBreak,
+    minHeight: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoutText: { color: '#ff5555', fontSize: 17, fontWeight: '700' },
+  logoutText: { ...typeScale.rowTitle, color: color.warn },
   deleteAccountBtn: {
-    alignSelf: 'center',
-    marginTop: 14,
-    marginBottom: 8,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    alignSelf: 'stretch',
+    marginTop: space.group,
+    marginBottom: space.group,
+    minHeight: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  deleteAccountText: { color: 'rgba(255,107,107,0.72)', fontSize: 12, fontWeight: '400' },
-  trialBarEmbedded: {
-    marginTop: 14,
-    marginBottom: 4,
-  },
-  currentPlanBox: {
-    borderWidth: 1,
-    borderColor: '#ffd45c',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 14,
-    backgroundColor: 'rgba(255,212,92,0.06)',
-  },
-  currentPlanLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#ffd45c',
-    letterSpacing: 1.5,
-    marginBottom: 8,
-  },
-  currentPlanName: { fontSize: 20, fontWeight: '900', color: '#ffffff', marginBottom: 6 },
-  currentPlanDesc: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  stripeHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 10, lineHeight: 17 },
-  stripeFoot: { fontSize: 11, color: 'rgba(255,255,255,0.28)', marginTop: 16, lineHeight: 16 },
-  seatWebPanel: {
-    marginTop: 14,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    gap: 8,
-  },
-  seatWebTitle: { fontSize: 13, fontWeight: '700', color: '#ffffff' },
-  seatWebText: { fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  planIosFooter: {
-    marginTop: 12,
-    gap: 16,
-    paddingBottom: 8,
-  },
-  planIosPriceHint: {
-    marginTop: 8,
-    marginBottom: 4,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.42)',
-  },
-  planIosStripeFoot: {
-    marginTop: 0,
-    marginBottom: 4,
-    lineHeight: 18,
-  },
-  planIosLegalLinks: {
-    marginTop: 4,
-    marginBottom: 4,
-  },
-  planIosFooterBtn: {
-    marginTop: 0,
-    marginBottom: 0,
-  },
-  planIosFooterBtnLast: {
-    marginBottom: 4,
-  },
+  deleteAccountText: { ...typeScale.rowTitle, color: color.warn },
+  trialBarEmbedded: { marginTop: space.group, marginBottom: space.gap },
+  currentPlanBox: { marginBottom: space.section, gap: space.gap },
+  currentPlanLabel: typeScale.label,
+  currentPlanName: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  currentPlanDesc: typeScale.caption,
+  stripeHint: { ...typeScale.caption, marginBottom: space.group },
+  stripeFoot: { ...typeScale.caption, marginTop: space.section },
+  seatWebPanel: { marginTop: space.section, gap: space.gap },
+  seatWebTitle: typeScale.rowTitle,
+  seatWebText: typeScale.caption,
+  planIosFooter: { marginTop: space.group, gap: space.section, paddingBottom: space.gap },
+  planIosPriceHint: { ...typeScale.caption, marginTop: space.gap, marginBottom: space.gap },
+  planIosStripeFoot: { marginTop: 0, marginBottom: space.gap },
+  planIosLegalLinks: { marginTop: space.gap, marginBottom: space.gap },
+  planIosFooterBtn: { marginTop: 0, marginBottom: 0 },
+  planIosFooterBtnLast: { marginBottom: space.gap },
   planRowCard: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 10,
-    backgroundColor: '#0a0a0a',
+    paddingVertical: space.rowY,
+    marginBottom: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
-  planRowCardCurrent: { borderColor: 'rgba(255,212,92,0.35)' },
-  planRowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  planRowCardCurrent: {},
+  planRowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group },
   planRowTitleCol: { flex: 1 },
-  planRowTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  planRowTitle: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
+  planRowTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, flexWrap: 'wrap' },
+  planRowTitle: typeScale.rowTitle,
   currentTag: {
-    backgroundColor: 'rgba(255,212,92,0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: color.selectedFill,
+    paddingHorizontal: space.gap,
+    paddingVertical: space.gap / 2,
+    borderRadius: radius.pill,
   },
-  currentTagText: { fontSize: 9, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.5 },
-  planRowPrice: { fontSize: 14, fontWeight: '700', color: '#ffd45c', marginTop: 4, marginBottom: 6 },
-  planRowDesc: { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 17 },
+  currentTagText: { ...typeScale.tag, color: color.text },
+  planRowPrice: { ...typeScale.rowMeta, color: color.text, marginTop: space.gap, marginBottom: space.gap },
+  planRowDesc: typeScale.caption,
   planRowCta: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
     alignSelf: 'flex-start',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
   planRowCtaDisabled: { opacity: 0.45 },
-  planRowCtaText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.65)' },
-  planRowCtaTextDisabled: { color: 'rgba(255,255,255,0.35)' },
-  segmentRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  planRowCtaText: { ...typeScale.caption, color: color.text },
+  planRowCtaTextDisabled: { color: color.textMuted },
+  segmentRow: { flexDirection: 'row', gap: space.gap, marginTop: space.gap },
   segmentBtn: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  segmentBtnActive: {
-    borderColor: '#ffd45c',
-    backgroundColor: 'rgba(255,212,92,0.1)',
-  },
-  segmentBtnText: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.45)' },
-  segmentBtnTextActive: { color: '#ffd45c' },
-  pushStatusOn: { fontSize: 13, color: 'rgba(255,212,92,0.85)', fontWeight: '600', marginBottom: 10 },
-  pushUnregisterBtn: { marginTop: 4, marginBottom: 12, alignSelf: 'stretch' },
-  pushTypesTitle: { marginTop: 8, marginBottom: 8 },
+  segmentBtnActive: { backgroundColor: color.selectedFill },
+  segmentBtnText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  segmentBtnTextActive: { color: color.text },
+  pushStatusOn: { ...typeScale.rowMeta, color: color.good, marginBottom: space.group },
+  pushUnregisterBtn: { marginTop: space.gap, marginBottom: space.group, alignSelf: 'stretch' },
+  pushTypesTitle: { marginTop: space.gap, marginBottom: space.gap },
   notifyBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-    gap: 12,
+    minHeight: size.touch,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.group,
   },
   notifyBlockText: { flex: 1 },
-  notifyBlockTitle: { fontSize: 15, fontWeight: '600', color: '#ffffff', marginBottom: 4 },
-  notifyBlockSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
+  notifyBlockTitle: typeScale.rowTitle,
+  notifyBlockSub: typeScale.caption,
   infoBanner: {
     flexDirection: 'row',
-    gap: 12,
-    backgroundColor: 'rgba(255,212,92,0.06)',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.15)',
+    gap: space.group,
+    marginBottom: space.section,
   },
-  infoBannerText: { flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19 },
-  premiumHint: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    borderRadius: 10,
-    padding: 12,
-    backgroundColor: 'rgba(255,212,92,0.05)',
-  },
-  premiumHintText: { fontSize: 12, color: 'rgba(255,255,255,0.55)', lineHeight: 17 },
-  premiumHintLink: { color: '#ffd45c', fontWeight: '700' },
+  infoBannerText: { ...typeScale.caption, flex: 1 },
+  premiumHint: { marginTop: space.group },
+  premiumHintText: typeScale.caption,
+  premiumHintLink: { color: color.text },
   linkToInvoices: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 12,
-    marginBottom: 20,
+    gap: space.gap,
+    minHeight: size.touch,
+    marginTop: space.group,
+    marginBottom: space.section,
   },
-  linkToInvoicesText: { fontSize: 14, fontWeight: '600', color: '#ffd45c' },
+  linkToInvoicesText: { ...typeScale.rowTitle, color: color.text },
   projectRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-    gap: 10,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.group,
   },
   projectRowBody: { flex: 1 },
-  projectTitle: { fontSize: 15, fontWeight: '700', color: '#ffffff', marginBottom: 4 },
-  projectMeta: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 2 },
-  projectLink: { fontSize: 12, color: 'rgba(255,212,92,0.7)' },
-  addProjectBtn: { marginTop: 12 },
+  projectTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  projectMeta: typeScale.caption,
+  projectLink: typeScale.caption,
+  addProjectBtn: { marginTop: space.group },
 })
