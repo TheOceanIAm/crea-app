@@ -12,6 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { router } from 'expo-router'
 import { ChevronLeft, Share2 } from 'lucide-react-native'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 import { CeoPublicProfileView } from '@/components/CeoPublicProfileView'
 import { FreelancerPublicProfileContent } from '@/components/profile/FreelancerPublicProfileContent'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
@@ -109,17 +111,20 @@ export default function ProfilePreviewScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <View style={styles.center}>
+          <ActivityIndicator color={color.text} size="large" />
+        </View>
+      </ScreenBackground>
     )
   }
 
   if (!payload || !authUserId) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -129,6 +134,7 @@ export default function ProfilePreviewScreen() {
           </Text>
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -140,7 +146,7 @@ export default function ProfilePreviewScreen() {
   const topBar = (
     <View style={topBarStyle}>
       <TouchableOpacity style={styles.topBarSide} onPress={() => router.back()} hitSlop={12}>
-        <ChevronLeft size={22} color="#fff" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
       </TouchableOpacity>
       <Text style={styles.topBarTitle} numberOfLines={1}>
         {name}
@@ -152,13 +158,14 @@ export default function ProfilePreviewScreen() {
           hitSlop={12}
           accessibilityLabel="Share profile"
         >
-          <Share2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
+          <Share2 size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
     </View>
   )
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       {ceo ? (
         <>
@@ -217,35 +224,29 @@ export default function ProfilePreviewScreen() {
         </ScrollView>
       )}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#000000' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   flex: { flex: 1 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.section },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
   },
-  topBarSide: { width: 40, alignItems: 'flex-start', justifyContent: 'center' },
+  topBarSide: { width: size.touch, minHeight: size.touch, alignItems: 'flex-start', justifyContent: 'center' },
   topBarSideRight: { alignItems: 'flex-end' },
-  topBarTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    paddingHorizontal: 8,
-  },
-  shareIconBtn: { paddingVertical: 6, paddingHorizontal: 4 },
-  banner: { marginBottom: 20, paddingHorizontal: 20 },
-  bannerTitle: { fontSize: 11, fontWeight: '800', color: '#ffd45c', letterSpacing: 2, marginBottom: 6 },
-  bannerSub: { fontSize: 13, color: 'rgba(255,255,255,0.38)', lineHeight: 19 },
-  ceoScrollContent: { paddingHorizontal: 20 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
-  emptySub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  mono: { fontFamily: 'monospace', fontSize: 12, color: '#ffd45c' },
+  topBarTitle: { ...typeScale.rowTitle, flex: 1, textAlign: 'center', paddingHorizontal: space.gap },
+  shareIconBtn: { minWidth: size.touch, minHeight: size.touch, alignItems: 'flex-end', justifyContent: 'center' },
+  banner: { marginBottom: space.section },
+  bannerTitle: { ...typeScale.label, marginBottom: space.gap },
+  bannerSub: typeScale.caption,
+  ceoScrollContent: { paddingHorizontal: space.screenX },
+  emptyTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  emptySub: { ...typeScale.caption, textAlign: 'center' },
+  mono: { ...typeScale.caption, fontFamily: 'monospace' },
 })
