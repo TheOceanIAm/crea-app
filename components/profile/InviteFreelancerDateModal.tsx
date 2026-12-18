@@ -11,7 +11,8 @@ import {
 } from 'react-native'
 import { X } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { sendAvailabilityProjectInvite } from '@/lib/sendAvailabilityProjectInvite'
 
 type InviteTarget = { id: string; title: string; kind: 'project' | 'job' }
@@ -121,7 +122,7 @@ export function InviteFreelancerDateModal({
           <View style={styles.header}>
           <Text style={styles.title}>Invite to project</Text>
             <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityLabel="Close">
-              <X size={24} color="#fff" strokeWidth={ICON_STROKE} />
+              <X size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
           </View>
           <Text style={styles.sub}>
@@ -131,7 +132,7 @@ export function InviteFreelancerDateModal({
 
           {loading ? (
             <View style={styles.centerPad}>
-              <ActivityIndicator color="#ffd45c" />
+              <ActivityIndicator color={color.text} />
             </View>
           ) : (
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
@@ -162,7 +163,7 @@ export function InviteFreelancerDateModal({
           {loadError ? <Text style={styles.err}>{loadError}</Text> : null}
           {sending ? (
             <View style={styles.sendingRow}>
-              <ActivityIndicator color="#ffd45c" size="small" />
+              <ActivityIndicator color={color.text} size="small" />
               <Text style={styles.sendingText}>Sending…</Text>
             </View>
           ) : null}
@@ -173,50 +174,40 @@ export function InviteFreelancerDateModal({
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'flex-end',
-  },
+  backdrop: { flex: 1, backgroundColor: color.ground, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#141414',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 28,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.section,
+    paddingBottom: space.section,
     maxHeight: '78%',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  title: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  sub: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.75)', marginBottom: 8 },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 17, marginBottom: 14 },
-  centerPad: { paddingVertical: 24, alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.gap },
+  title: typeScale.subScreenTitle,
+  sub: typeScale.rowTitle,
+  hint: { ...typeScale.caption, marginBottom: space.rowY },
+  centerPad: { paddingVertical: space.section, alignItems: 'center' },
   list: { maxHeight: 320 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    paddingVertical: space.rowY,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    marginBottom: space.gap,
+    minHeight: size.touch,
   },
-  rowTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#fff', marginRight: 12 },
-  rowChev: { fontSize: 16, color: '#ffd45c', fontWeight: '700' },
-  emptyBox: { paddingVertical: 8 },
-  emptyText: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 19, marginBottom: 16 },
-  err: { marginTop: 10, fontSize: 12, color: 'rgba(248,113,113,0.95)' },
-  sendingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
-  sendingText: { fontSize: 13, color: 'rgba(255,255,255,0.5)' },
+  rowTitle: { ...typeScale.rowTitle, flex: 1, marginRight: space.rowY },
+  rowChev: { ...typeScale.rowTitle, color: color.textMuted },
+  emptyBox: { paddingVertical: space.gap },
+  emptyText: { ...typeScale.rowMeta, marginBottom: space.section },
+  err: { ...typeScale.caption, color: color.warn, marginTop: space.gap },
+  sendingRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, marginTop: space.rowY },
+  sendingText: typeScale.rowMeta,
 })
