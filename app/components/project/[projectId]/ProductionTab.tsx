@@ -1480,7 +1480,7 @@ export function ProductionTab({
 
       {showDataLoading ? (
         <View style={styles.loadingBlock}>
-          <ActivityIndicator color={color.text} />
+          <ActivityIndicator color={color.textOnGlass} />
           <Text style={styles.loadingHint}>Loading shots, crew, and day data…</Text>
         </View>
       ) : null}
@@ -1920,7 +1920,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. 3A"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.scene_nr}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, scene_nr: v }))}
         />
@@ -1929,7 +1929,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="Set, room, stage…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.location}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, location: v }))}
         />
@@ -1938,7 +1938,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. Wide est., MCU, product insert"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.framing}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, framing: v }))}
         />
@@ -1947,7 +1947,7 @@ export function ProductionTab({
         <TextInput
           style={[styles.shotInput, styles.shotInputTall]}
           placeholder="What happens in the shot, blocking, talent…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.description}
           multiline
           textAlignVertical="top"
@@ -1958,7 +1958,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. 35mm, 85mm / FX6"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.lens}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, lens: v }))}
         />
@@ -1967,7 +1967,7 @@ export function ProductionTab({
         <TextInput
           style={[styles.shotInput, styles.shotInputTall]}
           placeholder="Boom, lavs, ambient, music playback…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.audio_notes}
           multiline
           textAlignVertical="top"
@@ -2021,18 +2021,15 @@ const styles = StyleSheet.create({
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    paddingVertical: space.rowY,
     marginBottom: space.group,
     gap: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   categoryCardText: { flex: 1 },
-  categoryTitle: { fontSize: 17, fontWeight: '800', color: '#fff', marginBottom: 4 },
-  categorySub: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 18 },
+  categoryTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  categorySub: typeScale.caption,
   detailRoot: { flex: 1 },
   detailHeader: {
     flexDirection: 'row',
@@ -2040,8 +2037,8 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingBottom: 10,
     paddingHorizontal: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   detailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6, paddingRight: 8 },
   detailBackText: { ...typeScale.rowTitle, color: color.textOnGlass, fontWeight: '600' },
@@ -2050,18 +2047,12 @@ const styles = StyleSheet.create({
   shootDayRow: {
     marginBottom: 16,
     paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
     zIndex: 20,
     overflow: 'visible',
   },
-  shootDayLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
+  shootDayLabel: { ...typeScale.label, marginBottom: space.gap },
   dayMenuAnchor: { position: 'relative', zIndex: 20 },
   shootDaySelect: {
     flexDirection: 'row',
@@ -2069,11 +2060,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
     minHeight: size.touch,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    paddingHorizontal: 14,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
   },
   dayMenuOverlay: { flex: 1 },
   dayMenu: {
@@ -2081,7 +2070,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: radius.field,
     backgroundColor: color.ground,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.line,
   },
   dayMenuRow: {
@@ -2091,64 +2080,38 @@ const styles = StyleSheet.create({
   },
   dayMenuRowOn: { backgroundColor: color.selectedFill },
   dayMenuText: { ...typeScale.rowTitle },
-  shootDaySelectText: {
-    flex: 1,
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  shootDayControls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shootDaySelectText: { ...typeScale.rowTitle, flex: 1 },
+  shootDayControls: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   shootDayInput: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    backgroundColor: '#111',
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
   },
-  shootDayHint: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.32)',
-    marginTop: 8,
-    lineHeight: 16,
-  },
-  sectionHead: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#ffffff',
-    letterSpacing: 2,
-    marginBottom: space.group,
-  },
+  shootDayHint: { ...typeScale.caption, marginTop: space.gap },
+  sectionHead: { ...typeScale.subScreenTitle, marginBottom: space.group },
   sectionSp: { marginTop: space.sectionBreak },
   progressTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#1a1a1a',
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
-    marginBottom: 8,
+    marginBottom: space.gap,
   },
   progressFill: {
     height: '100%',
     backgroundColor: color.accent,
     borderRadius: radius.pill,
   },
-  progressLabel: { fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16 },
-  shotListSub: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 17,
-    marginBottom: 14,
-  },
+  progressLabel: { ...typeScale.caption, marginBottom: space.section },
+  shotListSub: { ...typeScale.caption, marginBottom: space.section },
   shotCard: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
+    paddingVertical: space.rowY,
     marginBottom: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   shotCardTop: {
     flexDirection: 'row',
@@ -2191,70 +2154,53 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalTitle: { fontSize: 30, fontWeight: '900', color: '#ffd45c', textTransform: 'uppercase', marginBottom: 6 },
-  modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.4)', marginBottom: 16, lineHeight: 18 },
+  modalTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  modalSub: { ...typeScale.caption, marginBottom: space.section },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: space.section },
   modalBtn: {
     flex: 1,
-    borderRadius: 999,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalBtnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  modalBtnGhostText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14, textAlign: 'center' },
-  modalBtnAccent: { backgroundColor: '#ffd45c' },
-  modalBtnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14, textAlign: 'center' },
-  shotFieldLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-    marginTop: 4,
-  },
+  modalBtnGhost: { backgroundColor: color.fieldFill },
+  modalBtnGhostText: { ...typeScale.button, color: color.text, textAlign: 'center' },
+  modalBtnAccent: { backgroundColor: color.accent },
+  modalBtnAccentText: { ...typeScale.button, color: color.onAccent, textAlign: 'center' },
+  shotFieldLabel: { ...typeScale.label, marginBottom: space.gap, marginTop: space.gap },
   shotInput: {
-    backgroundColor: '#0d0d0d',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    marginBottom: 4,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.gap,
   },
   shotInputTall: { minHeight: 72, paddingTop: 10, marginBottom: 8 },
   shotSummary: { gap: 6 },
-  shotSummaryLine: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.86)',
-    lineHeight: 19,
-  },
-  shotSummaryLabel: {
-    color: 'rgba(255,212,92,0.9)',
-    fontWeight: '700',
-  },
+  shotSummaryLine: typeScale.rowMeta,
+  shotSummaryLabel: { ...typeScale.rowMeta, color: color.text },
   statusDot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
   statusBtn: {
     alignSelf: 'center',
     height: 26,
     paddingHorizontal: space.gap,
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.lineOnGlass,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.gap,
   },
   statusBtnText: { ...typeScale.tag, color: color.text },
-  st_open: { backgroundColor: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.2)' },
-  st_rolling: { backgroundColor: '#378ADD', borderColor: '#378ADD' },
+  st_open: { borderColor: color.lineOnGlass },
+  st_rolling: { borderColor: color.text },
   st_done: { borderColor: color.good },
   st_pick: { borderColor: color.pick },
-  statusTxtDark: { color: '#0a0a0a' },
-  statusTxtLight: { color: 'rgba(255,255,255,0.95)' },
+  statusTxtDark: { color: color.text },
+  statusTxtLight: { color: color.text },
   addRowBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2292,40 +2238,20 @@ const styles = StyleSheet.create({
     marginBottom: space.gap,
   },
   outlineBtnText: { ...typeScale.button, color: color.text },
-  csLogisticsCard: {
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.22)',
-    backgroundColor: '#121212',
-  },
-  csLogisticsHeader: { flexDirection: 'row', gap: 14, marginBottom: 14 },
+  csLogisticsCard: { marginBottom: space.section },
+  csLogisticsHeader: { flexDirection: 'row', gap: space.section, marginBottom: space.section },
   csLogisticsIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,212,92,0.12)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.25)',
   },
   csLogisticsHeaderText: { flex: 1, minWidth: 0 },
-  csLogisticsKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,212,92,0.85)',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  csLogisticsTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  csLogisticsHint: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.42)',
-    lineHeight: 17,
-  },
+  csLogisticsKicker: { ...typeScale.label, marginBottom: space.gap },
+  csLogisticsTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  csLogisticsHint: typeScale.caption,
   csCrewSection: { marginTop: space.sectionBreak, marginBottom: 8 },
   csCrewSectionHead: {
     flexDirection: 'row',
@@ -2349,11 +2275,9 @@ const styles = StyleSheet.create({
   },
   csMemberCard: {
     marginBottom: space.group,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   csMemberCardMine: {
     borderLeftWidth: 4,
@@ -2366,8 +2290,8 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 14,
     paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   csMemberHeadClosed: { marginBottom: 0, paddingBottom: 0, borderBottomWidth: 0 },
   csNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
@@ -2378,104 +2302,56 @@ const styles = StyleSheet.create({
     backgroundColor: color.fieldFill,
   },
   csYouPillText: { ...typeScale.caption, color: color.text },
-  csName: { fontSize: 16, fontWeight: '800', color: '#fff', flex: 1, minWidth: 0 },
-  csMemberPreview: {
-    marginTop: 4,
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.55)',
-  },
+  csName: { ...typeScale.rowTitle, flex: 1, minWidth: 0 },
+  csMemberPreview: { ...typeScale.caption, marginTop: space.gap },
   csMemberPreviewMine: { color: color.text },
-  csRolePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  csRolePillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
+  csRolePill: { paddingVertical: space.gap },
+  csRolePillText: typeScale.caption,
   csFieldRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: space.group },
   csFieldGrow: { flex: 1, minWidth: 0 },
-  csFieldLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
+  csFieldLabel: { ...typeScale.label, marginBottom: space.gap },
   csInputBlock: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
   },
   csInputBlockTall: { minHeight: 72, paddingTop: 11 },
   subtle: { ...typeScale.caption, marginBottom: 16 },
-  fieldLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-    marginTop: 8,
-  },
+  fieldLabel: { ...typeScale.label, marginBottom: space.gap, marginTop: space.gap },
   wrapInput: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
-    marginBottom: 8,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.gap,
   },
   notesInput: {
     minHeight: 120,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 14,
-    lineHeight: 20,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    ...typeScale.body,
     textAlignVertical: 'top',
-    marginBottom: 4,
+    marginBottom: space.gap,
   },
   saveCallSheetBtn: {
-    marginTop: 20,
-    backgroundColor: '#ffd45c',
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    marginBottom: space.group,
-  },
-  saveCallSheetBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
-  muted: { fontSize: 13, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' },
-  aiDocCard: {
     marginTop: space.section,
-    padding: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#111',
-  },
-  aiDocTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#fff',
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: space.group,
   },
-  loadingBlock: { paddingVertical: 24, alignItems: 'center', gap: space.group },
-  loadingHint: { fontSize: 13, color: 'rgba(255,255,255,0.45)' },
+  saveCallSheetBtnText: { ...typeScale.button, color: color.onAccent },
+  muted: typeScale.caption,
+  aiDocCard: { marginTop: space.section },
+  aiDocTitle: { ...typeScale.rowTitle, marginBottom: space.group },
+  loadingBlock: { paddingVertical: space.section, alignItems: 'center', gap: space.group },
+  loadingHint: typeScale.caption,
 })
