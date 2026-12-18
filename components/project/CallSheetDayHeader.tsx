@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { ChevronDown, Cloud, MapPin } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { SafetyBlock } from '@/components/ui/SafetyBlock'
 import { color, radius, space, type as typeScale } from '@/lib/theme'
@@ -218,31 +219,13 @@ export function CallSheetDayHeader({
   return (
     <View style={styles.wrap}>
       <GlassCard>
-        <Text style={styles.kicker}>
-          {['Call sheet', dayLabel, formatCallSheetDate(shootDay)].filter(Boolean).join(' · ')}
-        </Text>
-        <View style={styles.callTop}>
-          <View style={styles.callTopText}>
-            <Text style={you?.call.trim() ? styles.yourCall : styles.yourCallEmpty}>
-              {you?.call.trim() || 'No call time yet'}
-            </Text>
-            <Text style={styles.yourCallLabel}>Your call</Text>
-            {you ? (
-              <>
-                <Text style={styles.youName} numberOfLines={1}>
-                  {you.name || 'You'}
-                  {you.roleLabel ? ` · ${you.roleLabel}` : ''}
-                </Text>
-                <Text style={styles.youLoc} numberOfLines={2}>
-                  {you.location.trim() || 'Location still open'}
-                </Text>
-              </>
-            ) : (
-              <Text style={styles.project} numberOfLines={1}>
-                {projectTitle}
-              </Text>
-            )}
-          </View>
+        <CardHero
+          kicker={['Call sheet', dayLabel, formatCallSheetDate(shootDay)].filter(Boolean).join(' · ')}
+          hero={you?.call.trim() || 'No call time yet'}
+          heroQuiet={!you?.call.trim()}
+          heroScale="heroTime"
+          supportLabel="Your call"
+          aside={
           <View style={styles.generalCall}>
             <TextInput
               style={styles.generalCallInput}
@@ -255,7 +238,24 @@ export function CallSheetDayHeader({
             />
             <Text style={styles.generalCallLabel}>General crew call</Text>
           </View>
-        </View>
+          }
+        >
+          {you ? (
+            <>
+              <Text style={styles.youName} numberOfLines={1}>
+                {you.name || 'You'}
+                {you.roleLabel ? ` · ${you.roleLabel}` : ''}
+              </Text>
+              <Text style={styles.youLoc} numberOfLines={2}>
+                {you.location.trim() || 'Location still open'}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.project} numberOfLines={1}>
+              {projectTitle}
+            </Text>
+          )}
+        </CardHero>
         <View style={styles.chipRow}>
           <Chip label="Breakfast" value={day.breakfast} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ breakfast: v })} />
           <Chip label="Shoot" value={day.shoot_call} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ shoot_call: v })} />
@@ -480,7 +480,7 @@ function Chip({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 8 },
+  wrap: { marginBottom: space.section },
   callCard: {
     borderRadius: radius.control,
     borderWidth: 1,
@@ -489,21 +489,11 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: space.group,
   },
-  callTop: { flexDirection: 'row', gap: space.rowY, alignItems: 'flex-end', marginTop: space.gap },
-  callTopText: { flex: 1, minWidth: 0 },
-  yourCall: { ...typeScale.heroTime },
-  yourCallEmpty: { ...typeScale.rowTitle, color: color.textOnGlass },
-  yourCallLabel: { ...typeScale.rowMeta, color: color.textOnGlass },
   generalCall: { alignItems: 'flex-end', maxWidth: '46%' },
   generalCallInput: { ...typeScale.metric, textAlign: 'right', minWidth: 72, padding: 0 },
   generalCallLabel: { ...typeScale.caption, color: color.textOnGlass, textAlign: 'right' },
   mapsLink: { ...typeScale.rowTitle, color: color.text, marginTop: space.gap },
 
-  kicker: {
-    ...typeScale.caption,
-    color: color.textOnGlass,
-    marginBottom: 6,
-  },
   project: { ...typeScale.metric, fontWeight: '800', marginBottom: 4 },
   dateLine: { ...typeScale.caption, fontWeight: '600' },
   dayOf: {

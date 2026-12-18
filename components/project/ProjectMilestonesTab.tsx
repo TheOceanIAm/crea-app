@@ -20,8 +20,8 @@ import { Check, Plus, Trash2, CalendarClock, ChevronDown, Pencil, ListFilter } f
 import { supabase } from '@/lib/supabase'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
-import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatusTag } from '@/components/ui/StatusTag'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { formatMilestoneSchedule, isoFromDateAndTime, splitIsoToDateAndTime } from '@/lib/milestoneSchedule'
@@ -487,28 +487,21 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
 
   const visibleRows =
     priorityFilter === 'all' ? rows : rows.filter((row) => row.priority === priorityFilter)
+  const nextOpen = rows.find((row) => !row.completed)
+  const doneCount = rows.filter((row) => row.completed).length
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
       {rows.length > 0 ? (
         <GlassCard>
-          <Text style={styles.heroKicker}>
-            {rows.find((row) => !row.completed)
-              ? `Next up · ${rows.find((row) => !row.completed)?.title}`
-              : 'Milestones'}
-          </Text>
-          <Text style={styles.heroWhen}>
-            {formatMilestoneSchedule(rows.find((row) => !row.completed)?.scheduledAt ?? null) ||
-              `${rows.filter((row) => row.completed).length} of ${rows.length}`}
-          </Text>
-          <Text style={styles.heroMeta}>
-            <Text style={styles.title}>{rows.filter((row) => row.completed).length} of {rows.length}</Text>
-            {' done'}
-          </Text>
-          <ProgressBar
-            progress={rows.filter((row) => row.completed).length / rows.length}
-            accessibilityLabel={`${rows.filter((row) => row.completed).length} of ${rows.length} milestones done`}
+          <CardHero
+            kicker={nextOpen ? `Next up · ${nextOpen.title}` : 'Milestones'}
+            hero={formatMilestoneSchedule(nextOpen?.scheduledAt ?? null) || `${doneCount} of ${rows.length}`}
+            supportValue={`${doneCount} of ${rows.length}`}
+            supportLabel="done"
+            progress={doneCount / rows.length}
+            progressLabel={`${doneCount} of ${rows.length} milestones done`}
           />
         </GlassCard>
       ) : null}
@@ -1093,9 +1086,6 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 32, gap: space.section },
   center: { paddingVertical: 40, alignItems: 'center', paddingHorizontal: space.screenX },
-  heroKicker: { ...typeScale.caption, color: color.textOnGlass },
-  heroWhen: { ...typeScale.screenTitle },
-  heroMeta: { ...typeScale.rowMeta, color: color.textOnGlass },
   hint: { ...typeScale.caption },
   addCard: { gap: space.rowY, marginBottom: space.section },
   input: {

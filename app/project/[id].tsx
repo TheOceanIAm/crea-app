@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ChevronDown, ChevronLeft, ImageDown, Share2 } from 'lucide-react-native'
 import { Dropdown } from '@/components/ui/Dropdown'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { IconButton } from '@/components/ui/IconButton'
 import { MetricRow } from '@/components/ui/MetricRow'
@@ -1090,9 +1091,7 @@ export default function ProjectWorkspaceScreen() {
       ? [{ value: String(pipelineStatCount), label: 'Applicants' }]
       : []),
   ]
-  const statsRow = (
-    <GlassCard style={styles.statsBlock}>
-      {statusEditable ? (
+  const statusControl = statusEditable ? (
         <Dropdown
           align="start"
           accessibilityLabel="Project status"
@@ -1123,10 +1122,10 @@ export default function ProjectWorkspaceScreen() {
         <View style={styles.statusMenuBtn}>
           <StatusTag label={statusLabel} dotColor={statusDot} />
         </View>
-      )}
-      <Text style={styles.overviewTitle} numberOfLines={3}>
-        {project.title}
-      </Text>
+      )
+  const statsRow = (
+    <GlassCard>
+      <CardHero kicker={statusControl} hero={project.title} heroLines={3} />
       {!workspaceOnlyPlan ? (
         <ProjectOverviewProductionWindow
           scheduleStart={scheduleStart}
@@ -1575,8 +1574,6 @@ const styles = StyleSheet.create({
   statusChipTextActive: { color: color.text },
   statusChipLocked: { opacity: 0.55 },
   overviewContentInput: { minHeight: 120 },
-  statsBlock: { marginBottom: space.section },
-  overviewTitle: { ...typeScale.hero, marginTop: space.gap },
   statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
   budgetBlock: {
     borderTopWidth: StyleSheet.hairlineWidth,

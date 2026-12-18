@@ -16,6 +16,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo
 import { Plus } from 'lucide-react-native'
 import { ICON_STROKE_TAB } from '@/lib/iconTheme'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ListRow } from '@/components/ui/ListRow'
 import { PillButton } from '@/components/ui/PillButton'
@@ -566,14 +567,18 @@ export default function WorkspaceProjectsScreen() {
         <GlassCard>
           <View style={styles.hero}>
             <Pressable accessibilityRole="button" accessibilityLabel={item.title} onPress={() => openListing(item)}>
-              <View style={styles.kickerRow}>
-                <Text style={styles.kicker} numberOfLines={1}>
-                  {kicker || sentenceStatus(item.statusLabel)}
-                </Text>
-                <StatusTag label={sentenceStatus(item.statusLabel)} tone={statusTone(item.statusLabel)} />
-              </View>
-              <Text style={typeScale.indexRow}>{item.title}</Text>
-              <Text style={styles.heroMeta}>{meta}</Text>
+              <CardHero
+                kicker={
+                  <View style={styles.kickerRow}>
+                    <Text style={styles.kicker} numberOfLines={1}>
+                      {kicker || sentenceStatus(item.statusLabel)}
+                    </Text>
+                    <StatusTag label={sentenceStatus(item.statusLabel)} tone={statusTone(item.statusLabel)} />
+                  </View>
+                }
+                hero={item.title}
+                supportLabel={meta || undefined}
+              />
             </Pressable>
             {projectActions(item)}
           </View>
@@ -744,7 +749,9 @@ export default function WorkspaceProjectsScreen() {
             ) : null}
           </View>
         }
-        renderItem={({ item }) => <View style={styles.cardWrap}>{renderCard(item)}</View>}
+        renderItem={({ item }) => (
+          <View style={[styles.cardWrap, item.id === heroId ? styles.heroWrap : null]}>{renderCard(item)}</View>
+        )}
       />
 
       <KeyboardFormModal visible={createOpen} onClose={() => { setCreateOpen(false); resetCreateForm() }}>
@@ -913,10 +920,10 @@ const styles = StyleSheet.create({
   sectionHeader: {},
   sectionSubtitle: { ...typeScale.caption, marginBottom: space.group },
   cardWrap: { marginBottom: space.rowY },
+  heroWrap: { marginBottom: space.section },
   hero: { gap: space.section },
-  kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY, marginBottom: space.gap },
-  kicker: { ...typeScale.caption, color: color.textOnGlass, flex: 1 },
-  heroMeta: { ...typeScale.pillButton, fontWeight: '400', color: color.textOnGlass, marginTop: space.gap },
+  kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY },
+  kicker: { ...typeScale.label, flex: 1 },
   cardActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   actionBtn: { flexGrow: 1, flexBasis: '46%' },
   logoRound: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.avatarFill },

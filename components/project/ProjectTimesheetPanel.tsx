@@ -13,6 +13,7 @@ import {
 import { ChevronDown } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { Button } from '@/components/ui/Button'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
@@ -278,8 +279,7 @@ export function ProjectTimesheetPanel({
   return (
     <View style={styles.card}>
       <GlassCard>
-        <Text style={styles.cardTitle}>Logged on this project</Text>
-        <Text style={styles.foldAmount}>{loggedHours} h</Text>
+        <CardHero kicker="Logged on this project" hero={`${loggedHours} h`} heroScale="heroLarge" />
       </GlassCard>
       <Text style={styles.muted}>10 logged hours count as one day in Budget.</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -386,8 +386,6 @@ export function ProjectTimesheetPanel({
 
 const styles = StyleSheet.create({
   card: { gap: space.section },
-  cardTitle: { ...typeScale.label },
-  foldAmount: { ...typeScale.heroLarge },
   muted: { ...typeScale.caption },
   error: { ...typeScale.caption, color: color.warn },
   people: { gap: space.group },

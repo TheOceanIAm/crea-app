@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
 import { Button } from '@/components/ui/Button'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { color, size, space, type as typeScale } from '@/lib/theme'
@@ -25,8 +26,7 @@ export function SetUpNextShootCard({
   return (
     <GlassCard>
       <View style={styles.stack}>
-        <Text style={styles.kicker}>Current project</Text>
-        <Text style={typeScale.hero}>Set up your next shoot</Text>
+        <CardHero kicker="Current project" hero="Set up your next shoot" />
         {canCreate ? (
           <Button label="Set up your next shoot" onPress={onCreate} />
         ) : (
@@ -49,11 +49,7 @@ export function SetUpNextShootCard({
 
 const styles = StyleSheet.create({
   stack: {
-    gap: space.gap,
-  },
-  kicker: {
-    ...typeScale.caption,
-    color: color.textOnGlass,
+    gap: space.section,
   },
   hint: {
     ...typeScale.caption,

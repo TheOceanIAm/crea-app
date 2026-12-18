@@ -51,6 +51,7 @@ import { applyServerSpent, receiptBlocksLine, type BudgetReceiptRow } from '@/li
 import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { Field } from '@/components/ui/Field'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { Segmented } from '@/components/ui/Segmented'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
@@ -761,13 +762,20 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
               value={summaryView}
               onChange={(value) => setSummaryView(value as SummaryView)}
             />
-            <Text style={styles.hero}>
-              {summaryView === 'forecast'
-                ? signedMoney(forecastRemaining, currency)
-                : summaryView === 'current'
-                  ? signedMoney(currentHeadroom, currency)
-                  : signedMoney(wrapUpVariance, currency)}
-            </Text>
+            <CardHero
+              hero={
+                summaryView === 'forecast'
+                  ? signedMoney(forecastRemaining, currency)
+                  : summaryView === 'current'
+                    ? signedMoney(currentHeadroom, currency)
+                    : signedMoney(wrapUpVariance, currency)
+              }
+              heroScale="heroLarge"
+              heroLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
+              style={styles.hero}
+            />
             <Text style={styles.note}>
               {summaryView === 'forecast'
                 ? 'Uses planned expenses.'
@@ -1136,8 +1144,8 @@ const styles = StyleSheet.create({
   missing: { ...typeScale.caption, marginBottom: space.group },
   lead: { ...typeScale.caption, marginTop: space.section, marginBottom: space.group },
   exportBtn: { marginTop: space.group },
-  hero: { ...typeScale.heroLarge, marginTop: space.section },
-  note: { ...typeScale.caption, marginTop: space.group },
+  hero: { marginTop: space.section },
+  note: { ...typeScale.caption, marginTop: space.section },
   warn: { ...typeScale.caption, color: color.warn },
   moneyRow: {
     flexDirection: 'row',

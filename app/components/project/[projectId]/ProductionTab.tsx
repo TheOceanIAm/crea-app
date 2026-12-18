@@ -38,6 +38,7 @@ import { ShotPhotos } from '@/components/project/ShotPhotos'
 import type { ProductionEquipmentItem, ProductionTask } from '@/lib/productionLists'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
 import { OfflinePackCard } from '@/components/project/OfflinePackCard'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { IndexRow } from '@/components/ui/IndexRow'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
@@ -1292,11 +1293,12 @@ export function ProductionTab({
           </ScrollView>
         ) : null}
         <GlassCard>
-          <Text style={styles.hubKicker}>{hubKicker}</Text>
-          <Text style={generalCall ? styles.hubCall : styles.hubCallEmpty}>
-            {generalCall ? `Call ${generalCall}` : 'No call time yet'}
-          </Text>
-          {hubLocation ? <Text style={styles.hubLocation}>{hubLocation}</Text> : null}
+          <CardHero
+            kicker={hubKicker}
+            hero={generalCall ? `Call ${generalCall}` : 'No call time yet'}
+            heroQuiet={!generalCall}
+            supportLabel={hubLocation || undefined}
+          />
         </GlassCard>
         <View>
           {hubSections.map((section, index) => (
@@ -1960,10 +1962,6 @@ const styles = StyleSheet.create({
   dayChipOn: { backgroundColor: color.selectedFill },
   dayChipWeek: { ...typeScale.caption, color: color.textOnGlass },
   dayChipNum: { ...typeScale.rowTitle, fontWeight: '600' },
-  hubKicker: { ...typeScale.caption, color: color.textOnGlass },
-  hubCall: { ...typeScale.hero, marginTop: space.gap },
-  hubCallEmpty: { ...typeScale.rowTitle, color: color.textOnGlass, marginTop: space.gap },
-  hubLocation: { ...typeScale.rowMeta, color: color.textOnGlass, marginTop: 6 },
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',

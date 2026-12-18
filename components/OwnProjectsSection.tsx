@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter, type Href } from 'expo-router'
 import { ArrowUpRight } from 'lucide-react-native'
 
 import { SetUpNextShootCard } from '@/components/SetUpNextShootCard'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import type { MetricItem } from '@/components/ui/MetricRow'
 import { MetricRow } from '@/components/ui/MetricRow'
@@ -179,14 +180,17 @@ export function OwnProjectsSection({ paidAmount, leadMetric, metrics }: Props) {
           accessibilityRole="button"
           accessibilityLabel={current.title}
           onPress={() => openListing(router, current)}
-          style={styles.project}
         >
-          <View style={styles.kickerRow}>
-            <Text style={styles.kicker}>{kicker}</Text>
-            <ArrowUpRight size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
-          </View>
-          <Text style={typeScale.hero}>{current.title}</Text>
-          {current.subtitle ? <Text style={styles.subtitle}>{current.subtitle}</Text> : null}
+          <CardHero
+            kicker={
+              <View style={styles.kickerRow}>
+                <Text style={styles.kicker}>{kicker}</Text>
+                <ArrowUpRight size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+              </View>
+            }
+            hero={current.title}
+            supportLabel={current.subtitle || undefined}
+          />
         </Pressable>
         {paidAmount ? <PaidLine amount={paidAmount} budget={current.budgetLine} /> : null}
         {leadBlock}
@@ -200,9 +204,6 @@ const styles = StyleSheet.create({
   stack: {
     gap: space.section,
   },
-  project: {
-    gap: space.gap,
-  },
   kickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -210,14 +211,8 @@ const styles = StyleSheet.create({
     gap: space.rowY,
   },
   kicker: {
-    ...typeScale.caption,
-    color: color.textOnGlass,
+    ...typeScale.label,
     flex: 1,
-  },
-  subtitle: {
-    ...typeScale.pillButton,
-    fontWeight: '400',
-    color: color.textOnGlass,
   },
   paidRow: {
     flexDirection: 'row',

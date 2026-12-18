@@ -20,6 +20,7 @@ Visual redesign only. Use tokens from `lib/theme.ts`. Do not change data loading
 
 - Glow is one accent gradient at 16%, gone by 200 pt, grain at 10%. Only where `glowScreens` lists the screen. Never in the project space, Messages, the conversation, or Alerts.
 - One `GlassCard` (with blur) holds the main thing on a screen. Everything else is a plain list with hairlines.
+- A main card’s hero uses `CardHero`. Kicker is `type.label`. Then 8 pt, the hero value (`type.hero` line height 36, `type.heroLarge` 46, or `type.heroTime` 62), 14 pt, an optional supporting row (value `type.rowTitle`, label `type.rowMeta`, 6 pt apart), 10 pt, and an optional 4 pt `ProgressBar`. No negative margin and no line height equal to the font size on hero text. Card padding stays `space.cardPad`, so the bar does not touch the edge. The next element under the card starts after `space.section`.
 - Expandable lists that were approved as cards (Milestones, Crew) use stacked list cards: `color.glassFill`, 1 px `color.glassBorder`, 1 px top `color.glassHighlight`, radius 22, no `BlurView`. One card open at a time. Do not turn other lists into cards.
 - Do not repeat a name or role inside an open card when it is already beside the avatar. One hairline under the card header. Do not stack a second section rule that leaves an empty band.
 - Add forms sit in a sheet opened by an “Add …” button. Tapping outside closes it. Do not leave the form inline above the list.

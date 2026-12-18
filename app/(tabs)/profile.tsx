@@ -39,6 +39,7 @@ import {
   UserRound,
   Share2,
 } from 'lucide-react-native'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
@@ -1577,22 +1578,13 @@ export default function ProfileScreen() {
               </View>
               {profileStrengthPct !== null ? (
                 <>
-                  <View style={styles.profileStrengthTop}>
-                    <Text style={styles.profileStrengthTitle}>
-                      {company ? 'Company profile strength' : 'Profile strength'}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.profileStrengthPct,
-                        profileStrengthPct >= 100 && styles.profileStrengthPctDone,
-                      ]}
-                    >
-                      {profileStrengthPct}%
-                    </Text>
-                  </View>
-                  <View style={styles.profileStrengthTrack}>
-                    <View style={[styles.profileStrengthFill, { width: `${profileStrengthPct}%` }]} />
-                  </View>
+                  <CardHero
+                    kicker={company ? 'Company profile strength' : 'Profile strength'}
+                    hero={`${profileStrengthPct}%`}
+                    progress={profileStrengthPct / 100}
+                    progressTone="good"
+                    progressLabel={`Profile strength ${profileStrengthPct}%`}
+                  />
                   {profileStrengthPct < 100 ? (
                     <Text style={styles.profileStrengthHint}>
                       Fill missing sections to reach 100%. Push reminders use the same checklist (optional under
@@ -2991,11 +2983,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.fieldFill,
     overflow: 'hidden',
-  },
-  profileStrengthFill: {
-    height: 4,
-    borderRadius: radius.pill,
-    backgroundColor: color.good,
   },
   profileStrengthHint: { ...typeScale.caption, marginTop: space.group },
   billingReadinessCard: { marginBottom: space.section },

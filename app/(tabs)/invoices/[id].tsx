@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, FileText } from 'lucide-react-native'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { StatusTag } from '@/components/ui/StatusTag'
@@ -692,24 +693,26 @@ export default function InvoiceDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         <GlassCard>
-          <View style={styles.amountCard}>
-            <View style={styles.amountMeta}>
-              <Text style={typeScale.caption}>
-                {invoiceNumber}
-                {str(invoice.due_date) ? ` · Due ${formatDate(str(invoice.due_date))}` : ''}
-              </Text>
-              <StatusTag
-                label={statusLabel}
-                tone={statusTone}
-                dotColor={statusTone === 'neutral' ? color.textOnGlass : undefined}
-              />
-            </View>
-            <Text style={styles.bigAmount}>{money(num(invoice.amount), str(invoice.currency))}</Text>
-            <Text style={typeScale.caption}>
-              {who}
-              {roleDisplay ? ` · ${roleDisplay}` : ''}
-            </Text>
-          </View>
+          <CardHero
+            kicker={
+              <View style={styles.amountMeta}>
+                <Text style={typeScale.label}>
+                  {invoiceNumber}
+                  {str(invoice.due_date) ? ` · Due ${formatDate(str(invoice.due_date))}` : ''}
+                </Text>
+                <StatusTag
+                  label={statusLabel}
+                  tone={statusTone}
+                  dotColor={statusTone === 'neutral' ? color.textOnGlass : undefined}
+                />
+              </View>
+            }
+            hero={money(num(invoice.amount), str(invoice.currency))}
+            heroLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            supportLabel={[who, roleDisplay].filter(Boolean).join(' · ') || undefined}
+          />
         </GlassCard>
         {rateLine ? <Text style={styles.roleLine}>{rateLine}</Text> : null}
 
@@ -944,7 +947,6 @@ const styles = StyleSheet.create({
   backLabel: { ...typeScale.button, flexShrink: 1, color: color.text },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: space.screenX, gap: space.section },
-  amountCard: { gap: space.group },
   amountMeta: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1044,7 +1046,6 @@ const styles = StyleSheet.create({
   summaryValue: { ...typeScale.button, flex: 1, textAlign: 'right', color: color.text },
   detailsToggle: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   detailsToggleText: { ...typeScale.button, color: color.text },
-  bigAmount: { ...typeScale.hero },
   versionNotice: { ...typeScale.caption },
   row: {
     paddingVertical: space.rowY,

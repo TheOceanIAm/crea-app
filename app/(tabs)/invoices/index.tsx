@@ -15,6 +15,7 @@ import { PreviousScreenButton } from '@/components/PreviousScreenButton'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ListRow } from '@/components/ui/ListRow'
 import { MetricRow } from '@/components/ui/MetricRow'
@@ -425,17 +426,20 @@ export default function InvoicesListScreen() {
         ListHeaderComponent={
           <>
             {segment === 'budget' && showBudgetOverview && budgetOverview ? (
-              <GlassCard>
-                <View style={styles.budgetCard}>
-                  <Text style={typeScale.caption}>
-                    {perspective === 'company'
+              <GlassCard style={styles.summaryCard}>
+                <CardHero
+                  kicker={
+                    perspective === 'company'
                       ? `Total paid · ${paidCount}`
-                      : `Earned · ${new Date().getFullYear()}`}
-                  </Text>
-                  <Text style={typeScale.hero}>
-                    {money(budgetOverview.paidInvoices, budgetOverview.currency)}
-                  </Text>
-                  <MetricRow
+                      : `Earned · ${new Date().getFullYear()}`
+                  }
+                  hero={money(budgetOverview.paidInvoices, budgetOverview.currency)}
+                  heroLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
+                />
+                <View style={styles.summaryFollow}>
+                <MetricRow
                     items={
                       perspective === 'company'
                         ? [
@@ -459,7 +463,7 @@ export default function InvoicesListScreen() {
                             },
                           ]
                     }
-                  />
+                />
                 </View>
               </GlassCard>
             ) : null}
@@ -590,7 +594,8 @@ const styles = StyleSheet.create({
   segmentWrap: { paddingHorizontal: space.screenX, marginTop: space.section },
   listFlex: { flex: 1 },
   list: { paddingHorizontal: space.screenX, paddingTop: space.section, paddingBottom: space.sectionBreak },
-  budgetCard: { gap: space.group },
+  summaryCard: { marginBottom: space.section },
+  summaryFollow: { marginTop: space.section },
   readyBlock: { marginTop: space.section },
   sectionLabel: { ...typeScale.label },
   annualBudgetBlock: { marginTop: space.sectionBreak },

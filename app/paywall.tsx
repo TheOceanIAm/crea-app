@@ -25,6 +25,7 @@ import { useSubscription } from '@/hooks/useSubscription'
 import { useRevenueCat } from '@/contexts/RevenueCatContext'
 import { openPrivacy, openTerms } from '@/lib/creaLegal'
 import { Button } from '@/components/ui/Button'
+import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { IconButton } from '@/components/ui/IconButton'
 import { StatusTag } from '@/components/ui/StatusTag'
@@ -394,13 +395,15 @@ export default function PaywallScreen() {
           <>
             {singleOffer ? (
               <GlassCard>
-                <Text style={typeScale.label}>{subscriptionProductTitle(singleOffer.pkg, storeRole)}</Text>
-                <View style={styles.priceRow}>
-                  <Text style={typeScale.heroLarge}>
-                    {packagePriceMain(singleOffer.pkg, storeRole, singleOffer.cadence)}
-                  </Text>
-                  <Text style={styles.period}>{periodBesidePrice(singleOffer.cadence)}</Text>
-                </View>
+                <CardHero
+                  kicker={subscriptionProductTitle(singleOffer.pkg, storeRole)}
+                  hero={packagePriceMain(singleOffer.pkg, storeRole, singleOffer.cadence)}
+                  heroScale="heroLarge"
+                  heroLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  supportLabel={periodBesidePrice(singleOffer.cadence)}
+                />
                 <Text style={styles.renews}>{renewsLine(singleOffer.cadence)}</Text>
               </GlassCard>
             ) : offeredPackages.length > 1 ? (
@@ -512,7 +515,7 @@ const styles = StyleSheet.create({
   sheetError: { ...typeScale.rowMeta, color: color.warn, textAlign: 'center' },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.gap, marginTop: space.gap },
   period: typeScale.rowMeta,
-  renews: { ...typeScale.caption, marginTop: space.gap },
+  renews: { ...typeScale.caption, marginTop: space.section },
   planRow: {
     flexDirection: 'row',
     alignItems: 'center',
