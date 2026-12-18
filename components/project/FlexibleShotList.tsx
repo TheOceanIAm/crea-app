@@ -15,6 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Plus, Upload } from 'lucide-react-native'
 import { ShotPhotos } from '@/components/project/ShotPhotos'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import {
   appendRows,
@@ -322,7 +323,7 @@ export function FlexibleShotList({
   if (!ready) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -331,7 +332,7 @@ export function FlexibleShotList({
     <View>
       {readOnly ? null : (
         <TouchableOpacity style={styles.uploadBtn} onPress={() => void pickFile()} disabled={busy}>
-          {busy ? <ActivityIndicator color="#ffd45c" /> : <Upload size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />}
+          {busy ? <ActivityIndicator color={color.text} /> : <Upload size={16} color={color.text} strokeWidth={ICON_STROKE} />}
           <Text style={styles.uploadText}>{busy ? 'Reading…' : 'Upload Excel or PDF'}</Text>
         </TouchableOpacity>
       )}
@@ -398,6 +399,21 @@ export function FlexibleShotList({
                         )
                       }
                     >
+                      {row.status === 'done' || row.status === 'pick' || row.status === 'rolling' ? (
+                        <View
+                          style={[
+                            styles.statusDot,
+                            {
+                              backgroundColor:
+                                row.status === 'done'
+                                  ? color.good
+                                  : row.status === 'pick'
+                                    ? color.pick
+                                    : color.textOnGlass,
+                            },
+                          ]}
+                        />
+                      ) : null}
                       <Text style={styles.statusText}>{STATUS_LABEL[row.status]}</Text>
                     </TouchableOpacity>
                     {readOnly ? null : (
@@ -466,7 +482,7 @@ export function FlexibleShotList({
               style={styles.addBtn}
               onPress={() => save({ ...sheet, rows: [...sheet.rows, emptyRow(sheet.columns)] }, true)}
             >
-              <Plus size={18} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+              <Plus size={18} color={color.onAccent} strokeWidth={ICON_STROKE} />
               <Text style={styles.addBtnText}>New row</Text>
             </TouchableOpacity>
           )}
@@ -531,50 +547,50 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.4)',
-    borderRadius: 999,
+    borderColor: color.line,
+    borderRadius: radius.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
     marginBottom: 8,
   },
-  uploadText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
-  hint: { color: 'rgba(255,255,255,0.4)', fontSize: 12, lineHeight: 17, marginBottom: 10 },
-  standardLink: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700', marginBottom: 12 },
-  progressTrack: { height: 8, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: 'rgba(255,212,92,0.8)' },
-  progressLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 6, marginBottom: 12 },
+  uploadText: { ...typeScale.rowMeta, fontWeight: '800' },
+  hint: { ...typeScale.caption, lineHeight: 17, marginBottom: 10 },
+  standardLink: { ...typeScale.caption, fontWeight: '700', marginBottom: 12 },
+  progressTrack: { height: 8, borderRadius: radius.pill, backgroundColor: color.fieldFill, overflow: 'hidden' },
+  progressFill: { height: 8, backgroundColor: color.fieldFill },
+  progressLabel: { ...typeScale.caption, marginTop: 6, marginBottom: 12 },
   card: {
-    backgroundColor: '#111',
-    borderRadius: 16,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     padding: 14,
     marginBottom: 12,
     gap: 10,
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   summary: { flex: 1 },
-  summaryFacts: { color: '#fff', fontSize: 15, fontWeight: '700', lineHeight: 20 },
-  summaryLabel: { color: '#ffd45c', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  summaryMeta: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 2 },
-  summaryPreview: { color: 'rgba(255,255,255,0.82)', fontSize: 14, lineHeight: 20, marginTop: 6 },
-  chevron: { color: 'rgba(255,255,255,0.4)', fontSize: 12 },
+  summaryFacts: { ...typeScale.body, fontWeight: '700', lineHeight: 20 },
+  summaryLabel: { ...typeScale.caption, fontWeight: '800' },
+  summaryMeta: { ...typeScale.caption, marginTop: 2 },
+  summaryPreview: { ...typeScale.rowTitle, lineHeight: 20, marginTop: 6 },
+  chevron: { ...typeScale.caption },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
-  expanded: { gap: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', paddingTop: 10 },
+  expanded: { gap: 10, borderTopWidth: 1, borderTopColor: color.line, paddingTop: 10 },
   compactWrap: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   compactField: { width: '46%' },
-  compactLabel: { color: '#ffd45c', fontSize: 10, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
-  compactInput: { color: '#fff', fontSize: 15, paddingVertical: 2 },
+  compactLabel: { ...typeScale.caption, fontWeight: '800' },
+  compactInput: { ...typeScale.body, paddingVertical: 2 },
   cardActions: { alignItems: 'flex-end', gap: 8 },
-  storyLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
+  storyLabel: { ...typeScale.caption, fontWeight: '800', marginBottom: 4 },
   storyInput: {
-    color: 'rgba(255,255,255,0.92)',
-    fontSize: 15,
+    color: color.textOnGlass,
+    ...typeScale.body,
     lineHeight: 22,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
     minHeight: 72,
@@ -582,75 +598,77 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', paddingBottom: 6 },
   headerCell: {
     width: 140,
-    color: '#ffd45c',
-    fontSize: 10,
+    color: color.text,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
     paddingHorizontal: 6,
   },
-  headerStatus: { width: 88, color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  dataRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  headerStatus: { ...typeScale.caption, width: 88, fontWeight: '800' },
+  dataRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: color.line },
   cell: {
     width: 140,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     paddingHorizontal: 6,
     paddingVertical: 10,
   },
   statusBtn: {
-    width: 88,
-    borderRadius: 99,
+    minWidth: 88,
+    height: 26,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    paddingVertical: 6,
+    borderColor: color.lineOnGlass,
+    paddingHorizontal: space.gap,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.gap,
   },
-  statusText: { color: '#ffd45c', fontSize: 11, fontWeight: '800' },
-  deleteText: { color: 'rgba(255,255,255,0.35)', paddingHorizontal: 8, fontSize: 14 },
+  statusDot: { width: 7, height: 7, borderRadius: radius.pill },
+  statusText: { ...typeScale.tag, color: color.text },
+  deleteText: { ...typeScale.rowTitle, paddingHorizontal: 8 },
   addBtn: {
     marginTop: 14,
-    backgroundColor: '#ffd45c',
-    borderRadius: 14,
+    backgroundColor: color.accent,
+    borderRadius: radius.field,
     paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
   },
-  addBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
+  addBtnText: { ...typeScale.body, fontWeight: '800' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: color.fieldFill,
     justifyContent: 'center',
     padding: 20,
   },
-  modalCard: { backgroundColor: '#161616', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', padding: 18 },
-  modalTitle: { color: '#ffd45c', fontSize: 22, fontWeight: '800' },
-  modalMeta: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 4, marginBottom: 12 },
+  modalCard: { backgroundColor: color.fieldFill, borderRadius: radius.block, borderWidth: 1, borderColor: color.line, padding: 18 },
+  modalTitle: { ...typeScale.metric, fontWeight: '800' },
+  modalMeta: { ...typeScale.caption, marginTop: 4, marginBottom: 12 },
   chips: { marginBottom: 12 },
   chip: {
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    borderRadius: 99,
+    borderColor: color.line,
+    borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     marginRight: 6,
   },
-  chipText: { color: '#ffd45c', fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
+  chipText: { ...typeScale.caption, fontWeight: '800' },
   previewCard: { marginBottom: 10 },
-  previewLine: { color: 'rgba(255,255,255,0.7)', fontSize: 13, marginBottom: 4 },
-  previewStory: { color: 'rgba(255,255,255,0.9)', fontSize: 14, lineHeight: 20 },
-  primaryBtn: { marginTop: 14, backgroundColor: '#ffd45c', borderRadius: 999, paddingVertical: 12, alignItems: 'center' },
-  primaryBtnText: { color: '#0a0a0a', fontWeight: '800' },
+  previewLine: { ...typeScale.rowMeta, marginBottom: 4 },
+  previewStory: { ...typeScale.rowTitle, lineHeight: 20 },
+  primaryBtn: { marginTop: 14, backgroundColor: color.accent, borderRadius: radius.pill, paddingVertical: 12, alignItems: 'center' },
+  primaryBtnText: { color: color.onAccent, fontWeight: '800' },
   secondaryBtn: {
     marginTop: 8,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: color.line,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  secondaryBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700' },
+  secondaryBtnText: { color: color.textOnGlass, fontWeight: '700' },
 })

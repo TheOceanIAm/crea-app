@@ -332,17 +332,12 @@ function normalizeShotRow(raw: Record<string, unknown>): ProductionShot {
   }
 }
 
-const statusStyle = (s: ShotStatus) =>
-  s === 'open'
-    ? styles.st_open
-    : s === 'rolling'
-      ? styles.st_rolling
-      : s === 'done'
-        ? styles.st_done
-        : styles.st_pick
-
-const statusTextStyle = (s: ShotStatus) =>
-  s === 'open' || s === 'rolling' ? styles.statusTxtLight : styles.statusTxtDark
+function statusDotColor(s: ShotStatus): string | null {
+  if (s === 'done') return color.good
+  if (s === 'pick') return color.pick
+  if (s === 'rolling') return color.textOnGlass
+  return null
+}
 
 type Props = {
   projectId: string
@@ -1456,7 +1451,7 @@ export function ProductionTab({
 
       {showDataLoading ? (
         <View style={styles.loadingBlock}>
-          <ActivityIndicator color="#ffd45c" />
+          <ActivityIndicator color={color.text} />
           <Text style={styles.loadingHint}>Loading shots, crew, and day data…</Text>
         </View>
       ) : null}
@@ -1465,7 +1460,7 @@ export function ProductionTab({
         <FlexibleShotList projectId={projectId} shootDay={shootDay} readOnly={usingOfflinePack}>
         <>
       {/* —— Shot list —— */}
-      <Text style={[styles.sectionHead, styles.sectionSp]}>SHOT LIST</Text>
+      <Text style={styles.featureTitle}>Shotlist</Text>
       <Text style={styles.shotListSub}>
         Scene, location, framing, action, lens, and audio — tap status to cycle (Open → Rolling → Done → Pick).
       </Text>
@@ -1495,9 +1490,9 @@ export function ProductionTab({
                 disabled={busyShot === s.id}
               >
                 {editingShotId === s.id ? (
-                  <Check size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                  <Check size={16} color={color.text} strokeWidth={ICON_STROKE} />
                 ) : (
-                  <Pencil size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                  <Pencil size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                 )}
               </TouchableOpacity>
               <TouchableOpacity
@@ -1505,14 +1500,17 @@ export function ProductionTab({
                 onPress={() => deleteShot(s)}
                 disabled={busyShot === s.id}
               >
-                <Trash2 size={16} color="#f87171" strokeWidth={ICON_STROKE} />
+                <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.statusBtn, statusStyle(s.status)]}
+                style={styles.statusBtn}
                 onPress={() => cycleStatus(s)}
                 disabled={busyShot === s.id}
               >
-                <Text style={[styles.statusBtnText, statusTextStyle(s.status)]}>{STATUS_LABEL[s.status]}</Text>
+                {statusDotColor(s.status) ? (
+                  <View style={[styles.statusDot, { backgroundColor: statusDotColor(s.status) ?? color.textOnGlass }]} />
+                ) : null}
+                <Text style={styles.statusBtnText}>{STATUS_LABEL[s.status]}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1626,7 +1624,7 @@ export function ProductionTab({
         onPress={openAddShotModal}
         disabled={!!busyShot}
       >
-        <Plus size={20} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+        <Plus size={20} color={color.onAccent} strokeWidth={ICON_STROKE} />
         <Text style={styles.addRowBtnText}>Add shot</Text>
       </TouchableOpacity>
         </>
@@ -2134,8 +2132,8 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#ffd45c',
-    borderRadius: 4,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
   },
   progressLabel: { fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16 },
   shotListSub: {
@@ -2171,34 +2169,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  shotCardIndex: { fontSize: 15, fontWeight: '800', color: '#ffd45c', letterSpacing: 0.3 },
+  shotCardIndex: { ...typeScale.rowTitle, fontWeight: '600' },
   syncedBadge: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#0a0a0a',
-    backgroundColor: '#ffd45c',
-    borderRadius: 999,
-    paddingHorizontal: 8,
+    ...typeScale.caption,
+    color: color.textOnGlass,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.gap,
     paddingVertical: 4,
     overflow: 'hidden',
   },
   editBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.45)',
-    backgroundColor: 'rgba(255,212,92,0.08)',
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
   deleteBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(248,113,113,0.35)',
-    backgroundColor: 'rgba(248,113,113,0.1)',
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2247,20 +2236,23 @@ const styles = StyleSheet.create({
     color: 'rgba(255,212,92,0.9)',
     fontWeight: '700',
   },
+  statusDot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
   statusBtn: {
     alignSelf: 'center',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: 26,
+    paddingHorizontal: space.gap,
+    borderRadius: radius.pill,
     borderWidth: 1,
+    borderColor: color.lineOnGlass,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
   },
-  statusBtnText: { fontSize: 11, fontWeight: '800' },
+  statusBtnText: { ...typeScale.tag, color: color.text },
   st_open: { backgroundColor: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.2)' },
   st_rolling: { backgroundColor: '#378ADD', borderColor: '#378ADD' },
-  st_done: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  st_pick: { backgroundColor: '#5fd68a', borderColor: '#5fd68a' },
+  st_done: { borderColor: color.good },
+  st_pick: { borderColor: color.pick },
   statusTxtDark: { color: '#0a0a0a' },
   statusTxtLight: { color: 'rgba(255,255,255,0.95)' },
   addRowBtn: {
@@ -2268,13 +2260,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#ffd45c',
-    borderRadius: 12,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
     paddingVertical: 12,
     marginTop: 12,
     marginBottom: 8,
   },
-  addRowBtnText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
+  addRowBtnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
   banner: {
     fontSize: 12,
