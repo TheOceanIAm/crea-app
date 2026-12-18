@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { CreaWordmark } from '@/components/CreaWordmark'
-
-const CREA_BLACK = '#0a0a0a'
-const CREA_YELLOW = '#ffd45c'
+import { color } from '@/lib/theme'
 
 type Pt = [number, number]
 
@@ -267,11 +265,11 @@ export function AppBootstrapLoading({ quick = false, exiting = false, onCovered,
         style={[styles.center, { opacity: motion.blobOpacity, transform: [{ scale: grow }] }]}
       >
         <Svg width={blobW} height={blobH} viewBox="0 0 400 300">
-          <Path d={blobD} fill={CREA_YELLOW} />
+          <Path d={blobD} fill={color.accent} />
         </Svg>
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.center, { opacity: motion.wordOpacity }]}>
-        <CreaWordmark width={wordmarkW} color={CREA_BLACK} />
+        <CreaWordmark width={wordmarkW} color={color.onAccent} />
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.scrim, styles.veil, { opacity: veil }]} />
       {sealed ? <View pointerEvents="none" style={styles.sealed} /> : null}
@@ -283,18 +281,18 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     overflow: 'hidden',
-    backgroundColor: CREA_BLACK,
+    backgroundColor: color.ground,
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: CREA_BLACK,
+    backgroundColor: color.ground,
   },
   veil: {
-    backgroundColor: CREA_YELLOW,
+    backgroundColor: color.accent,
   },
   sealed: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: CREA_YELLOW,
+    backgroundColor: color.accent,
   },
   center: {
     ...StyleSheet.absoluteFillObject,

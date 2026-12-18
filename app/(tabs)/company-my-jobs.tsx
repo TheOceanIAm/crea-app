@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { View, ActivityIndicator, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
+import { color } from '@/lib/theme'
 
 /**
  * Legacy route — company listings now live on the Projects tab (`/(tabs)/jobs`).
@@ -13,11 +14,11 @@ export default function CompanyMyJobsRedirectScreen() {
   }, [router])
   return (
     <View style={styles.center}>
-      <ActivityIndicator color="#ffd45c" size="large" />
+      <ActivityIndicator color={color.textOnGlass} size="large" />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
 })

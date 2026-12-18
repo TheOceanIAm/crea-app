@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { consumeInitialSupabaseAuthUrlForBootstrap } from '@/lib/authDeepLink'
 import { supabase } from '@/lib/supabase'
+import { color, space, type as typeScale } from '@/lib/theme'
 
 /** Cold-start target for `crea://auth/reset` (password reset from email). */
 export default function AuthResetEntryScreen() {
@@ -43,7 +44,7 @@ export default function AuthResetEntryScreen() {
 
   return (
     <View style={styles.wrap}>
-      <ActivityIndicator color="#ffd45c" size="large" />
+      <ActivityIndicator color={color.textOnGlass} size="large" />
       <Text style={styles.text}>{status}</Text>
     </View>
   )
@@ -52,16 +53,10 @@ export default function AuthResetEntryScreen() {
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: color.ground,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: space.screenX,
   },
-  text: {
-    marginTop: 20,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
+  text: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center', marginTop: space.section },
 })

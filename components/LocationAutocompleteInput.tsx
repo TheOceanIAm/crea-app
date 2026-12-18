@@ -9,6 +9,7 @@ import {
   type TextStyle,
   View,
 } from 'react-native'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type LocationAutocompleteInputProps = {
   value: string
@@ -93,13 +94,13 @@ export function LocationAutocompleteInput({
         }}
         onFocus={() => setOpen(true)}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.28)"
+        placeholderTextColor={color.textMuted}
       />
       {showList ? (
         <View style={styles.dropdown}>
           {loading && suggestions.length === 0 ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color="#ffd45c" size="small" />
+              <ActivityIndicator color={color.textOnGlass} size="small" />
               <Text style={styles.loadingText}>Searching locations...</Text>
             </View>
           ) : null}
@@ -124,42 +125,33 @@ export function LocationAutocompleteInput({
 
 const styles = StyleSheet.create({
   input: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    color: '#fff',
-    fontSize: 15,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
   },
   dropdown: {
-    marginTop: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#141414',
+    marginTop: space.gap,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
-    marginBottom: 16,
+    marginBottom: space.section,
   },
   loadingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    gap: space.gap,
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
   },
-  loadingText: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 12,
-  },
+  loadingText: typeScale.caption,
   item: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    justifyContent: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
   },
-  itemText: {
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 14,
-  },
+  itemText: typeScale.body,
 })

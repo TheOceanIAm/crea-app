@@ -1,5 +1,6 @@
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
-import { CreaShimmerBox, CREA_LOAD } from '@/components/CreaLoading'
+import { CreaShimmerBox } from '@/components/CreaLoading'
+import { color, radius, size, space } from '@/lib/theme'
 
 /** @deprecated Prefer CreaShimmerBox */
 export function SkeletonBox({ style }: { style?: StyleProp<ViewStyle> }) {
@@ -51,53 +52,44 @@ export function DashboardSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  listShell: { paddingTop: 4, gap: 12 },
+  listShell: { paddingTop: space.gap, gap: space.group },
   listRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: space.group,
     alignItems: 'flex-start',
-    backgroundColor: CREA_LOAD.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    borderLeftWidth: 2,
-    borderLeftColor: CREA_LOAD.accent,
-    padding: 14,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   listAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
   },
-  listTextCol: { flex: 1, gap: 8 },
-  lineLg: { height: 16, borderRadius: 6, width: '78%' },
-  lineMd: { height: 12, borderRadius: 5, width: '52%' },
-  lineSm: { height: 12, borderRadius: 5, width: '90%' },
-  lineXs: { height: 10, borderRadius: 4, width: '36%' },
+  listTextCol: { flex: 1, gap: space.gap },
+  lineLg: { height: 16, borderRadius: radius.pill, width: '78%' },
+  lineMd: { height: 12, borderRadius: radius.pill, width: '52%' },
+  lineSm: { height: 12, borderRadius: radius.pill, width: '90%' },
+  lineXs: { height: 10, borderRadius: radius.pill, width: '36%' },
 
-  dashboardRoot: { flex: 1, paddingHorizontal: 20 },
-  dashHero: { flexDirection: 'row', gap: 14, alignItems: 'flex-start', marginTop: 8 },
+  dashboardRoot: { flex: 1, paddingHorizontal: space.screenX },
+  dashHero: { flexDirection: 'row', gap: space.section, alignItems: 'flex-start', marginTop: space.gap },
   dashAvatar: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
   },
   dashStats: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 24,
+    gap: space.group,
+    marginTop: space.section,
   },
   dashStatCard: {
     flex: 1,
     minWidth: 100,
     maxWidth: 180,
-    backgroundColor: CREA_LOAD.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderLeftWidth: 2,
-    borderLeftColor: CREA_LOAD.accent,
-    padding: 14,
+    gap: space.gap,
+    paddingVertical: space.rowY,
   },
 })
