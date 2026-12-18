@@ -653,7 +653,9 @@ export default function WorkspaceProjectsScreen() {
           >
             <Text style={styles.backText}>Dashboard</Text>
           </Pressable>
-          <Text style={typeScale.screenTitle}>Projects</Text>
+          <Text style={typeScale.screenTitle} numberOfLines={1}>
+            Projects
+          </Text>
         </View>
         <View style={styles.topActions}>
           {viewerRole === 'company' ? (
@@ -892,16 +894,17 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: space.gap,
     paddingHorizontal: space.screenX,
     paddingTop: space.screenTop,
   },
-  headerText: { flex: 1, minWidth: 0 },
+  headerText: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   backRow: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   backText: { ...typeScale.rowMeta, color: color.text },
-  topActions: { flexDirection: 'row', alignItems: 'center', gap: space.gap, paddingBottom: space.gap },
+  topActions: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', gap: space.gap, paddingBottom: space.gap },
   segmentWrap: { paddingHorizontal: space.screenX, marginTop: space.section },
   sub: { ...typeScale.caption, paddingHorizontal: space.screenX, marginTop: space.rowY, marginBottom: space.gap },
   planHint: { ...typeScale.caption, paddingHorizontal: space.screenX, marginBottom: space.rowY },
