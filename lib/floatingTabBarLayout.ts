@@ -1,8 +1,10 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-/** Visual height of the floating pill (icons only, Instagram-style). */
-export const FLOATING_TAB_BAR_PILL_HEIGHT = 54
+import { size } from '@/lib/theme'
+
+/** Visual height of the floating pill (icons only). */
+export const FLOATING_TAB_BAR_PILL_HEIGHT = size.tabBar
 
 /** Gap between pill bottom and home indicator. */
 export const FLOATING_TAB_BAR_BOTTOM_GAP = 10
