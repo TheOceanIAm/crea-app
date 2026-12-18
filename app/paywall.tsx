@@ -90,20 +90,12 @@ type PlanCard = {
 const FREELANCER_PLANS: PlanCard[] = [{ key: 'pro', packageKey: RC_PACKAGE_PRO, title: 'Pro' }]
 const COMPANY_PLANS: PlanCard[] = [{ key: 'pro', packageKey: RC_PACKAGE_AGENCY, title: 'Pro' }]
 
-const GERMAN_TESTFLIGHT_NOTE =
-  'In TestFlight zeigt die App manchmal USD; beim Bezahlen gilt der Preis aus dem Apple-Dialog (z. B. 8,99 € in Deutschland).'
-
 function periodBesidePrice(cadence: 'monthly' | 'yearly'): string {
   return cadence === 'yearly' ? 'per year' : 'per month'
 }
 
 function renewsLine(cadence: 'monthly' | 'yearly'): string {
   return cadence === 'yearly' ? '1 year, renews automatically' : '1 month, renews automatically'
-}
-
-function paywallCurrencyNote(hint: string | null): string | null {
-  if (hint === GERMAN_TESTFLIGHT_NOTE) return 'TestFlight may show USD. The price in the Apple dialog applies.'
-  return hint
 }
 
 function isPurchaseCancelled(error: PurchasesError): boolean {
@@ -321,7 +313,6 @@ export default function PaywallScreen() {
   const selectedPackage = availableOptions.find((pkg) => pkg.identifier === selectedPackageId) ?? null
   const selectedPlan = planCards[0]
   const busy = !!busyPackageId
-  const currencyNote = paywallCurrencyNote(currencyHint)
   const offeredPackages = useMemo(() => {
     const rows: { pkg: PurchasesPackage; cadence: 'monthly' | 'yearly' }[] = []
     if (yearlyPackage) rows.push({ pkg: yearlyPackage, cadence: 'yearly' })
@@ -448,7 +439,7 @@ export default function PaywallScreen() {
           </>
         )}
 
-        {currencyNote ? <Text style={styles.currencyNote}>{currencyNote}</Text> : null}
+        {currencyHint ? <Text style={styles.currencyNote}>{currencyHint}</Text> : null}
 
         <Text style={styles.legal}>
           Payment will be charged to your Apple ID account at confirmation of purchase. Subscription
