@@ -38,6 +38,7 @@ import {
   type TaskAssigneeInput,
   type TaskAssigneePerson,
 } from '@/lib/productionLists'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { equipmentLineTotal, formatMoneyAmount } from '@/lib/projectInternalBudget'
 
 type DocumentPickerModule = {
@@ -137,7 +138,7 @@ function AssigneePicker({
       <TextInput
         style={styles.input}
         placeholder={people.length > 0 ? 'Or type a name' : 'Name (optional)'}
-        placeholderTextColor="rgba(255,255,255,0.25)"
+        placeholderTextColor={color.textDisabled}
         value={customName}
         onChangeText={(t) => {
           onChangeCustom(t)
@@ -274,7 +275,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -287,7 +288,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
           <TextInput
             style={styles.input}
             placeholder="Task (e.g. Confirm location access)"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textDisabled}
             value={title}
             onChangeText={setTitle}
             onSubmitEditing={() => void add()}
@@ -302,12 +303,12 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
           <TextInput
             style={styles.input}
             placeholder="Notes (optional)"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textDisabled}
             value={notes}
             onChangeText={setNotes}
           />
           <TouchableOpacity style={[styles.addBtn, busy && styles.dim]} onPress={() => void add()} disabled={busy}>
-            <Plus size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+            <Plus size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
             <Text style={styles.addBtnText}>Add task</Text>
           </TouchableOpacity>
         </View>
@@ -323,7 +324,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
             <View key={row.id} style={styles.row}>
               <TouchableOpacity style={styles.checkBtn} onPress={() => void toggle(row)} disabled={readOnly}>
                 <View style={[styles.check, row.done && styles.checkOn]}>
-                  {row.done ? <Check size={12} color="#0a0a0a" strokeWidth={ICON_STROKE} /> : null}
+                  {row.done ? <Check size={12} color={color.onAccent} strokeWidth={ICON_STROKE} /> : null}
                 </View>
               </TouchableOpacity>
               <View style={styles.rowText}>
@@ -338,7 +339,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
               </View>
               {!readOnly ? (
                 <TouchableOpacity style={styles.deleteBtn} onPress={() => remove(row)} hitSlop={8}>
-                  <Trash2 size={16} color="#f87171" strokeWidth={ICON_STROKE} />
+                  <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -546,7 +547,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -565,9 +566,9 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
             disabled={pdfBusy}
           >
             {pdfBusy ? (
-              <ActivityIndicator color="#ffd45c" />
+              <ActivityIndicator color={color.onAccent} />
             ) : (
-              <Upload size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
+              <Upload size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
             )}
             <Text style={styles.pdfBtnText}>{pdfBusy ? 'Reading PDF…' : 'Upload rental PDF'}</Text>
           </TouchableOpacity>
@@ -575,7 +576,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
           <TextInput
             style={styles.input}
             placeholder="Item (e.g. Alexa Mini)"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textDisabled}
             value={name}
             onChangeText={setName}
             onSubmitEditing={() => void add()}
@@ -584,14 +585,14 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
             <TextInput
               style={[styles.input, styles.inputFlex]}
               placeholder="Qty (optional)"
-              placeholderTextColor="rgba(255,255,255,0.25)"
+              placeholderTextColor={color.textDisabled}
               value={qty}
               onChangeText={setQty}
             />
             <TextInput
               style={[styles.input, styles.inputFlex]}
               placeholder={`Price (${currency})`}
-              placeholderTextColor="rgba(255,255,255,0.25)"
+              placeholderTextColor={color.textDisabled}
               value={priceStr}
               onChangeText={setPriceStr}
               keyboardType="decimal-pad"
@@ -600,12 +601,12 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
           <TextInput
             style={styles.input}
             placeholder="Notes (optional)"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textDisabled}
             value={notes}
             onChangeText={setNotes}
           />
           <TouchableOpacity style={[styles.addBtn, busy && styles.dim]} onPress={() => void add()} disabled={busy}>
-            <Plus size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+            <Plus size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
             <Text style={styles.addBtnText}>Add item</Text>
           </TouchableOpacity>
         </View>
@@ -620,7 +621,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
               onPress={clearList}
               disabled={clearBusy}
             >
-              <Trash2 size={14} color="#f87171" strokeWidth={ICON_STROKE} />
+              <Trash2 size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               <Text style={styles.clearAllText}>{clearBusy ? 'Clearing…' : 'Clear list'}</Text>
             </TouchableOpacity>
           ) : null}
@@ -656,7 +657,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
               </View>
               {!readOnly ? (
                 <TouchableOpacity style={styles.deleteBtn} onPress={() => remove(row)} hitSlop={8}>
-                  <Trash2 size={16} color="#f87171" strokeWidth={ICON_STROKE} />
+                  <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -671,14 +672,14 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
         <TextInput
           style={styles.input}
           placeholder="Qty"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           value={editQty}
           onChangeText={setEditQty}
         />
         <TextInput
           style={styles.input}
           placeholder={`Unit price (${currency})`}
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           value={editPrice}
           onChangeText={setEditPrice}
           keyboardType="decimal-pad"
@@ -697,25 +698,25 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
 
 const styles = StyleSheet.create({
   loading: { paddingVertical: 24, alignItems: 'center' },
-  lead: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 14 },
+  lead: { ...typeScale.rowMeta, lineHeight: 18, marginBottom: 14 },
   addCard: {
-    backgroundColor: '#111',
-    borderRadius: 14,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     padding: 12,
     gap: 8,
     marginBottom: 16,
   },
   input: {
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#0a0a0a',
-    color: '#fff',
+    borderColor: color.line,
+    backgroundColor: color.ground,
+    color: color.text,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
+    ...typeScale.rowTitle,
   },
   addBtn: {
     marginTop: 4,
@@ -723,92 +724,90 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#ffd45c',
-    borderRadius: 999,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
     paddingVertical: 10,
   },
-  addBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
+  addBtnText: { ...typeScale.rowMeta, fontWeight: '800', color: color.onAccent },
   dim: { opacity: 0.55 },
-  empty: { color: 'rgba(255,255,255,0.38)', fontSize: 13 },
+  empty: { ...typeScale.rowMeta },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  checkBtn: { paddingTop: 2 },
+  checkBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   check: {
     width: 20,
     height: 20,
-    borderRadius: 6,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
+  checkOn: { backgroundColor: color.good, borderColor: color.good },
   rowText: { flex: 1 },
-  rowTitle: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  rowTitleDone: { textDecorationLine: 'line-through', color: 'rgba(255,255,255,0.4)' },
-  qty: { color: '#ffd45c', fontWeight: '700' },
-  rowNotes: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 4, lineHeight: 16 },
+  rowTitle: { ...typeScale.body, fontWeight: '700' },
+  rowTitleDone: { textDecorationLine: 'line-through', color: color.textOnGlass },
+  qty: { color: color.text, fontWeight: '700' },
+  rowNotes: { ...typeScale.caption, marginTop: 4, lineHeight: 16 },
   periodBanner: {
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.22)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 8,
   },
   periodKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 0.8,
-    color: 'rgba(255,255,255,0.4)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 2,
   },
-  periodText: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
-  periodRow: { color: '#ffd45c', fontSize: 12, fontWeight: '600', marginTop: 4 },
-  deleteBtn: { padding: 4 },
+  periodText: { ...typeScale.rowTitle, fontWeight: '700' },
+  periodRow: { ...typeScale.caption, fontWeight: '600', marginTop: 4 },
+  deleteBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   clearAllBtn: {
     alignSelf: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 6,
+    minHeight: size.touch,
     paddingHorizontal: 4,
     marginBottom: 8,
   },
-  clearAllText: { color: '#f87171', fontWeight: '700', fontSize: 13 },
+  clearAllText: { ...typeScale.rowMeta, fontWeight: '700' },
   assigneeBlock: { gap: 8 },
   assigneeLabel: {
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
   },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
+    minHeight: size.touch,
     paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 999,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    backgroundColor: '#0f0f0f',
+    borderColor: color.line,
+    backgroundColor: color.fieldFill,
     maxWidth: '100%',
   },
-  chipOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  chipText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700' },
-  chipTextOn: { color: '#0a0a0a' },
-  assigneeLine: { color: '#ffd45c', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  assigneeLineMuted: { color: 'rgba(255,212,92,0.45)', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4 },
-  modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 14 },
+  chipOn: { backgroundColor: color.selectedFill, borderColor: color.line },
+  chipText: { ...typeScale.caption, fontWeight: '700' },
+  chipTextOn: { color: color.text },
+  assigneeLine: { ...typeScale.caption, fontWeight: '700', marginTop: 4 },
+  assigneeLineMuted: { ...typeScale.caption, fontWeight: '700', marginTop: 4 },
+  modalTitle: { ...typeScale.rowTitle, fontWeight: '800', marginBottom: 4 },
+  modalSub: { ...typeScale.rowMeta, marginBottom: 14 },
   rowInputs: { flexDirection: 'row', gap: 8 },
   inputFlex: { flex: 1, marginBottom: 0 },
   pdfBtn: {
@@ -816,12 +815,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.4)',
-    backgroundColor: 'rgba(255,212,92,0.1)',
+    borderColor: color.line,
+    backgroundColor: color.accent,
+    minHeight: size.touch,
     paddingVertical: 10,
   },
-  pdfBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
-  pdfHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
+  pdfBtnText: { ...typeScale.rowMeta, fontWeight: '800', color: color.onAccent },
+  pdfHint: { ...typeScale.caption, lineHeight: 16 },
 })
