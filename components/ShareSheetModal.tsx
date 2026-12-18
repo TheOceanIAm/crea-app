@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   composeShareText,
   copyShareText,
@@ -59,23 +60,24 @@ export function ShareSheetModal({
     else Alert.alert('Copy failed', 'Could not copy to the clipboard.')
   }
 
-  const row = (label: string, onPress: () => void, disabled?: boolean) => (
+  const row = (label: string, onPress: () => void, disabled?: boolean, accent?: boolean) => (
     <TouchableOpacity
-      style={[styles.row, disabled && styles.rowDisabled]}
+      style={[styles.row, accent && styles.rowAccent, disabled && styles.rowDisabled]}
       onPress={() => {
         if (disabled) return
         onPress()
       }}
       activeOpacity={0.75}
     >
-      <Text style={[styles.rowLabel, disabled && styles.rowLabelDisabled]}>{label}</Text>
+      <Text style={[styles.rowLabel, accent && styles.rowLabelAccent, disabled && styles.rowLabelDisabled]}>{label}</Text>
     </TouchableOpacity>
   )
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { paddingBottom: 16 + insets.bottom }]} onPress={(e) => e.stopPropagation()}>
+        <Pressable style={[styles.sheet, { paddingBottom: space.section + insets.bottom }]} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.sheetFill} pointerEvents="none" />
           <View style={styles.handle} />
           <Text style={styles.title}>{sheetTitle}</Text>
           {!hasBaseUrl ? (
@@ -93,7 +95,7 @@ export function ShareSheetModal({
           <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {row('Share…', () => {
               void shareNative({ title: sheetTitle, message: fullText })
-            })}
+            }, false, true)}
             {row('Copy link', onCopy)}
             {storyImage ? (
               <TouchableOpacity
@@ -105,7 +107,7 @@ export function ShareSheetModal({
                 activeOpacity={0.75}
               >
                 <View style={styles.storyRow}>
-                  {storyImage.busy ? <ActivityIndicator color="#ffd45c" size="small" /> : null}
+                  {storyImage.busy ? <ActivityIndicator color={color.textOnGlass} size="small" /> : null}
                   <Text style={[styles.rowLabel, storyImage.busy && styles.rowLabelDisabled]}>Story image</Text>
                 </View>
               </TouchableOpacity>
@@ -134,68 +136,60 @@ export function ShareSheetModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#141414',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    paddingTop: 10,
-    paddingHorizontal: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    paddingTop: space.group,
+    paddingHorizontal: space.screenX,
+    overflow: 'hidden',
     maxHeight: '78%',
+  },
+  sheetFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: color.fieldFill,
   },
   handle: {
     alignSelf: 'center',
     width: 40,
     height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    marginBottom: 14,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginBottom: space.section,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#ffffff',
-    marginBottom: 10,
-  },
-  warn: {
-    fontSize: 12,
-    color: 'rgba(255,212,92,0.85)',
-    lineHeight: 17,
-    marginBottom: 12,
-  },
-  mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 11 },
-  urlPreview: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    marginBottom: 12,
-    lineHeight: 17,
-  },
+  title: { ...typeScale.subScreenTitle, marginBottom: space.group },
+  warn: { ...typeScale.caption, color: color.warn, marginBottom: space.group },
+  mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
+  urlPreview: { ...typeScale.caption, marginBottom: space.group },
   scroll: { maxHeight: 320 },
   row: {
-    paddingVertical: 14,
+    paddingVertical: space.rowY,
+    minHeight: size.touch,
+    justifyContent: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: color.line,
+  },
+  rowAccent: {
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    borderBottomWidth: 0,
+    alignItems: 'center',
+    marginBottom: space.gap,
+    paddingHorizontal: space.rowY,
   },
   rowDisabled: { opacity: 0.35 },
-  rowLabel: { fontSize: 16, fontWeight: '600', color: '#ffd45c' },
-  rowLabelDisabled: { color: 'rgba(255,255,255,0.25)' },
-  storyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  hint: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.35)',
-    lineHeight: 16,
-    marginTop: 12,
-    marginBottom: 8,
-  },
+  rowLabel: { ...typeScale.rowTitle, color: color.text },
+  rowLabelAccent: { ...typeScale.button, color: color.onAccent },
+  rowLabelDisabled: { color: color.textMuted },
+  storyRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  hint: { ...typeScale.caption, marginTop: space.group, marginBottom: space.gap },
   closeBtn: {
     alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    justifyContent: 'center',
+    minHeight: size.touch,
   },
-  closeBtnText: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.75)' },
+  closeBtnText: { ...typeScale.button, color: color.text },
 })
