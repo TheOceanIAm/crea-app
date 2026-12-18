@@ -8,8 +8,8 @@ import { Platform, TextStyle, ViewStyle } from 'react-native'
 export const color = {
   ground: '#0a0a0a',
   text: '#ffffff',
-  textMuted: '#8f8f8f', // labels, meta lines on the ground
-  textOnGlass: '#b5b5b5', // labels inside the glass card
+  textMuted: '#8f8f8f', // meta on the plain ground, below the glow
+  textOnGlass: '#b5b5b5', // labels on the glow, and inside the glass card
   textDisabled: '#5c5c5c',
   line: '#262626', // hairline between list rows
   lineOnGlass: 'rgba(255,255,255,0.16)',
@@ -18,7 +18,8 @@ export const color = {
   glassFill: 'rgba(255,255,255,0.08)',
   glassBorder: 'rgba(255,255,255,0.14)',
   glassHighlight: 'rgba(255,255,255,0.10)', // 1 px inner top edge
-  fieldFill: 'rgba(255,255,255,0.06)', // inputs, chips, segmented track
+  fieldFill: 'rgba(255,255,255,0.06)', // inputs, chips
+  segmentFill: 'rgba(255,255,255,0.10)', // segmented track, visible on the glow and on the ground
   selectedFill: 'rgba(255,255,255,0.14)', // selected chip / segment
   avatarFill: 'rgba(255,255,255,0.10)',
 
@@ -82,9 +83,9 @@ export const type = {
   body: { fontFamily: font, fontSize: 16, fontWeight: '400', lineHeight: 24, color: color.text },
   button: { fontFamily: font, fontSize: 16, fontWeight: '600' },
   pillButton: { fontFamily: font, fontSize: 14, fontWeight: '600' },
-  rowMeta: { fontFamily: font, fontSize: 13, fontWeight: '400', color: color.textMuted },
-  label: { fontFamily: font, fontSize: 13, fontWeight: '500', color: color.textMuted }, // sentence case, never uppercase, no letterSpacing
-  caption: { fontFamily: font, fontSize: 12, fontWeight: '400', color: color.textMuted },
+  rowMeta: { fontFamily: font, fontSize: 13, fontWeight: '400', color: color.textOnGlass },
+  label: { fontFamily: font, fontSize: 13, fontWeight: '500', color: color.textOnGlass }, // sentence case, never uppercase, no letterSpacing
+  caption: { fontFamily: font, fontSize: 12, fontWeight: '400', color: color.textOnGlass },
   tag: { fontFamily: font, fontSize: 12, fontWeight: '500', color: color.text },
 } satisfies Record<string, TextStyle>
 
@@ -100,11 +101,11 @@ export const glassCard: ViewStyle = {
 export const blur = { card: 28, control: 20, tabBar: 72 } as const
 
 /**
- * Background glow. Two soft radial gradients in the accent colour plus a grain tile.
+ * Background glow. One soft radial gradient in the accent colour plus a grain tile.
  * Build once as <ScreenBackground glow /> with react-native-svg (RadialGradient) and
- * assets/grain-256.png tiled at 22 % opacity over the top 520 pt, fading out.
- *   glow A: centre x 8 %, y 0, radius 120 % of width x 420 pt, accent at 30 % -> 0 at 64 %
- *   glow B: centre x 100 %, y 250 pt, radius 80 % of width x 300 pt, accent at 14 % -> 0 at 70 %
+ * assets/grain-256.png tiled at 10 % opacity over the top 200 pt, fading out.
+ *   glow A: centre x 8 %, y 0, radius 120 % of width x 200 pt, accent at 16 % -> 0 at the edge
+ * Below 200 pt the background is color.ground. Header meta uses color.textOnGlass, not textMuted.
  */
 export const glowScreens = [
   'dashboard', 'workspace-projects', 'company-post-job', 'company-applications', 'talent-pool',

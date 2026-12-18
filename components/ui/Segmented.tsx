@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     gap: 2,
     padding: 3,
     borderRadius: radius.field,
-    backgroundColor: color.fieldFill,
+    backgroundColor: color.segmentFill,
   },
   item: {
     flex: 1,
@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
   idleText: {
     ...typeScale.pillButton,
     fontWeight: '500',
-    color: color.textMuted,
+    color: color.textOnGlass,
   },
 })

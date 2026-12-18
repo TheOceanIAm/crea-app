@@ -15,9 +15,9 @@ import { color } from '@/lib/theme'
 const grain = require('@/assets/grain-256.png') as number
 
 /** Glow band from the recipe on `glowScreens` in lib/theme.ts. */
-const GLOW_BAND = 520
+const GLOW_BAND = 200
 const GRAIN_TILE = 256
-const GRAIN_OPACITY = 0.22
+const GRAIN_OPACITY = 0.1
 
 type Props = {
   glow?: boolean
@@ -41,7 +41,6 @@ export function ScreenBackground({ glow = false, children, style }: Props) {
 function BackgroundGlow() {
   const reactId = useId().replace(/[^a-zA-Z0-9]/g, '')
   const glowA = `glowA${reactId}`
-  const glowB = `glowB${reactId}`
   const grainId = `grain${reactId}`
   const fadeId = `fade${reactId}`
   const maskId = `mask${reactId}`
@@ -66,24 +65,11 @@ function BackgroundGlow() {
               fx={width * 0.08}
               fy={0}
               rx={width * 1.2}
-              ry={420}
+              ry={GLOW_BAND}
               gradientUnits="userSpaceOnUse"
             >
-              <Stop offset="0%" stopColor={color.accent} stopOpacity={0.3} />
-              <Stop offset="64%" stopColor={color.accent} stopOpacity={0} />
-            </RadialGradient>
-            <RadialGradient
-              id={glowB}
-              cx={width}
-              cy={250}
-              fx={width}
-              fy={250}
-              rx={width * 0.8}
-              ry={300}
-              gradientUnits="userSpaceOnUse"
-            >
-              <Stop offset="0%" stopColor={color.accent} stopOpacity={0.14} />
-              <Stop offset="70%" stopColor={color.accent} stopOpacity={0} />
+              <Stop offset="0%" stopColor={color.accent} stopOpacity={0.16} />
+              <Stop offset="100%" stopColor={color.accent} stopOpacity={0} />
             </RadialGradient>
             <Pattern
               id={grainId}
@@ -110,7 +96,6 @@ function BackgroundGlow() {
             </Mask>
           </Defs>
           <Rect width={width} height={GLOW_BAND} fill={svgRef(glowA)} />
-          <Rect width={width} height={GLOW_BAND} fill={svgRef(glowB)} />
           <Rect
             width={width}
             height={GLOW_BAND}
