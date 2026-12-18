@@ -60,6 +60,14 @@ export const space = {
   gap: 8,
 } as const
 
+/** Inner rhythm of a main card hero. Screens use CardHero instead of these numbers. */
+export const heroRhythm = {
+  afterKicker: space.gap, // 8
+  afterValue: 14,
+  support: 6,
+  beforeBar: 10,
+} as const
+
 export const size = {
   touch: 44,
   button: 50,
@@ -77,9 +85,9 @@ const tnum: TextStyle = { fontVariant: ['tabular-nums'] }
 export const type = {
   screenTitle: { fontFamily: font, fontSize: 28, fontWeight: '600', letterSpacing: -0.84, color: color.text },
   subScreenTitle: { fontFamily: font, fontSize: 20, fontWeight: '600', letterSpacing: -0.4, color: color.text },
-  hero: { fontFamily: font, fontSize: 30, fontWeight: '600', lineHeight: 32, letterSpacing: -1.05, color: color.text, ...tnum },
-  heroLarge: { fontFamily: font, fontSize: 40, fontWeight: '600', lineHeight: 42, letterSpacing: -1.4, color: color.text, ...tnum },
-  heroTime: { fontFamily: font, fontSize: 56, fontWeight: '600', lineHeight: 56, letterSpacing: -1.96, color: color.text, ...tnum },
+  hero: { fontFamily: font, fontSize: 30, fontWeight: '600', lineHeight: 36, letterSpacing: -1.05, color: color.text, ...tnum },
+  heroLarge: { fontFamily: font, fontSize: 40, fontWeight: '600', lineHeight: 46, letterSpacing: -1.4, color: color.text, ...tnum },
+  heroTime: { fontFamily: font, fontSize: 56, fontWeight: '600', lineHeight: 62, letterSpacing: -1.96, color: color.text, ...tnum },
   indexRow: { fontFamily: font, fontSize: 24, fontWeight: '600', letterSpacing: -0.72, color: color.text },
   metric: { fontFamily: font, fontSize: 21, fontWeight: '600', letterSpacing: -0.42, color: color.text, ...tnum },
   rowTitle: { fontFamily: font, fontSize: 16, fontWeight: '500', color: color.text },
