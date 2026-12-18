@@ -3,11 +3,8 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   RefreshControl,
-  TextInput,
   Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,8 +13,16 @@ import { useFocusEffect } from '@react-navigation/native'
 import { supabase } from '@/lib/supabase'
 import { PreviousScreenButton } from '@/components/PreviousScreenButton'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { Button } from '@/components/ui/Button'
+import { Field } from '@/components/ui/Field'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ListRow } from '@/components/ui/ListRow'
+import { MetricRow } from '@/components/ui/MetricRow'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { Segmented } from '@/components/ui/Segmented'
+import { StatusTag } from '@/components/ui/StatusTag'
 import { formatDate, invoiceStatusLabel, money, statusVariant } from '@/lib/invoiceFormatting'
-import { invoiceBadgeStyles, statusBadgeFor } from '@/lib/invoiceStyles'
+import { color, space, type as typeScale } from '@/lib/theme'
 import {
   cacheInvoicesList,
   hydrateInvoicesListFromDisk,
@@ -97,6 +102,16 @@ function readInitialInvoices() {
     invoicingAllowed: cached.invoicingAllowed,
     readyToInvoice: cached.readyToInvoice,
   }
+}
+
+function invoiceStatusTone(status: string): {
+  tone: 'good' | 'warn' | 'neutral'
+  dotColor?: string
+} {
+  const variant = statusVariant(status)
+  if (variant === 'paid') return { tone: 'good' }
+  if (variant === 'overdue') return { tone: 'warn' }
+  return { tone: 'neutral', dotColor: color.textOnGlass }
 }
 
 function timeAgo(str: string) {
@@ -348,224 +363,161 @@ export default function InvoicesListScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <PreviousScreenButton always />
-        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-          <ScreenListSkeleton rows={6} />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <PreviousScreenButton always />
+          <View style={styles.loadingPad}>
+            <ScreenListSkeleton rows={6} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (perspective === 'freelancer' && !invoicingAllowed) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <PreviousScreenButton always />
-        <View style={styles.upgradeCenter}>
-          <Text style={styles.upgradeTitle}>Invoicing is a Pro feature</Text>
-          <Text style={styles.upgradeSub}>
-            Upgrade to Pro to track earnings and see when completed projects are ready to invoice on creaservices.de.
-          </Text>
-          <TouchableOpacity
-            style={styles.upgradeBtn}
-            activeOpacity={0.85}
-            onPress={() => router.push('/paywall')}
-          >
-            <Text style={styles.upgradeBtnText}>Upgrade to Pro</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <PreviousScreenButton always />
+          <View style={styles.upgradeCenter}>
+            <Text style={styles.upgradeTitle}>Invoicing is a Pro feature</Text>
+            <Text style={styles.upgradeSub}>
+              Upgrade to Pro to track earnings and see when completed projects are ready to invoice on creaservices.de.
+            </Text>
+            <Button label="Upgrade to Pro" onPress={() => router.push('/paywall')} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <PreviousScreenButton always />
+  const paidCount = rows.filter((r) => String(r.status).toLowerCase() === 'paid').length
+  const pendingCount = rows.filter((r) => String(r.status).toLowerCase() === 'pending').length
+  const overdueCount = rows.filter((r) => String(r.status).toLowerCase() === 'overdue').length
 
-      <View style={styles.headerRow}>
-        <View style={styles.titleBlock}>
-          <Text style={styles.title}>Finance</Text>
-          <Text style={styles.titleSub}>Invoices and budget</Text>
-        </View>
-        <View style={styles.headerRight}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>
-              {rows.length + readyToInvoice.length} {rows.length + readyToInvoice.length === 1 ? 'item' : 'items'}
-            </Text>
-          </View>
-        </View>
+  return (
+    <ScreenBackground glow>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.header}>
+        <PreviousScreenButton always />
+        <Text style={styles.title}>Finance</Text>
       </View>
 
-      <View style={styles.segmentRow}>
-        {([
-          ['invoices', 'Invoices'],
-          ['budget', 'Budget'],
-        ] as const).map(([key, label]) => {
-          const active = segment === key
-          return (
-            <TouchableOpacity
-              key={key}
-              style={[styles.segmentBtn, active && styles.segmentBtnActive]}
-              onPress={() => setSegment(key)}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
-            </TouchableOpacity>
-          )
-        })}
+      <View style={styles.segmentWrap}>
+        <Segmented
+          options={[
+            { value: 'invoices', label: 'Invoices' },
+            { value: 'budget', label: 'Budget' },
+          ]}
+          value={segment}
+          onChange={(value) => {
+            if (value === 'invoices' || value === 'budget') setSegment(value)
+          }}
+        />
       </View>
 
       <FlatList
-        style={{ flex: 1, marginBottom: tabBarInset + 12 }}
+        style={[styles.listFlex, { marginBottom: tabBarInset }]}
         data={segment === 'invoices' ? rows : []}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            {segment === 'invoices' && perspective ? (
-              <Text style={styles.hint}>
-                {perspective === 'company'
-                  ? 'Who sent it, the role, and the amount.'
-                  : 'Invoices you have sent.'}
-              </Text>
-            ) : null}
             {segment === 'budget' && showBudgetOverview && budgetOverview ? (
-              <View style={styles.pillStack}>
-                {(perspective === 'company'
-                  ? [
-                      {
-                        label: 'Total paid',
-                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'paid').length} invoices`,
-                        value: money(budgetOverview.paidInvoices, budgetOverview.currency),
-                        bg: 'rgba(0,223,111,0.14)',
-                        color: '#00df6f',
-                      },
-                      {
-                        label: 'Pending',
-                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} invoices`,
-                        value: money(budgetOverview.pendingCosts, budgetOverview.currency),
-                        bg: 'rgba(255,212,92,0.14)',
-                        color: '#ffd45c',
-                      },
-                      {
-                        label: 'Overdue',
-                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'overdue').length} invoices`,
-                        value: money(budgetOverview.overdueCosts, budgetOverview.currency),
-                        bg: 'rgba(255,107,107,0.14)',
-                        color: '#ff6b6b',
-                      },
-                      {
-                        label: 'Est. active',
-                        meta: `${budgetOverview.projects} open jobs`,
-                        value: money(budgetOverview.activeProjectCosts, budgetOverview.currency),
-                        bg: 'rgba(155,157,255,0.16)',
-                        color: '#9b9dff',
-                      },
-                    ]
-                  : [
-                      {
-                        label: 'Earned',
-                        meta: `${new Date().getFullYear()} · paid`,
-                        value: money(budgetOverview.paidInvoices, budgetOverview.currency),
-                        bg: 'rgba(0,223,111,0.14)',
-                        color: '#00df6f',
-                      },
-                      {
-                        label: 'Pending',
-                        meta: `${rows.filter((r) => String(r.status).toLowerCase() === 'pending').length} open`,
-                        value: money(budgetOverview.pendingCosts, budgetOverview.currency),
-                        bg: 'rgba(255,212,92,0.14)',
-                        color: '#ffd45c',
-                      },
-                    ]
-                ).map((pill) => (
-                  <View key={pill.label} style={[styles.budgetPill, { backgroundColor: pill.bg }]}>
-                    <View style={styles.kpiStatLeft}>
-                      <Text style={[styles.budgetPillLabel, { color: pill.color }]}>{pill.label}</Text>
-                      <Text style={styles.budgetPillMeta}>{pill.meta}</Text>
-                    </View>
-                    <Text style={[styles.budgetPillValue, { color: pill.color }]}>{pill.value}</Text>
-                  </View>
-                ))}
-              </View>
+              <GlassCard>
+                <View style={styles.budgetCard}>
+                  <Text style={typeScale.caption}>
+                    {perspective === 'company'
+                      ? `Total paid · ${paidCount}`
+                      : `Earned · ${new Date().getFullYear()}`}
+                  </Text>
+                  <Text style={typeScale.hero}>
+                    {money(budgetOverview.paidInvoices, budgetOverview.currency)}
+                  </Text>
+                  <MetricRow
+                    items={
+                      perspective === 'company'
+                        ? [
+                            {
+                              value: money(budgetOverview.pendingCosts, budgetOverview.currency),
+                              label: `Pending · ${pendingCount}`,
+                            },
+                            {
+                              value: money(budgetOverview.overdueCosts, budgetOverview.currency),
+                              label: `Overdue · ${overdueCount}`,
+                            },
+                            {
+                              value: money(budgetOverview.activeProjectCosts, budgetOverview.currency),
+                              label: `Est. active · ${budgetOverview.projects}`,
+                            },
+                          ]
+                        : [
+                            {
+                              value: money(budgetOverview.pendingCosts, budgetOverview.currency),
+                              label: `Pending · ${pendingCount}`,
+                            },
+                          ]
+                    }
+                  />
+                </View>
+              </GlassCard>
             ) : null}
             {segment === 'invoices' && perspective === 'freelancer' && readyToInvoice.length > 0 ? (
-              <View style={styles.readyListWrap}>
-                {readyToInvoice.map((r) => (
-                  <View key={r.jobId} style={[styles.readyAlertCard, styles.readyAlertCardActive]}>
-                    <View style={styles.readyKickerRow}>
-                      <Text style={styles.readyKicker}>Ready to invoice</Text>
-                      <Text style={styles.readyTime}>{timeAgo(r.completedAt)}</Text>
-                    </View>
-                    <Text style={styles.readyCardTitle} numberOfLines={2}>
-                      {r.title}
-                    </Text>
-                    <Text style={styles.readyCardBody}>Project completed — you can send an invoice.</Text>
-                  </View>
+              <View style={styles.readyBlock}>
+                <Text style={styles.sectionLabel}>Ready to invoice</Text>
+                {readyToInvoice.map((r, index) => (
+                  <ListRow
+                    key={r.jobId}
+                    title={r.title}
+                    meta={`${timeAgo(r.completedAt)} · Project completed, you can send an invoice.`}
+                    divider={index < readyToInvoice.length - 1}
+                  />
                 ))}
               </View>
             ) : null}
             {segment === 'budget' && perspective === 'company' ? (
               <View style={styles.annualBudgetBlock}>
-                <TouchableOpacity
-                  style={styles.annualBudgetPill}
-                  activeOpacity={0.75}
-                  onPress={() => setAnnualBudgetOpen((open) => !open)}
-                >
-                  <View style={styles.kpiStatLeft}>
-                    <Text style={styles.annualBudgetTitle}>Annual budget</Text>
-                    <Text style={styles.annualBudgetSub}>
-                      {annualBudgetAmount.trim() ? annualBudgetYear : 'Not set'}
-                    </Text>
-                  </View>
-                  <Text style={styles.annualBudgetValue}>
-                    {annualBudgetAmount.trim()
+                <ListRow
+                  title="Annual budget"
+                  meta={annualBudgetAmount.trim() ? annualBudgetYear : 'Not set'}
+                  value={
+                    annualBudgetAmount.trim()
                       ? `${annualBudgetAmount.trim()} ${annualBudgetCurrency}`
-                      : '+'}
-                  </Text>
-                </TouchableOpacity>
+                      : '+'
+                  }
+                  onPress={() => setAnnualBudgetOpen((open) => !open)}
+                  divider={false}
+                />
                 {annualBudgetOpen ? (
-                  <>
-                <Text style={[styles.fieldLabel, styles.fieldLabelOpen]}>Year</Text>
-                <TextInput
-                  style={styles.input}
-                  value={annualBudgetYear}
-                  onChangeText={setAnnualBudgetYear}
-                  placeholder="2026"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
-                  keyboardType="number-pad"
-                />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Currency</Text>
-                <TextInput
-                  style={styles.input}
-                  value={annualBudgetCurrency}
-                  onChangeText={setAnnualBudgetCurrency}
-                  placeholder="EUR"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
-                  autoCapitalize="characters"
-                />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Amount</Text>
-                <TextInput
-                  style={styles.input}
-                  value={annualBudgetAmount}
-                  onChangeText={setAnnualBudgetAmount}
-                  placeholder="e.g. 500000"
-                  placeholderTextColor="rgba(255,255,255,0.28)"
-                  keyboardType="decimal-pad"
-                />
-                <TouchableOpacity
-                  style={[styles.saveAnnualBudgetBtn, savingAnnualBudget && styles.btnDisabled]}
-                  onPress={saveAnnualBudget}
-                  disabled={savingAnnualBudget}
-                >
-                  {savingAnnualBudget ? (
-                    <ActivityIndicator color="#0a0a0a" />
-                  ) : (
-                    <Text style={styles.saveAnnualBudgetText}>Save annual budget</Text>
-                  )}
-                </TouchableOpacity>
-                  </>
+                  <View style={styles.annualFields}>
+                    <Field
+                      label="Year"
+                      value={annualBudgetYear}
+                      onChangeText={setAnnualBudgetYear}
+                      placeholder="2026"
+                      keyboardType="number-pad"
+                    />
+                    <Field
+                      label="Currency"
+                      value={annualBudgetCurrency}
+                      onChangeText={setAnnualBudgetCurrency}
+                      placeholder="EUR"
+                      autoCapitalize="characters"
+                    />
+                    <Field
+                      label="Amount"
+                      value={annualBudgetAmount}
+                      onChangeText={setAnnualBudgetAmount}
+                      placeholder="e.g. 500000"
+                      keyboardType="decimal-pad"
+                    />
+                    <Button
+                      label={savingAnnualBudget ? 'Saving…' : 'Save annual budget'}
+                      onPress={saveAnnualBudget}
+                      disabled={savingAnnualBudget}
+                    />
+                  </View>
                 ) : null}
               </View>
             ) : null}
@@ -579,36 +531,27 @@ export default function InvoicesListScreen() {
           </>
         }
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffd45c" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text} />
         }
-        renderItem={({ item }) => {
-          const sb = statusBadgeFor(statusVariant(item.status))
+        renderItem={({ item, index }) => {
+          const tone = invoiceStatusTone(item.status)
           const partyId = perspective === 'company' ? item.freelancer_id : item.company_id
           const partyName = (partyId && parties[partyId]) || 'Invoice'
           const project = item.invoice_project_title || item.title || ''
+          const roleLine = `${invoiceRole(item)}${project ? ` · ${project}` : ''}`
           return (
-            <TouchableOpacity
-              style={styles.card}
-              activeOpacity={0.7}
+            <ListRow
+              title={partyName}
+              meta={`${roleLine}\nDue ${formatDate(item.due_date)}`}
               onPress={() => router.push(`/(tabs)/invoices/${item.id}`)}
-            >
-              <View style={styles.cardTop}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.invoiceTitle} numberOfLines={1}>
-                    {partyName}
-                  </Text>
-                  <Text style={styles.partyMeta} numberOfLines={1}>
-                    {invoiceRole(item)}
-                    {project ? ` · ${project}` : ''}
-                  </Text>
+              divider={index < rows.length - 1}
+              trailing={
+                <View style={styles.rowTrail}>
+                  <Text style={styles.amount}>{money(item.amount, item.currency)}</Text>
+                  <StatusTag label={invoiceStatusLabel(item.status)} tone={tone.tone} dotColor={tone.dotColor} />
                 </View>
-                <View style={[styles.statusBadge, sb.wrap]}>
-                  <Text style={[invoiceBadgeStyles.statusText, sb.text]}>{invoiceStatusLabel(item.status)}</Text>
-                </View>
-              </View>
-              <Text style={styles.amount}>{money(item.amount, item.currency)}</Text>
-              <Text style={styles.meta}>Due {formatDate(item.due_date)}</Text>
-            </TouchableOpacity>
+              }
+            />
           )
         }}
         ListEmptyComponent={
@@ -629,353 +572,44 @@ export default function InvoicesListScreen() {
         }
       />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  loadingPad: { paddingHorizontal: space.screenX, paddingTop: space.group },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    paddingRight: space.screenX,
+  },
+  title: { ...typeScale.subScreenTitle, flex: 1 },
+  segmentWrap: { paddingHorizontal: space.screenX, marginTop: space.section },
+  listFlex: { flex: 1 },
+  list: { paddingHorizontal: space.screenX, paddingTop: space.section, paddingBottom: space.sectionBreak },
+  budgetCard: { gap: space.group },
+  readyBlock: { marginTop: space.section },
+  sectionLabel: { ...typeScale.label },
+  annualBudgetBlock: { marginTop: space.sectionBreak },
+  annualFields: { gap: space.group, marginTop: space.group },
+  rowTrail: { alignItems: 'flex-end', gap: space.gap },
+  amount: { ...typeScale.button, color: color.text },
+  errorBox: { marginTop: space.section, gap: space.gap },
+  errorTitle: { ...typeScale.rowTitle, color: color.warn },
+  errorText: { ...typeScale.body },
+  errorHint: { ...typeScale.caption },
+  emptyWrap: { paddingVertical: space.sectionBreak, gap: space.gap },
+  emptyText: { ...typeScale.rowTitle },
+  emptySub: { ...typeScale.caption },
   upgradeCenter: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingBottom: 48,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.sectionBreak,
+    gap: space.group,
   },
-  upgradeTitle: { fontSize: 20, fontWeight: '800', color: '#fff', marginBottom: 10 },
-  upgradeSub: { fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 21, marginBottom: 20 },
-  upgradeBtn: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#ffd45c',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  upgradeBtnText: { fontSize: 14, fontWeight: '800', color: '#0a0a0a' },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-  },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  titleBlock: { flex: 1, minWidth: 0 },
-  title: { fontSize: 28, fontWeight: '900', color: '#ffffff', letterSpacing: 1 },
-  segmentRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginHorizontal: 20,
-    marginBottom: 12,
-    padding: 4,
-    borderRadius: 14,
-    backgroundColor: '#141414',
-  },
-  segmentBtn: { flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: 'center' },
-  segmentBtnActive: { backgroundColor: '#ffd45c' },
-  segmentText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  segmentTextActive: { color: '#0a0a0a' },
-  partyMeta: { marginTop: 4, fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  titleSub: {
-    marginTop: 4,
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.38)',
-  },
-  badge: { backgroundColor: 'rgba(255,212,92,0.12)', borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
-  newBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 100,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  newBtnText: { color: '#0a0a0a', fontSize: 12, fontWeight: '800' },
-  badgeText: { color: '#ffd45c', fontSize: 11, fontWeight: '700' },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', paddingHorizontal: 20, marginBottom: 16 },
-  readyListWrap: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-  },
-  readyAlertCard: {
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
-    padding: 12,
-    marginBottom: 10,
-  },
-  readyAlertCardActive: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,212,92,0.15)',
-  },
-  readyKickerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  readyKicker: { color: '#ffd45c', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  readyTime: { color: 'rgba(255,255,255,0.35)', fontSize: 11 },
-  readyCardTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 4 },
-  readyCardBody: { color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 17 },
-  overviewCard: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#0f0f10',
-  },
-  overviewTitleCompany: {
-    color: '#ffd45c',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  overviewSubCompany: { color: 'rgba(255,255,255,0.42)', fontSize: 12, marginBottom: 12, lineHeight: 17 },
-  overviewTitleFreelancer: {
-    color: '#ffd45c',
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  overviewSubFreelancer: { color: 'rgba(255,255,255,0.38)', fontSize: 12, marginBottom: 12, lineHeight: 17 },
-  earningsSimpleCard: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
-    overflow: 'hidden',
-  },
-  earningsSimpleCol: {
-    flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    alignItems: 'flex-start',
-  },
-  earningsSimpleDivider: {
-    width: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    marginVertical: 12,
-  },
-  earningsSimpleLabel: {
-    color: 'rgba(255,255,255,0.42)',
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
-  earningsSimpleAmount: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#fff',
-  },
-  earningsSimpleEarned: { color: '#00df6f' },
-  earningsSimplePending: { color: '#ffd45c' },
-  earningsSimpleMeta: {
-    marginTop: 4,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.32)',
-  },
-  sectionLabel: {
-    marginHorizontal: 20,
-    marginBottom: 10,
-    color: 'rgba(255,255,255,0.38)',
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-  },
-  kpiStackCompany: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#121214',
-    marginBottom: 12,
-    overflow: 'hidden',
-  },
-  kpiStackFreelancer: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#121214',
-    marginBottom: 12,
-    overflow: 'hidden',
-  },
-  kpiStatRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-  },
-  kpiStatRowCompany: { paddingVertical: 11 },
-  kpiStatRowLast: { borderBottomWidth: 0 },
-  kpiRowAccentPaid: { borderLeftWidth: 3, borderLeftColor: 'rgba(0,230,120,0.5)' },
-  kpiRowAccentPending: { borderLeftWidth: 3, borderLeftColor: 'rgba(255,212,92,0.45)' },
-  kpiRowAccentOverdue: { borderLeftWidth: 3, borderLeftColor: 'rgba(255,90,90,0.5)' },
-  kpiRowAccentActive: { borderLeftWidth: 3, borderLeftColor: 'rgba(120,120,255,0.45)' },
-  kpiStatLeft: { flex: 1, minWidth: 0 },
-  kpiStatLabel: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-  },
-  kpiStatMeta: { color: 'rgba(255,255,255,0.32)', fontSize: 11, marginTop: 3 },
-  kpiStatValue: { fontSize: 17, fontWeight: '800', color: 'rgba(255,255,255,0.88)' },
-  kpiStatValueEarned: { color: '#00df6f' },
-  kpiStatValuePaid: { color: '#00df6f' },
-  kpiStatValuePendingMuted: { color: '#ffd45c' },
-  kpiStatValueOverdue: { color: '#ff6b6b' },
-  kpiStatValueActive: { color: '#9b9dff' },
-  legendBar: { height: 14, borderRadius: 8, backgroundColor: '#1a1a1b', marginBottom: 10 },
-  legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 12 },
-  legendItem: { color: 'rgba(255,255,255,0.42)', fontSize: 10 },
-  monthlyCard: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#121214',
-    padding: 12,
-    marginBottom: 12,
-  },
-  monthlyTitle: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1.1,
-    marginBottom: 10,
-  },
-  monthsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 10,
-    columnGap: 6,
-    justifyContent: 'space-between',
-  },
-  monthCell: { width: '23%', maxWidth: 72, alignItems: 'center', gap: 5 },
-  monthBar: { width: '100%', maxWidth: 28, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)' },
-  monthLabel: { color: 'rgba(255,255,255,0.3)', fontSize: 9, fontWeight: '700' },
-  historyHeaderFreelancer: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 8,
-    paddingTop: 4,
-  },
-  historyTitle: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-  },
-  historyCta: { color: '#ffd45c', fontSize: 12, fontWeight: '600' },
-  yearBudgetWrap: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 12,
-  },
-  overviewLabel: { color: 'rgba(255,255,255,0.55)', fontSize: 12, marginBottom: 4 },
-  yearBudgetValue: { fontSize: 16, fontWeight: '800', color: '#ffffff', marginBottom: 6 },
-  overviewMeta: { color: 'rgba(255,255,255,0.55)', fontSize: 12 },
-  errorBox: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,80,80,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,80,80,0.25)',
-  },
-  errorTitle: { color: '#ff8888', fontWeight: '700', marginBottom: 6 },
-  errorText: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginBottom: 8 },
-  errorHint: { color: 'rgba(255,255,255,0.35)', fontSize: 11, lineHeight: 16 },
-  list: { paddingHorizontal: 20, paddingBottom: 160, gap: 10 },
-  card: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
-  invoiceTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#ffffff' },
-  versionTag: {
-    marginRight: 8,
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,212,92,0.85)',
-  },
-  statusBadge: { borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
-  amount: { fontSize: 22, fontWeight: '800', color: '#ffd45c', marginBottom: 8 },
-  metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  meta: { fontSize: 12, color: 'rgba(255,255,255,0.3)' },
-  emptyWrap: { paddingTop: 48, paddingHorizontal: 12, alignItems: 'center' },
-  emptyText: { color: 'rgba(255,255,255,0.45)', fontSize: 16, fontWeight: '600', marginBottom: 8 },
-  emptySub: { color: 'rgba(255,255,255,0.25)', fontSize: 13, textAlign: 'center', lineHeight: 18 },
-  pillStack: { gap: 10, marginBottom: 14 },
-  budgetPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-  },
-  budgetPillLabel: { fontSize: 15, fontWeight: '800' },
-  budgetPillMeta: { marginTop: 2, fontSize: 12, color: 'rgba(255,255,255,0.55)' },
-  budgetPillValue: { fontSize: 16, fontWeight: '800' },
-  annualBudgetBlock: { gap: 12, marginBottom: 16 },
-  annualBudgetPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  annualBudgetTitle: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.78)' },
-  annualBudgetSub: { marginTop: 2, fontSize: 12, color: 'rgba(255,255,255,0.45)' },
-  annualBudgetValue: { fontSize: 16, fontWeight: '800', color: 'rgba(255,255,255,0.88)' },
-  fieldLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
-  fieldLabelOpen: { marginTop: 16 },
-  fieldLabelSpaced: { marginTop: 12 },
-  input: {
-    backgroundColor: '#0a0a0a',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#ffffff',
-    fontSize: 15,
-  },
-  saveAnnualBudgetBtn: {
-    marginTop: 14,
-    borderRadius: 100,
-    paddingVertical: 14,
-    alignItems: 'center',
-    backgroundColor: '#ffd45c',
-  },
-  btnDisabled: { opacity: 0.45 },
-  saveAnnualBudgetText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },
+  upgradeTitle: { ...typeScale.subScreenTitle },
+  upgradeSub: { ...typeScale.caption },
 })
