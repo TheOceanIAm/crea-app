@@ -150,6 +150,8 @@ export function BookFreelancerModal({
           pointerEvents="box-none"
         >
           <View style={styles.card}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -164,7 +166,7 @@ export function BookFreelancerModal({
               </View>
             )}
             <View style={styles.headerTextCol}>
-              <Text style={styles.kicker}>BOOK FREELANCER</Text>
+              <Text style={styles.kicker}>Book freelancer</Text>
               <Text style={styles.nameSub}>{freelancerName.trim() || 'Freelancer'}</Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={14} accessibilityLabel="Close">
@@ -175,12 +177,12 @@ export function BookFreelancerModal({
           <View style={styles.dateBox}>
             <View style={styles.dateRow}>
               <View style={styles.dateCol}>
-                <Text style={styles.fromToLbl}>FROM</Text>
+                <Text style={styles.fromToLbl}>From</Text>
                 <Text style={styles.dateBig}>{fromIso ? formatBookingCaps(fromIso) : '—'}</Text>
               </View>
               <Text style={styles.arrow}>→</Text>
               <View style={styles.dateCol}>
-                <Text style={styles.fromToLbl}>TO</Text>
+                <Text style={styles.fromToLbl}>To</Text>
                 <Text style={styles.dateBig}>{toIso ? formatBookingCaps(toIso) : '—'}</Text>
               </View>
             </View>
@@ -196,10 +198,10 @@ export function BookFreelancerModal({
             ) : null}
           </View>
 
-          <Text style={styles.fieldLbl}>PROJECT</Text>
+          <Text style={styles.fieldLbl}>Project</Text>
           {loading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color={color.text} />
+              <ActivityIndicator color={color.textOnGlass} />
             </View>
           ) : targets.length === 0 ? (
             <View style={styles.emptyProj}>
@@ -245,7 +247,7 @@ export function BookFreelancerModal({
             </>
           )}
 
-          <Text style={styles.fieldLbl}>MESSAGE</Text>
+          <Text style={styles.fieldLbl}>Message</Text>
           <TextInput
             style={styles.messageInput}
             multiline
@@ -283,18 +285,25 @@ export function BookFreelancerModal({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.ground },
-  backdropHit: { ...StyleSheet.absoluteFillObject },
-  centerBox: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX },
+  root: { flex: 1 },
+  backdropHit: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)' },
+  centerBox: { flex: 1, justifyContent: 'flex-end' },
   card: {
     backgroundColor: color.ground,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: color.line,
-    maxWidth: 420,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     width: '100%',
-    alignSelf: 'center',
     maxHeight: '88%',
+    overflow: 'hidden',
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
   cardScroll: { padding: space.cardPad, paddingBottom: space.section },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.rowY, marginBottom: space.section },
