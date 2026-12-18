@@ -14,7 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ChevronDown, ChevronLeft, ImageDown, Share2 } from 'lucide-react-native'
+import { IconButton } from '@/components/ui/IconButton'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { ProjectWorkspaceSearch } from '@/components/project/ProjectWorkspaceSearch'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { useJobStoryShare } from '@/components/JobStoryExporter'
 import { jobShareUrl } from '@/lib/shareLinks'
@@ -24,7 +27,7 @@ import { supabase } from '@/lib/supabase'
 import { ensureSoloWorkspaceProjectRow } from '@/lib/ensureSoloWorkspaceProject'
 import { ensureMarketplaceJobWorkspaceRow } from '@/lib/ensureMarketplaceJobWorkspace'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { ProjectMilestonesTab } from '@/components/project/ProjectMilestonesTab'
 import { ProjectMessagesTab } from '@/components/project/ProjectMessagesTab'
 import { ProjectBudgetTab } from '@/components/project/ProjectBudgetTab'
@@ -1029,35 +1032,35 @@ export default function ProjectWorkspaceScreen() {
 
   if (forbidden || (!loading && !project)) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Close</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.miss}>You don’t have access to this project.</Text>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backLabel}>Close</Text>
+          </TouchableOpacity>
+          <View style={styles.center}>
+            <Text style={styles.miss}>You don’t have access to this project.</Text>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   // Show shell as soon as we have a project (+ auth). Don't keep skeleton while API revalidates.
   if (!userId || !project) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Close</Text>
-        </TouchableOpacity>
-        <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
-          {project?.title ? (
-            <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800', marginBottom: 12 }}>
-              {project.title}
-            </Text>
-          ) : null}
-          <ScreenListSkeleton rows={6} />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backLabel}>Close</Text>
+          </TouchableOpacity>
+          <View style={styles.loadingBody}>
+            {project?.title ? <Text style={styles.loadingTitle}>{project.title}</Text> : null}
+            <ScreenListSkeleton rows={6} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -1151,6 +1154,7 @@ export default function ProjectWorkspaceScreen() {
     tab === 'files'
 
   return (
+    <ScreenBackground>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.keyboardWrap}
@@ -1166,10 +1170,11 @@ export default function ProjectWorkspaceScreen() {
           onOpenTab={setTab}
           onOpenChange={setWorkspaceSearchOpen}
           leading={
-            <TouchableOpacity style={styles.backBtn} onPress={exitProjectWorkspace}>
-              <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-              <Text style={styles.backLabel}>Back</Text>
-            </TouchableOpacity>
+            <IconButton
+              accessibilityLabel="Back"
+              onPress={exitProjectWorkspace}
+              icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
           }
           trailing={
             canShareListing ? (
@@ -1182,9 +1187,9 @@ export default function ProjectWorkspaceScreen() {
                   accessibilityLabel="Download story image"
                 >
                   {storyBusy ? (
-                    <ActivityIndicator color="#ffd45c" size="small" />
+                    <ActivityIndicator color={color.text} size="small" />
                   ) : (
-                    <ImageDown size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                    <ImageDown size={21} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -1193,7 +1198,7 @@ export default function ProjectWorkspaceScreen() {
                   hitSlop={8}
                   accessibilityLabel="Share listing"
                 >
-                  <Share2 size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                  <Share2 size={21} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
                 </TouchableOpacity>
               </>
             ) : null
@@ -1208,9 +1213,12 @@ export default function ProjectWorkspaceScreen() {
                 <TouchableOpacity
                   key={t.id}
                   onPress={() => setTab(t.id)}
-                  style={[styles.tab, active && styles.tabActive]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  style={styles.tab}
                 >
                   <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
+                  {active ? <View style={styles.tabUnderline} /> : null}
                 </TouchableOpacity>
               )
             })}
@@ -1366,7 +1374,7 @@ export default function ProjectWorkspaceScreen() {
                         <TextInput
                           style={styles.scheduleInput}
                           placeholder="Budget amount e.g. 2500"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewBudgetAmount}
                           onChangeText={setOverviewBudgetAmount}
                           autoCapitalize="none"
@@ -1376,7 +1384,7 @@ export default function ProjectWorkspaceScreen() {
                         <TextInput
                           style={styles.scheduleInput}
                           placeholder="Budget type e.g. fixed / negotiable / daily"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewBudgetType}
                           onChangeText={setOverviewBudgetType}
                           autoCapitalize="none"
@@ -1411,7 +1419,7 @@ export default function ProjectWorkspaceScreen() {
                           style={[styles.briefInput, styles.overviewContentInput]}
                           multiline
                           placeholder="Project summary"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewSummary}
                           onChangeText={setOverviewSummary}
                           onFocus={focusOverviewSummary}
@@ -1461,330 +1469,126 @@ export default function ProjectWorkspaceScreen() {
       ) : null}
       {storyHolder}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1 },
   keyboardWrap: { flex: 1 },
-  bodyWrap: { flex: 1, paddingHorizontal: 16 },
+  bodyWrap: { flex: 1, paddingHorizontal: space.screenX },
   flexFill: { flex: 1 },
   flexTabInner: { flex: 1, minHeight: 0 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12 },
-  backLabel: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-  headerActions: { flexDirection: 'row', alignItems: 'center' },
-  headerIconBtn: { paddingVertical: 8, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
-  tabScroll: { flexGrow: 0, marginBottom: 12 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  loadingBody: { paddingHorizontal: space.screenX, paddingTop: space.gap },
+  loadingTitle: { ...typeScale.subScreenTitle, marginBottom: space.rowY },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap / 2, minHeight: size.touch, paddingHorizontal: space.screenX },
+  backLabel: { ...typeScale.rowTitle, color: color.text },
+  headerIconBtn: {
+    width: 40,
+    height: size.touch,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabScroll: { flexGrow: 0 },
   tabRow: {
     flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 14,
+    gap: 24,
+    paddingHorizontal: space.screenX,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   tab: {
-    paddingHorizontal: 4,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
+    height: size.touch,
+    justifyContent: 'center',
   },
-  tabActive: {
-    backgroundColor: 'transparent',
+  tabText: { ...typeScale.rowTitle, color: color.textMuted },
+  tabTextActive: { color: color.text, fontWeight: '600' },
+  tabUnderline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 2,
+    backgroundColor: color.accent,
   },
-  tabInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tabText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.4)' },
-  tabTextActive: { color: '#ffd45c', fontWeight: '700' },
   body: { flex: 1 },
-  bodyContent: { paddingBottom: 40 },
-  jobPhaseCard: {
-    marginBottom: 20,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#141414',
-  },
-  scheduleTitle: { fontSize: 13, fontWeight: '800', color: '#fff', letterSpacing: 0.6, marginBottom: 6 },
-  scheduleSub: { fontSize: 11, color: 'rgba(255,255,255,0.38)', lineHeight: 16, marginBottom: 12 },
-  scheduleLockedHint: { fontSize: 11, color: '#ffd45c', marginBottom: 10, fontWeight: '700' },
+  bodyContent: { paddingBottom: 40, gap: space.section },
   scheduleInput: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    marginBottom: 10,
-    backgroundColor: '#0a0a0a',
+    ...typeScale.body,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    color: color.text,
+    marginBottom: space.gap,
+    backgroundColor: color.fieldFill,
   },
-  scheduleInputLocked: { opacity: 0.55 },
   scheduleSaveBtn: {
     alignSelf: 'flex-start',
-    marginTop: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#ffd45c',
+    marginTop: space.gap / 2,
+    minHeight: size.touch,
+    paddingHorizontal: space.cardPad,
+    borderRadius: radius.control,
+    backgroundColor: color.accent,
+    justifyContent: 'center',
   },
-  scheduleSaveText: { fontSize: 13, fontWeight: '700', color: '#0a0a0a' },
-  overviewEditCard: {
-    marginBottom: 20,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#141414',
-  },
+  scheduleSaveText: { ...typeScale.button, color: color.onAccent },
+  overviewEditCard: { marginBottom: space.section, gap: space.gap },
   overviewEditToggleBtn: {
     alignSelf: 'flex-start',
-    marginTop: -6,
-    marginBottom: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    backgroundColor: '#111',
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  overviewEditToggleText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-  overviewEditTitle: { fontSize: 13, fontWeight: '800', color: '#fff', letterSpacing: 0.6, marginBottom: 10 },
-  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  overviewEditToggleText: { ...typeScale.tag, color: color.text },
+  overviewEditTitle: { ...typeScale.label, marginBottom: space.gap },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginBottom: space.gap },
   statusChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#0f0f0f',
+    minHeight: 34,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  statusChipActive: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  statusChipText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700' },
-  statusChipTextActive: { color: '#0a0a0a' },
+  statusChipActive: { backgroundColor: color.selectedFill },
+  statusChipText: { ...typeScale.tag, color: color.textOnGlass },
+  statusChipTextActive: { color: color.text },
   statusChipLocked: { opacity: 0.55 },
   overviewContentInput: { minHeight: 120 },
-  statsBlock: { marginBottom: 16, zIndex: 5 },
+  statsBlock: { marginBottom: space.section, zIndex: 5 },
   statsBlockOpen: { zIndex: 20 },
-  compactRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8, marginBottom: 8 },
-  compactCard: {
-    flex: 1,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    minHeight: 58,
-  },
-  budgetCard: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  statLabel: {
-    fontSize: 9,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.1,
-    marginBottom: 2,
-    textTransform: 'uppercase',
-  },
-  statValue: { fontSize: 16, fontWeight: '800', color: '#ffd45c' },
-  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
-  statusMenuValue: { flexShrink: 1, fontSize: 15, fontWeight: '800' },
+  compactRow: { flexDirection: 'row', alignItems: 'stretch', gap: space.gap, marginBottom: space.gap },
+  compactCard: { flex: 1, minHeight: 58 },
+  budgetCard: {},
+  statLabel: { ...typeScale.caption, marginBottom: 2 },
+  statValue: { ...typeScale.rowTitle, color: color.text },
+  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap / 2, marginTop: 1 },
+  statusMenuValue: { ...typeScale.rowTitle, flexShrink: 1 },
   statusMenu: {
     alignSelf: 'flex-end',
     width: 148,
     marginTop: -2,
-    marginBottom: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#1a1a1a',
+    marginBottom: space.gap,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
   },
-  statusMenuItem: { paddingHorizontal: 10, paddingVertical: 9 },
-  statusMenuItemActive: { backgroundColor: 'rgba(255,212,92,0.12)' },
-  statusMenuItemText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
-  statusMenuItemTextActive: { color: '#ffd45c' },
-  statValueBudget: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#ffd45c',
-    lineHeight: 20,
-  },
-  statusPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 100,
-    borderWidth: 1,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  statusPillText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.2 },
-  statSub: { fontSize: 11, color: 'rgba(255,255,255,0.25)', marginTop: 4 },
-  sectionLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.5,
-    marginBottom: 12,
-    textTransform: 'uppercase',
-  },
-  toolGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
-  toolCard: {
-    width: '48%',
-    flexGrow: 1,
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    gap: 8,
-  },
-  toolCardActive: {
-    borderColor: 'rgba(255,212,92,0.55)',
-    backgroundColor: 'rgba(255,212,92,0.07)',
-  },
-  toolTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  toolSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
-  outputBox: {
-    backgroundColor: '#111',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderLeftWidth: 3,
-    borderLeftColor: '#ffd45c',
-    marginBottom: 20,
-  },
-  outputBoxHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  outputIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,212,92,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  outputBoxHeadText: { flex: 1, minWidth: 0 },
-  outputLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.3,
-    marginBottom: 2,
-    textTransform: 'uppercase',
-    fontWeight: '700',
-  },
-  outputToolName: { fontSize: 17, fontWeight: '800', color: '#fff' },
-  contextLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.5,
-    marginBottom: 10,
-  },
-  optional: { fontStyle: 'italic', letterSpacing: 0 },
-  contextCard: {
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: '#111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
-  },
+  statusMenuItem: { minHeight: size.touch, paddingHorizontal: space.rowY, justifyContent: 'center' },
+  statusMenuItemActive: { backgroundColor: color.selectedFill },
+  statusMenuItemText: { ...typeScale.rowMeta, color: color.text },
+  statusMenuItemTextActive: { color: color.text, fontWeight: '600' },
+  statValueBudget: { ...typeScale.rowTitle, color: color.text },
   briefInput: {
+    ...typeScale.body,
     minHeight: 160,
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 16,
-  },
-  briefInputInCard: {
-    marginBottom: 0,
-    backgroundColor: '#0a0a0a',
-  },
-  briefActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
-  saveBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-  },
-  saveBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700' },
-  genBtn: {
-    flex: 1,
-    minWidth: 160,
-    backgroundColor: '#ffd45c',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  genBtnText: { color: '#0a0a0a', fontWeight: '800' },
-  prodSyncCard: {
-    marginTop: 20,
-    marginBottom: 8,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderLeftWidth: 3,
-    borderLeftColor: 'rgba(255,212,92,0.9)',
-    backgroundColor: '#141414',
-  },
-  prodSyncHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
-  prodSyncIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,212,92,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  prodSyncHeadText: { flex: 1, minWidth: 0 },
-  prodSyncKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,212,92,0.9)',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  prodSyncLead: { fontSize: 15, fontWeight: '800', color: '#fff', lineHeight: 20 },
-  prodSyncSub: { fontSize: 12, color: 'rgba(255,255,255,0.42)', lineHeight: 17, marginBottom: 12 },
-  prodSyncBtn: {
-    marginTop: 4,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,212,92,0.2)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.4)',
-    alignItems: 'center',
-  },
-  prodSyncBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 14 },
-  prodSyncHint: {
-    marginTop: 10,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 17,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    padding: space.rowY,
+    color: color.text,
+    marginBottom: space.section,
   },
   btnDim: { opacity: 0.6 },
-  miss: { color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
+  miss: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
 })

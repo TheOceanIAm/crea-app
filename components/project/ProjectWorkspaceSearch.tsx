@@ -10,7 +10,8 @@ import {
   View,
 } from 'react-native'
 import { Search, X } from 'lucide-react-native'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
 import {
   searchWorkspace,
@@ -128,20 +129,20 @@ export function ProjectWorkspaceSearch({
         {leading}
         {open ? (
           <View style={styles.field}>
-            <Search size={16} color="rgba(255,255,255,0.4)" strokeWidth={ICON_STROKE} />
+            <Search size={16} color={color.textMuted} strokeWidth={ICON_STROKE_LARGE} />
             <TextInput
               ref={inputRef}
               value={query}
               onChangeText={setQuery}
               placeholder="People, files, documents, chat"
-              placeholderTextColor="rgba(255,255,255,0.28)"
+              placeholderTextColor={color.textMuted}
               style={styles.input}
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
               blurOnSubmit={false}
             />
-            {loading ? <ActivityIndicator color="#ffd45c" size="small" /> : null}
+            {loading ? <ActivityIndicator color={color.text} size="small" /> : null}
           </View>
         ) : (
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -151,7 +152,7 @@ export function ProjectWorkspaceSearch({
         <View style={styles.headerActions}>
           {open ? (
             <Pressable onPress={() => setSearchOpen(false)} hitSlop={8} accessibilityLabel="Close search">
-              <X size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+              <X size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </Pressable>
           ) : (
             <TouchableOpacity
@@ -160,7 +161,7 @@ export function ProjectWorkspaceSearch({
               hitSlop={8}
               accessibilityLabel="Search workspace"
             >
-              <Search size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+              <Search size={21} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
           )}
           {open ? null : trailing}
@@ -201,49 +202,40 @@ export function ProjectWorkspaceSearch({
 }
 
 const styles = StyleSheet.create({
-  wrap: { zIndex: 30 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 },
-  headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  wrap: { zIndex: 30, paddingHorizontal: space.screenX, paddingTop: space.gap },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
+  headerTitle: { ...typeScale.rowTitle, flex: 1, fontWeight: '600', color: color.text },
   headerActions: { flexDirection: 'row', alignItems: 'center' },
-  iconBtn: { paddingVertical: 8, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
+  iconBtn: { width: 40, height: size.touch, justifyContent: 'center', alignItems: 'center' },
   field: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#141414',
+    gap: space.gap,
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
   },
-  input: { flex: 1, color: '#fff', fontSize: 15, paddingVertical: 0 },
+  input: { ...typeScale.body, flex: 1, color: color.text, paddingVertical: 0 },
   dropdown: {
-    marginHorizontal: 12,
-    marginBottom: 6,
+    marginTop: space.gap,
     maxHeight: 320,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#161616',
+    borderRadius: radius.block,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
   },
   dropdownScroll: { maxHeight: 320 },
-  empty: { color: 'rgba(255,255,255,0.4)', fontSize: 13, paddingHorizontal: 14, paddingVertical: 16 },
+  empty: { ...typeScale.rowMeta, paddingHorizontal: space.rowY, paddingVertical: space.section },
   groupLabel: {
-    color: 'rgba(255,255,255,0.35)',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    paddingHorizontal: 14,
-    paddingTop: 10,
+    ...typeScale.label,
+    paddingHorizontal: space.rowY,
+    paddingTop: space.rowY,
     paddingBottom: 2,
   },
-  hit: { paddingHorizontal: 14, paddingVertical: 10 },
-  hitTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  hitTitle: { flex: 1, color: '#fff', fontSize: 14, fontWeight: '700' },
-  hitMeta: { color: 'rgba(255,212,92,0.85)', fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
-  hitSnippet: { color: 'rgba(255,255,255,0.42)', fontSize: 12, marginTop: 2 },
+  hit: { minHeight: size.touch, paddingHorizontal: space.rowY, paddingVertical: space.gap, justifyContent: 'center' },
+  hitTop: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  hitTitle: { ...typeScale.rowTitle, flex: 1 },
+  hitMeta: { ...typeScale.caption, color: color.textOnGlass },
+  hitSnippet: { ...typeScale.caption, marginTop: 2 },
 })
