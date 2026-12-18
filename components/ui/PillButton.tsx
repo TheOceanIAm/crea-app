@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.gap,
-    paddingHorizontal: space.cardPad,
+    paddingHorizontal: space.rowY,
   },
   accent: {
     backgroundColor: color.accent,
