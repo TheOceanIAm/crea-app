@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   archivedSection: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: space.rowY, marginTop: space.gap },
   archivedTitle: { ...typeScale.label, marginBottom: space.gap },
   emptyText: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
-  emptySub: { ...typeScale.rowMeta, textAlign: 'center' },
+  emptySub: { ...typeScale.caption, textAlign: 'center' },
   loginBtn: {
     marginTop: space.rowY,
     backgroundColor: color.accent,

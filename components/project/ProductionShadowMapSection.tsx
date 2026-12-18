@@ -157,7 +157,7 @@ export function ProductionShadowMapSection({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.hint}>Tap map to place subject. Shadow is a flat-ground estimate (not real mesh).</Text>
+      <Text style={styles.hint}>Tap the map to place the subject — the shadow is a flat-ground estimate.</Text>
       {mapError ? <Text style={styles.mapErr}>{mapError}</Text> : null}
       <View style={styles.mapShell}>
         <WebView
@@ -216,7 +216,7 @@ export function ProductionShadowMapSection({
           onValueChange={onTimeMinutesChange}
         />
       </View>
-      <Text style={styles.metaHint}>Dark area = estimated shadow footprint. Yellow line = sun direction.</Text>
+      <Text style={styles.metaHint}>Dark area is the estimated shadow; the yellow line is the sun.</Text>
       <TouchableOpacity style={styles.resetBtn} onPress={onResetSubject}>
         <Text style={styles.resetText}>Reset subject to location</Text>
       </TouchableOpacity>

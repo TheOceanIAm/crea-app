@@ -257,21 +257,21 @@ export default function WorkspaceProjectsScreen() {
     if (jobs.length > 0) {
       sections.push({
         title: 'Customer jobs',
-        subtitle: 'Bookings with client companies — open the job workspace.',
+        subtitle: '',
         data: jobs,
       })
     }
     if (priv.length > 0) {
       sections.push({
         title: 'Private workspaces',
-        subtitle: 'Projects you created yourself — full edit, archive, and delete.',
+        subtitle: 'You can edit, archive, and delete these.',
         data: priv,
       })
     }
     if (completed.length > 0) {
       sections.push({
         title: 'Completed',
-        subtitle: 'Finished projects stay here so you can still open files, call sheets, and the workspace.',
+        subtitle: 'You can still open files, call sheets, and the workspace.',
         data: completed,
       })
     }
@@ -683,11 +683,9 @@ export default function WorkspaceProjectsScreen() {
           onChange={(value) => setSegment(value as 'active' | 'completed' | 'archived')}
         />
       </View>
-      <Text style={styles.sub}>
-        {viewerRole === 'company'
-          ? 'Your company listings and in-house workspaces. You can open, edit, archive, or delete them here.'
-          : "Private workspaces (your avatar) and customer jobs you're booked on — same overview as on the web. Budget comes from each project or job."}
-      </Text>
+      {viewerRole === 'company' ? (
+        <Text style={styles.sub}>Company listings and in-house workspaces.</Text>
+      ) : null}
       {!canCreatePrivate ? (
         <Text style={styles.planHint}>
           Upgrade to Pro or Workspace on the web to create new private projects (Starter can still manage jobs you're hired
@@ -756,11 +754,7 @@ export default function WorkspaceProjectsScreen() {
             <Text style={styles.modalTitle}>
               {viewerRole === 'company' ? 'In-house project' : 'New project'}
             </Text>
-            <Text style={styles.modalSub}>
-              {viewerRole === 'company'
-                ? 'Your team\'s workspace for one production. Brief, crew, call sheet and budget in one place. Only people you invite can see it.'
-                : 'Your own workspace for one job. Brief, crew, call sheet and invoice in one place. Only people you invite can see it.'}
-            </Text>
+            <Text style={styles.modalSub}>Only people you invite can see it.</Text>
 
             <Field
               label="Project name"
@@ -858,7 +852,6 @@ export default function WorkspaceProjectsScreen() {
       <KeyboardFormModal visible={editOpen} onClose={() => setEditOpen(false)}>
             <View style={styles.form}>
             <Text style={styles.modalTitle}>Edit project</Text>
-            <Text style={styles.modalSub}>Update project title and notes for this private workspace project.</Text>
 
             <Field
               label="Project name"
@@ -914,7 +907,7 @@ const styles = StyleSheet.create({
   backText: { ...typeScale.rowMeta, color: color.text },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: space.gap, paddingBottom: space.gap },
   segmentWrap: { paddingHorizontal: space.screenX, marginTop: space.section },
-  sub: { ...typeScale.rowMeta, paddingHorizontal: space.screenX, marginTop: space.rowY, marginBottom: space.gap },
+  sub: { ...typeScale.caption, paddingHorizontal: space.screenX, marginTop: space.rowY, marginBottom: space.gap },
   planHint: { ...typeScale.caption, paddingHorizontal: space.screenX, marginBottom: space.rowY },
   error: { ...typeScale.caption, color: color.warn, paddingHorizontal: space.screenX, marginBottom: space.gap },
   list: { paddingHorizontal: space.screenX, flexGrow: 1 },
@@ -932,7 +925,7 @@ const styles = StyleSheet.create({
   logoSquare: { width: size.avatar, height: size.avatar, borderRadius: radius.tile, backgroundColor: color.avatarFill },
   emptyCard: { marginTop: space.section, alignItems: 'center', gap: space.rowY },
   emptyTitle: { ...typeScale.subScreenTitle, textAlign: 'center' },
-  emptySub: { ...typeScale.rowMeta, textAlign: 'center' },
+  emptySub: { ...typeScale.caption, textAlign: 'center' },
   emptyDemo: { minHeight: size.touch, justifyContent: 'center' },
   emptyDemoText: { ...typeScale.pillButton, color: color.text },
   loadingShell: { flex: 1, paddingHorizontal: space.screenX, paddingTop: space.section },
@@ -940,7 +933,7 @@ const styles = StyleSheet.create({
   blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
   form: { gap: space.section },
   modalTitle: typeScale.subScreenTitle,
-  modalSub: typeScale.rowMeta,
+  modalSub: typeScale.caption,
   fieldHint: typeScale.caption,
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   modalActions: { flexDirection: 'row', gap: space.gap },

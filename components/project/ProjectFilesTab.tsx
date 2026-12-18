@@ -468,9 +468,9 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
       <Text style={styles.hint}>
         {usingOfflinePack
           ? packMissingFiles
-            ? 'This copy was downloaded before files were included. Connect and tap Update on Overview to save them for set.'
-            : 'Downloaded copies of workspace files. Open a file to share or preview it. Uploads need a connection.'
-          : 'Contracts, briefs, PDFs, and references — same workspace files as on web. Only project members can see these files.'}
+            ? 'This copy has no files. Connect and tap Update on Overview.'
+            : 'Uploads need a connection.'
+          : 'Only project members can see these files.'}
       </Text>
 
       {!usingOfflinePack ? (
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 32, gap: space.gap },
   center: { paddingVertical: 40, alignItems: 'center' },
-  hint: { ...typeScale.rowMeta, marginBottom: space.section },
+  hint: { ...typeScale.caption, marginBottom: space.section },
   uploadBtn: {
     minHeight: size.button,
     flexDirection: 'row',

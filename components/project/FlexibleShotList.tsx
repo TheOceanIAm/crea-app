@@ -338,8 +338,8 @@ export function FlexibleShotList({
       )}
       <Text style={styles.hint}>
         {sheet
-          ? `Columns from ${sheet.sourceName}. Saved in this project, so the website and the app show the same list.`
-          : 'Add shots by hand, or upload an Excel file or PDF. The columns from the file become the list for this day.'}
+          ? `Columns from ${sheet.sourceName}. The website shows the same list.`
+          : 'Columns from an Excel file or PDF become this day’s list.'}
       </Text>
       {sheet ? (
         <TouchableOpacity onPress={() => save(null, true)}>

@@ -259,8 +259,7 @@ export default function CompanyPostJobScreen() {
           <View style={styles.center}>
             <Text style={styles.blockTitle}>Companies only</Text>
             <Text style={styles.blockSub}>
-              The public job board is for company accounts. Freelancers create private projects (Dashboard → Private
-              projects) and invite others there — those listings never appear in Jobs.
+              Company accounts only. Freelancer projects stay off the job board.
             </Text>
           </View>
         </SafeAreaView>
@@ -288,7 +287,7 @@ export default function CompanyPostJobScreen() {
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + space.section }]}
       >
-        <Text style={styles.sub}>Freelancers can apply from the Jobs tab. Review applicants on Pro.</Text>
+        <Text style={styles.sub}>Freelancers apply from Jobs. Reviewing applicants needs Pro.</Text>
 
         <Field
           label="Project title"
@@ -296,14 +295,10 @@ export default function CompanyPostJobScreen() {
           onChangeText={setTitle}
           placeholder="e.g. Spring campaign — hero film"
         />
-        <Text style={styles.hint}>
-          Shown on the listing; freelancers see it prefilled in the invoice flow and can adjust it.
-        </Text>
+        <Text style={styles.hint}>Freelancers see this title prefilled on the invoice.</Text>
 
         <Text style={typeScale.label}>Roles</Text>
-        <Text style={styles.hint}>
-          Pick every discipline you need — shown as one listing; feed filters match any role.
-        </Text>
+        <Text style={styles.hint}>One listing. Feed filters match any of these roles.</Text>
         {selectedCategories.length > 0 ? (
           <View style={styles.chipRow}>
             {selectedCategories.map((c) => (
@@ -402,10 +397,7 @@ export default function CompanyPostJobScreen() {
         />
 
         <Text style={typeScale.label}>Production window (optional)</Text>
-        <Text style={styles.hint}>
-          Inclusive dates for the whole job — blocks the lead freelancer&apos;s public calendar when active. Per-role
-          lengths: Crew tab in the workspace.
-        </Text>
+        <Text style={styles.hint}>These dates block the lead freelancer&apos;s public calendar.</Text>
         <View style={styles.split}>
           <View style={styles.splitItem}>
             <Field
@@ -468,7 +460,7 @@ const styles = StyleSheet.create({
     gap: space.gap,
   },
   backText: { ...typeScale.rowMeta, color: color.text },
-  sub: typeScale.rowMeta,
+  sub: typeScale.caption,
   hint: typeScale.caption,
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   roleLessBtn: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
@@ -478,5 +470,5 @@ const styles = StyleSheet.create({
   splitItem: { flex: 1, minWidth: 0 },
   currency: { width: 110 },
   blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.gap },
-  blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
+  blockSub: { ...typeScale.caption, textAlign: 'center' },
 })

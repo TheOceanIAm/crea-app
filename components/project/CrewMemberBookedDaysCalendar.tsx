@@ -80,9 +80,7 @@ export function CrewMemberBookedDaysCalendar({
             Set the overall production window on Overview first — then tap shoot days here (within that range).
           </Text>
         ) : (
-          <Text style={styles.hint}>
-            Tap a day to cycle: off → full day → half day → off. Then save.
-          </Text>
+          <Text style={styles.hint}>Tap a day to cycle off, full day, then half day.</Text>
         )
       ) : null}
       <View style={styles.monthNav}>

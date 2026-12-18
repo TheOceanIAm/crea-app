@@ -370,9 +370,7 @@ export function ProductionShadowMapSection({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.hint}>
-        Tap the map to place the subject. Buildings and trees cast shadows from the selected time.
-      </Text>
+      <Text style={styles.hint}>Tap the map to place the subject — buildings and trees cast the shadow.</Text>
 
       <View style={styles.mapShell}>
         <div ref={mapElRef} style={{ width: '100%', height: '100%' }} />
@@ -411,7 +409,6 @@ export function ProductionShadowMapSection({
         />
       </View>
 
-      <Text style={styles.metaHint}>Mapbox GL JS (same engine as native WebView).</Text>
       <TouchableOpacity style={styles.resetBtn} onPress={onResetSubject}>
         <Text style={styles.resetText}>Reset subject to location</Text>
       </TouchableOpacity>
@@ -435,7 +432,6 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.ground,
   },
-  metaHint: { ...typeScale.caption, marginTop: 8 },
   timeOverlay: {
     borderRadius: radius.field,
     paddingVertical: 8,

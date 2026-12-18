@@ -560,10 +560,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
       {packMissingBudget ? (
-        <Text style={styles.lead}>
-          This copy was downloaded before budget was included. Connect and tap Update on Overview to save the numbers
-          for set.
-        </Text>
+        <Text style={styles.lead}>This copy has no budget. Connect and tap Update on Overview.</Text>
       ) : null}
       <Text style={styles.lead}>Internal planning only — freelancers never see this.</Text>
       <BudgetReceiptsPanel
@@ -641,7 +638,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
         open={forecastOpen}
         onToggle={() => setForecastOpen((v) => !v)}
       >
-        <Text style={styles.muted}>Before the shoot. Uses planned expenses.</Text>
+        <Text style={styles.muted}>Uses planned expenses.</Text>
         {!hideCrewBudgeting ? (
           <View style={styles.snapRow}>
             <Text style={styles.snapLabel}>Crew (booked)</Text>
@@ -740,7 +737,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
         onToggle={() => setWrapOpen((v) => !v)}
         cardStyle={wrapUpTone === 'over' ? styles.wrapCardOver : wrapUpTone === 'under' ? styles.wrapCardUnder : undefined}
       >
-        <Text style={styles.muted}>After the shoot. Uses actual spend.</Text>
+        <Text style={styles.muted}>Uses actual spend.</Text>
         {!hideCrewBudgeting ? (
           <View style={styles.snapRow}>
             <Text style={styles.snapLabel}>Crew</Text>
@@ -807,9 +804,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
             {crew.currenciesMixed ? (
               <Text style={styles.warn}>Mixed currencies. Totals may be off.</Text>
             ) : null}
-            <Text style={styles.muted}>
-              Booked days × day rate, until hours are logged. Then this line is €0 and the timesheet is the cost.
-            </Text>
+            <Text style={styles.muted}>Booked days × day rate until hours are logged, then the timesheet is the cost.</Text>
             {crewAuto.lines.length === 0 ? (
               <Text style={styles.muted}>No booked days or rates yet.</Text>
             ) : (
@@ -977,7 +972,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 40, paddingHorizontal: 4 },
   center: { flex: 1, paddingVertical: 40, alignItems: 'center' },
-  lead: { ...typeScale.rowMeta, marginBottom: 14, lineHeight: 19 },
+  lead: { ...typeScale.caption, marginBottom: 14 },
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',

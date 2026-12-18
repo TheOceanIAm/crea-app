@@ -514,8 +514,8 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
       ) : null}
       <Text style={styles.hint}>
         {canManage
-          ? 'Shared with the web workspace. Tap a milestone to edit it. Booked crew can check work off, but only the company team can add or change milestones.'
-          : 'Check off milestones and deliverables as you finish them. Only the company team can add or edit milestones.'}
+          ? 'Crew can check items off; only the company can add or change milestones.'
+          : 'Only the company can add or edit milestones.'}
       </Text>
 
       <View style={styles.toolbar}>
@@ -1094,7 +1094,7 @@ const styles = StyleSheet.create({
   heroKicker: { ...typeScale.caption, color: color.textOnGlass },
   heroWhen: { ...typeScale.screenTitle },
   heroMeta: { ...typeScale.rowMeta, color: color.textOnGlass },
-  hint: { ...typeScale.rowMeta },
+  hint: { ...typeScale.caption },
   addCard: { gap: space.rowY, marginBottom: space.section },
   input: {
     ...typeScale.body,

@@ -282,9 +282,7 @@ export default function CompanyApplicationsScreen() {
           </Pressable>
           <View style={styles.center}>
             <Text style={styles.blockTitle}>Unlock with Pro</Text>
-            <Text style={styles.blockSub}>
-              Free includes one job listing per month. Review applicants, accept crew, and manage hiring on Pro.
-            </Text>
+            <Text style={styles.blockSub}>Free includes one listing a month. Reviewing applicants needs Pro.</Text>
             <Button label="View Pro plans" onPress={() => router.push('/paywall')} />
           </View>
         </SafeAreaView>
@@ -436,5 +434,5 @@ const styles = StyleSheet.create({
   actionBtn: { flex: 1 },
   emptyText: { ...typeScale.rowMeta, textAlign: 'center', paddingVertical: space.section },
   blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center' },
-  blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
+  blockSub: { ...typeScale.caption, textAlign: 'center' },
 })

@@ -1305,9 +1305,6 @@ export function ProductionTab({
             />
           ))}
         </View>
-        <Text style={styles.hint}>
-          Choose a category to open sun planner, shotlist, call sheet, tasks, or equipment. Visible to the whole team.
-        </Text>
         <OfflinePackCard
           projectId={projectId}
           projectTitle={projectTitle}
@@ -1637,7 +1634,7 @@ export function ProductionTab({
       <Text style={styles.featureTitle}>Call sheet</Text>
       {!prodDay && (
         <Text style={styles.banner}>
-          Call sheet and daily wrap are saved once the client creates a production day for the loaded calendar day.
+          Saved once a production day exists for this date.
         </Text>
       )}
       {isCompany && !prodDay ? (
@@ -1988,7 +1985,6 @@ const styles = StyleSheet.create({
   hubKicker: { ...typeScale.caption, color: color.textOnGlass },
   hubCall: { ...typeScale.hero, marginTop: 6 },
   hubLocation: { ...typeScale.rowMeta, color: color.textOnGlass, marginTop: 6 },
-  hint: { ...typeScale.rowMeta, lineHeight: 18 },
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2269,10 +2265,8 @@ const styles = StyleSheet.create({
   addRowBtnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
   banner: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
+    ...typeScale.caption,
     marginBottom: 12,
-    lineHeight: 18,
   },
   accentBtn: {
     backgroundColor: color.accent,
@@ -2419,7 +2413,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   csInputBlockTall: { minHeight: 72, paddingTop: 11 },
-  subtle: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 16 },
+  subtle: { ...typeScale.caption, marginBottom: 16 },
   fieldLabel: {
     fontSize: 11,
     color: 'rgba(255,255,255,0.4)',

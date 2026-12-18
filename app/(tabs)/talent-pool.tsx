@@ -729,7 +729,6 @@ export default function TalentPoolScreen() {
       <ResponsiveScreen>
       <View style={styles.header}>
         <Text style={typeScale.screenTitle}>Talent pool</Text>
-        <Text style={styles.subtitle}>Freelancers on Crea — open a public profile to learn more.</Text>
       </View>
 
       {rows.length > 0 ? (

@@ -148,7 +148,7 @@ export function DashboardOverviewSection({
         <View style={styles.note}>
           <Text style={typeScale.rowTitle}>Free plan</Text>
           <Text style={styles.noteBody}>
-            Browse jobs and use Workspace with Call Sheet + Shot List. Upgrade to Pro to apply, invoice, and unlock production tools.
+            Free includes jobs and Workspace. Pro adds applications, invoices, and production tools.
           </Text>
         </View>
       ) : null}
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     color: color.textMuted,
   },
   note: { gap: space.gap },
-  noteBody: { ...typeScale.body, color: color.textMuted },
+  noteBody: { ...typeScale.caption },
   collapseBtn: {
     minHeight: size.touch,
     flexDirection: 'row',

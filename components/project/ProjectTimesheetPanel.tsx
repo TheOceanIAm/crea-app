@@ -277,8 +277,8 @@ export function ProjectTimesheetPanel({
       <View style={styles.foldBody}>
       <Text style={styles.muted}>
         {scope === 'self'
-          ? 'Log the hours you worked. 10 hours counts as one day. Your company uses this on Budget → Current while the shoot is running.'
-          : 'Optional. Logged hours replace that booked day in Current. A day with no hours stays on the booking. 10 hours = one day.'}
+          ? '10 hours counts as one day on Budget while the shoot is running.'
+          : 'Logged hours replace the booked day in Current (10 hours = one day).'}
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {people.length === 0 ? (

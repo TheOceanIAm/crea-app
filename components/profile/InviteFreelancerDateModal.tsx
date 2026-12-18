@@ -128,7 +128,7 @@ export function InviteFreelancerDateModal({
           <Text style={styles.sub}>
             {freelancerName.trim() || 'Freelancer'} — {dateLabel}
           </Text>
-          <Text style={styles.hint}>Choose a project context. We’ll send a message with this date.</Text>
+          <Text style={styles.hint}>We’ll send a message with this date.</Text>
 
           {loading ? (
             <View style={styles.centerPad}>

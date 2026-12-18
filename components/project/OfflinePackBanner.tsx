@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { formatOfflinePackStamp } from '@/lib/offlinePack'
-import { color, space, type as typeScale } from '@/lib/theme'
+import { space, type as typeScale } from '@/lib/theme'
 
 export function OfflinePackBanner({
   downloadedAt,
@@ -28,5 +28,5 @@ export function OfflinePackBanner({
 const styles = StyleSheet.create({
   banner: { marginBottom: space.section, gap: space.gap / 2 },
   title: { ...typeScale.label },
-  body: { ...typeScale.caption, color: color.text },
+  body: { ...typeScale.caption },
 })

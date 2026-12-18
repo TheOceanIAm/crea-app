@@ -136,10 +136,7 @@ export function ProjectReviewTab({ projectId, jobId, frameIoUrl, picdropUrl, can
         value={provider}
         onChange={(value) => setProvider(value === 'pic' ? 'pic' : 'frame')}
       />
-      <Text style={styles.lead}>
-        Central place for review and delivery links. Company or lead can edit; everyone on the project can open them in
-        the browser.
-      </Text>
+      <Text style={styles.lead}>Company or lead can edit. Everyone else can open the link.</Text>
       {savedUrl?.trim() ? (
         <GlassCard>
           <Text style={styles.kicker}>{brand}</Text>
@@ -192,7 +189,7 @@ export function ProjectReviewTab({ projectId, jobId, frameIoUrl, picdropUrl, can
 
 const styles = StyleSheet.create({
   wrap: { paddingBottom: 24, gap: space.section },
-  lead: { ...typeScale.rowMeta },
+  lead: { ...typeScale.caption },
   kicker: { ...typeScale.caption, color: color.textOnGlass },
   hero: { ...typeScale.hero },
   label: { ...typeScale.label },

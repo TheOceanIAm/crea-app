@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 100 },
   thread: { flex: 1 },
   threadContent: { padding: space.screenX, paddingBottom: space.section },
-  empty: { ...typeScale.rowMeta, textAlign: 'center', marginTop: space.section },
+  empty: { ...typeScale.caption, textAlign: 'center', marginTop: space.section },
   bubbleWrap: { alignItems: 'flex-start', marginBottom: space.rowY },
   bubbleWrapMine: { alignItems: 'flex-end' },
   swipeDeleteOuter: { width: 84, marginBottom: space.rowY, justifyContent: 'center' },
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   },
   sendBtnOff: { opacity: 0.4 },
   sendBtnText: { ...typeScale.button, color: color.onAccent },
-  hint: { ...typeScale.body, color: color.textMuted, textAlign: 'center', marginBottom: space.section },
+  hint: { ...typeScale.caption, textAlign: 'center', marginBottom: space.section },
   primaryBtn: {
     alignSelf: 'center',
     backgroundColor: color.accent,

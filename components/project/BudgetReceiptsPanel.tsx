@@ -268,9 +268,6 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
       {disabled ? <Text style={styles.hint}>Connect to the internet to add a receipt.</Text> : null}
       {open && !disabled ? (
         <View style={styles.form}>
-          <Text style={styles.hint}>
-            Snap it, pick a category, confirm the amount.
-          </Text>
           <Text style={styles.fieldLabel}>Amount ({currency})</Text>
           <TextInput
             style={styles.input}

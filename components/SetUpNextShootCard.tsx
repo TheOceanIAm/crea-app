@@ -27,9 +27,6 @@ export function SetUpNextShootCard({
       <View style={styles.stack}>
         <Text style={styles.kicker}>Current project</Text>
         <Text style={typeScale.hero}>Set up your next shoot</Text>
-        <Text style={styles.body}>
-          Brief, crew, call sheet, and budget in one place. Invite people when you are ready.
-        </Text>
         {canCreate ? (
           <Button label="Set up your next shoot" onPress={onCreate} />
         ) : (
@@ -58,12 +55,8 @@ const styles = StyleSheet.create({
     ...typeScale.caption,
     color: color.textOnGlass,
   },
-  body: {
-    ...typeScale.rowMeta,
-    color: color.textOnGlass,
-  },
   hint: {
-    ...typeScale.rowMeta,
+    ...typeScale.caption,
     color: color.textOnGlass,
   },
   link: {

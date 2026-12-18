@@ -176,9 +176,6 @@ export function CallSheetScheduleCards({
           />
           )
         })}
-        {scenes.length === 0 ? (
-          <Text style={styles.muted}>Scene, interior or exterior, cast numbers, location, and a move.</Text>
-        ) : null}
         {editable ? (
           <TouchableOpacity style={styles.addBtn} onPress={() => onChangeScenes([...scenes, { ...EMPTY_CALL_SHEET_SCENE }])}>
             <Text style={styles.addBtnText}>Add scene</Text>

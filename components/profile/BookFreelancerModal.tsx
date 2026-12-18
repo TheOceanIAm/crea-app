@@ -204,7 +204,7 @@ export function BookFreelancerModal({
           ) : targets.length === 0 ? (
             <View style={styles.emptyProj}>
               <Text style={styles.emptyProjText}>
-                No active job postings yet. Publish a listing under Jobs first, then book here — same as on the web.
+                No active job postings yet. Publish a listing under Jobs first.
               </Text>
             </View>
           ) : (
@@ -389,5 +389,5 @@ const styles = StyleSheet.create({
   err: { ...typeScale.caption, color: color.warn, marginBottom: space.gap },
   loadingRow: { paddingVertical: space.section, alignItems: 'center', marginBottom: space.rowY },
   emptyProj: { marginBottom: space.section },
-  emptyProjText: { ...typeScale.rowMeta, marginBottom: space.rowY },
+  emptyProjText: { ...typeScale.caption, marginBottom: space.rowY },
 })

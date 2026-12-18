@@ -1172,8 +1172,8 @@ export function ProjectCrewTab({
                 <Text style={styles.label}>Add crew</Text>
                 <Text style={styles.hint}>
                   {inHouseWorkspace
-                    ? 'In-house workspace: add people manually. External Crea freelancers cannot be invited.'
-                    : 'Workspace mode: add external crew manually without requiring a CREA account.'}
+                    ? 'External Crea freelancers cannot be invited.'
+                    : 'A Crea account is not required.'}
                 </Text>
                 <TouchableOpacity style={[styles.addBtnWide, busy && styles.dim]} onPress={() => setModalOpen(true)}>
                   <Text style={styles.addBtnText}>Add crew</Text>
@@ -1185,14 +1185,11 @@ export function ProjectCrewTab({
               <Text style={styles.label}>Add crew</Text>
               <Text style={styles.hint}>
                 {viewerIsCompany
-                  ? 'Search freelancers on Crea by name, or add someone without an account (name, email, phone for your records).'
-                  : 'Search freelancers on Crea by name to invite them to this project.'}
+                  ? 'Or add someone who has no Crea account.'
+                  : 'This sends an invite to the project.'}
               </Text>
               {!workspaceOnly ? (
-                <Text style={styles.hintTight}>
-                  Need different production lengths per role? Tap a person below → set their production dates (public
-                  calendar busy).
-                </Text>
+                <Text style={styles.hintTight}>Their production dates mark the public calendar busy.</Text>
               ) : null}
               {!proFeaturesEnabled ? (
                 <Text style={styles.proHint}>Only available for Pro users.</Text>
@@ -1370,9 +1367,7 @@ export function ProjectCrewTab({
           >
             <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Add crew (no Crea account)</Text>
-            <Text style={styles.modalHint}>
-              For people not on Crea yet. Set contact, day rate, and shoot days — same as Crea crew for budget.
-            </Text>
+            <Text style={styles.modalHint}>Counts in Budget the same as Crea crew.</Text>
             <TextInput
               style={styles.modalInput}
               placeholder="Name"

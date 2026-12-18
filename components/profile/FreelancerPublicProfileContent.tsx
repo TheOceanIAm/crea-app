@@ -645,10 +645,7 @@ export function FreelancerPublicProfileContent({
       {previewMode ? (
         <View style={styles.previewBanner}>
           <Text style={styles.previewBannerTitle}>Public profile</Text>
-          <Text style={styles.previewBannerSub}>
-            This is how your profile looks to companies and other users — same data as your public link on the web and
-            in the app.
-          </Text>
+          <Text style={styles.previewBannerSub}>This is how companies and other users see your profile.</Text>
         </View>
       ) : null}
 
@@ -760,7 +757,7 @@ const styles = StyleSheet.create({
   emptyHint: { ...typeScale.rowMeta, fontStyle: 'italic' },
   previewBanner: { marginBottom: space.section, gap: space.gap },
   previewBannerTitle: typeScale.label,
-  previewBannerSub: typeScale.rowMeta,
+  previewBannerSub: typeScale.caption,
   igHeader: { marginBottom: space.section, gap: space.rowY },
   igHeaderTablet: { marginBottom: space.section },
   tabletSplit: { flexDirection: 'row', alignItems: 'flex-start', gap: space.section, marginTop: space.gap },

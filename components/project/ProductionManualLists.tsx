@@ -282,7 +282,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
 
   return (
     <View>
-      <Text style={styles.lead}>Checklist for this production. Shared with the whole team.</Text>
+      <Text style={styles.lead}>Shared with the whole team.</Text>
       {!readOnly ? (
         <View style={styles.addCard}>
           <TextInput
@@ -554,10 +554,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
 
   return (
     <View>
-      <Text style={styles.lead}>
-        Kit list for this production. Upload a rental PDF to fill names, qty, and prices — they roll into Budget
-        automatically. Don’t add a second Equipment line there unless it’s extra kit not on this list.
-      </Text>
+      <Text style={styles.lead}>A rental PDF fills this list and Budget — don’t add the same kit there again.</Text>
       {!readOnly ? (
         <View style={styles.addCard}>
           <TouchableOpacity
@@ -572,7 +569,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
             )}
             <Text style={styles.pdfBtnText}>{pdfBusy ? 'Reading PDF…' : 'Upload rental PDF'}</Text>
           </TouchableOpacity>
-          <Text style={styles.pdfHint}>Quote is added to this list. Existing items stay. Rental dates from the PDF are saved on the list.</Text>
+          <Text style={styles.pdfHint}>Adds the quote to this list and keeps existing items.</Text>
           <TextInput
             style={styles.input}
             placeholder="Item (e.g. Alexa Mini)"
@@ -698,7 +695,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
 
 const styles = StyleSheet.create({
   loading: { paddingVertical: 24, alignItems: 'center' },
-  lead: { ...typeScale.rowMeta, lineHeight: 18, marginBottom: 14 },
+  lead: { ...typeScale.caption, marginBottom: 14 },
   addCard: {
     backgroundColor: color.fieldFill,
     borderRadius: radius.field,

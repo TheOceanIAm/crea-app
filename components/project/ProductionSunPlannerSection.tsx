@@ -302,9 +302,6 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.sectionHead}>SUN PLANNER</Text>
-      <Text style={styles.sub}>
-        Plan natural light on the map. Sunrise, sunset, and a 7-day forecast come from Open-Meteo.
-      </Text>
       <View style={styles.row}>
         <TextInput
           style={styles.input}
@@ -514,7 +511,6 @@ const styles = StyleSheet.create({
     color: color.text,
     marginBottom: 12,
   },
-  sub: { ...typeScale.caption, lineHeight: 17, marginBottom: 12 },
   row: { marginBottom: 8 },
   row2: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   timeStepRow: { flexDirection: 'row', gap: 8, marginBottom: 10, flexWrap: 'wrap' },

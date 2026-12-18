@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   headText: { flex: 1, gap: 3 },
   title: { ...typeScale.rowTitle },
-  sub: { ...typeScale.rowMeta },
+  sub: { ...typeScale.caption },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   btn: {
     minHeight: size.touch,
