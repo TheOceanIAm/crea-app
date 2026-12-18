@@ -10,10 +10,14 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useRouter } from 'expo-router'
-import { Check } from 'lucide-react-native'
+import { usePathname, useRouter, type Href } from 'expo-router'
+import { Check, MessageCircle } from 'lucide-react-native'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { setScreenReturn } from '@/lib/screenReturn'
+import { useUnreadDmCount } from '@/hooks/useUnreadDmCount'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { useFocusEffect } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
@@ -37,7 +41,6 @@ import {
 import { invalidateAlertsBadge, subscribeAlertsLivePatch } from '@/lib/invalidateAlerts'
 import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
-import { TabScreenHeader } from '@/components/TabScreenHeader'
 import { formatTimeAgo } from '@/lib/formatTimeAgo'
 import { applyMilestoneInsertAlert } from '@/lib/alertsLivePatch'
 import { LIST_STALE_MS } from '@/lib/cachePolicy'
@@ -68,6 +71,8 @@ export default function NotificationsScreen() {
     initialData: () => peekWarmedOverview()?.userId ?? undefined,
   })
   const userId = authQuery.data ?? null
+  const pathname = usePathname()
+  const { unreadDmCount } = useUnreadDmCount(userId, true)
   const enabled = Boolean(userId)
 
   const cachedBoot = userId ? readCachedNotifications(userId) : null
@@ -316,8 +321,23 @@ export default function NotificationsScreen() {
   const selectedUnreadCount = unreadIds.filter((id) => selected.has(id)).length
 
   return (
+    <ScreenBackground>
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <TabScreenHeader title="Alerts" showMessages />
+      <View style={styles.header}>
+        <Text style={typeScale.screenTitle}>Alerts</Text>
+        <TouchableOpacity
+          onPress={() => {
+            setScreenReturn((pathname || '/(tabs)/notifications') as Href)
+            router.push('/(tabs)/messages')
+          }}
+          style={styles.messagesBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Messages"
+        >
+          <MessageCircle size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+          {unreadDmCount > 0 ? <View style={styles.headerDot} /> : null}
+        </TouchableOpacity>
+      </View>
       {rows.length > 0 ? (
         <View style={styles.selectBar}>
           {selecting ? (
@@ -342,7 +362,7 @@ export default function NotificationsScreen() {
                 accessibilityRole="button"
               >
                 {markingRead ? (
-                  <ActivityIndicator color="#0a0a0a" size="small" />
+                  <ActivityIndicator color={color.onAccent} size="small" />
                 ) : (
                   <Text style={styles.markReadText}>Mark as read</Text>
                 )}
@@ -370,7 +390,7 @@ export default function NotificationsScreen() {
         windowSize={7}
         removeClippedSubviews
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffd45c" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text} />}
         renderItem={({ item }) => {
           const unread = !readKeys.has(item.id)
           const isInviteAction = item.kind === 'crew_invite' && !selecting
@@ -390,7 +410,7 @@ export default function NotificationsScreen() {
             >
               {selecting ? (
                 <View style={[styles.check, isSelected && styles.checkOn]}>
-                  {isSelected ? <Check size={14} color="#0a0a0a" strokeWidth={ICON_STROKE} /> : null}
+                  {isSelected ? <Check size={14} color={color.onAccent} strokeWidth={ICON_STROKE_LARGE} /> : null}
                 </View>
               ) : null}
               <View style={styles.cardBody}>
@@ -412,7 +432,10 @@ export default function NotificationsScreen() {
                                 ? 'Task'
                                 : 'Project'}
                 </Text>
-                <Text style={styles.time}>{formatTimeAgo(item.at, nowTick)}</Text>
+                <View style={styles.timeCol}>
+                  <Text style={styles.time}>{formatTimeAgo(item.at, nowTick)}</Text>
+                  {unread ? <View style={styles.dot} /> : null}
+                </View>
               </View>
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.body}>{item.body}</Text>
@@ -433,7 +456,7 @@ export default function NotificationsScreen() {
                     activeOpacity={0.85}
                   >
                     {inviteBusy ? (
-                      <ActivityIndicator color="#0a0a0a" size="small" />
+                      <ActivityIndicator color={color.onAccent} size="small" />
                     ) : (
                       <Text style={styles.inviteAcceptText}>Accept</Text>
                     )}
@@ -455,75 +478,90 @@ export default function NotificationsScreen() {
         }
       />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  list: { paddingHorizontal: 20, paddingBottom: 36, flexGrow: 1, paddingTop: 4 },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.screenX,
+    minHeight: size.touch,
+    gap: space.gap,
+  },
+  messagesBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  headerDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+  },
+  list: { paddingHorizontal: space.screenX, flexGrow: 1 },
   selectBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 16,
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-    minHeight: 36,
+    gap: space.section,
+    paddingHorizontal: space.screenX,
+    minHeight: size.touch,
   },
   selectCancel: { marginRight: 'auto' },
-  selectBarAction: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
-  selectBarMuted: { color: 'rgba(255,255,255,0.72)', fontSize: 14, fontWeight: '600' },
+  selectBarAction: { ...typeScale.pillButton, color: color.textOnGlass },
+  selectBarMuted: { ...typeScale.pillButton, color: color.text },
   selectBarDisabled: { opacity: 0.35 },
   markReadBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
     minWidth: 118,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   markReadBtnDisabled: { opacity: 0.4 },
-  markReadText: { color: '#0a0a0a', fontSize: 13, fontWeight: '800' },
+  markReadText: { ...typeScale.pillButton, color: color.onAccent },
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
-    padding: 12,
-    marginBottom: 10,
+    gap: space.rowY,
+    paddingVertical: space.rowY,
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
   },
   cardSelecting: { alignItems: 'center' },
-  cardBody: { flex: 1, minWidth: 0 },
+  cardBody: { flex: 1, minWidth: 0, gap: 3 },
   check: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.28)',
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  cardUnread: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,212,92,0.15)',
-  },
-  kickerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  kicker: { color: '#ffd45c', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  time: { color: 'rgba(255,255,255,0.35)', fontSize: 11 },
-  cardTitle: { color: '#fff', fontSize: 14, fontWeight: '700', marginBottom: 4 },
-  body: { color: 'rgba(255,255,255,0.62)', fontSize: 12, lineHeight: 17 },
-  inviteActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  inviteBtn: { flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: color.accent, borderColor: color.accent },
+  cardUnread: {},
+  kickerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.rowY },
+  kicker: typeScale.caption,
+  timeCol: { alignItems: 'flex-end', gap: space.gap },
+  time: typeScale.caption,
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.accent },
+  cardTitle: typeScale.rowTitle,
+  body: { ...typeScale.pillButton, fontWeight: '400', color: color.textOnGlass },
+  inviteActions: { flexDirection: 'row', gap: space.gap, marginTop: space.rowY },
+  inviteBtn: { flex: 1, minHeight: size.button, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
   inviteDim: { opacity: 0.6 },
-  inviteAccept: { backgroundColor: '#ffd45c' },
-  inviteAcceptText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
-  inviteDecline: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  inviteDeclineText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 13 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  empty: { color: 'rgba(255,255,255,0.5)', fontSize: 14, textAlign: 'center' },
+  inviteAccept: { backgroundColor: color.accent },
+  inviteAcceptText: { ...typeScale.button, color: color.onAccent },
+  inviteDecline: { backgroundColor: color.fieldFill },
+  inviteDeclineText: { ...typeScale.button, color: color.text },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  empty: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
 })
