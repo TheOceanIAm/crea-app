@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
 import { ChevronDown } from 'lucide-react-native'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import {
   timesheetPeopleFromMembers,
@@ -242,7 +244,7 @@ export function ProjectTimesheetPanel({
   if (loading) {
     return (
       <View style={styles.card}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -251,6 +253,10 @@ export function ProjectTimesheetPanel({
 
   return (
     <View style={styles.card}>
+      <GlassCard>
+        <Text style={styles.cardTitle}>Logged on this project</Text>
+        <Text style={styles.foldAmount}>{loggedHours} h</Text>
+      </GlassCard>
       <TouchableOpacity
         style={styles.foldHeader}
         onPress={() => setOpen((v) => !v)}
@@ -258,13 +264,12 @@ export function ProjectTimesheetPanel({
         accessibilityState={{ expanded: open }}
       >
         <View style={styles.foldHeaderText}>
-          <Text style={styles.cardTitle}>Timesheet</Text>
-          <Text style={styles.foldAmount}>{loggedHours}h logged</Text>
+          <Text style={styles.cardTitle}>Days</Text>
         </View>
         <ChevronDown
           size={18}
-          color="rgba(255,255,255,0.45)"
-          strokeWidth={ICON_STROKE}
+          color={color.textOnGlass}
+          strokeWidth={ICON_STROKE_LARGE}
           style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
         />
       </TouchableOpacity>
@@ -294,8 +299,8 @@ export function ProjectTimesheetPanel({
                 <Text style={[styles.name, styles.nameInHeader]}>{person.name}</Text>
                 <ChevronDown
                   size={16}
-                  color="rgba(255,255,255,0.45)"
-                  strokeWidth={ICON_STROKE}
+                  color={color.textOnGlass}
+                  strokeWidth={ICON_STROKE_LARGE}
                   style={{ transform: [{ rotate: (openPeople[person.key] ?? true) ? '180deg' : '0deg' }] }}
                 />
               </TouchableOpacity>
@@ -317,7 +322,7 @@ export function ProjectTimesheetPanel({
                       style={styles.input}
                       value={drafts[key] ?? ''}
                       placeholder="Hours"
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      placeholderTextColor={color.textMuted}
                       keyboardType="decimal-pad"
                       editable={savingKey !== key}
                       onChangeText={(value) => setDrafts((prev) => ({ ...prev, [key]: value }))}
@@ -331,7 +336,7 @@ export function ProjectTimesheetPanel({
                   style={[styles.input, styles.dateInput]}
                   value={newDate[person.key] ?? ''}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   autoCapitalize="none"
                   onChangeText={(value) => setNewDate((prev) => ({ ...prev, [person.key]: value }))}
                 />
@@ -367,59 +372,32 @@ export function ProjectTimesheetPanel({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    marginBottom: 14,
-  },
-  cardTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  foldHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  card: { gap: space.section, marginBottom: space.section },
+  cardTitle: { ...typeScale.label },
+  foldHeader: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.gap },
   foldHeaderText: { flex: 1, minWidth: 0 },
-  foldAmount: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
-  foldBody: { marginTop: 12 },
+  foldAmount: { ...typeScale.heroLarge },
+  foldBody: { marginTop: space.rowY, gap: space.section },
   nameInHeader: { flex: 1, marginBottom: 0 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8, lineHeight: 17 },
-  error: { color: '#ff8b8b', fontSize: 12, marginBottom: 8 },
-  person: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    paddingTop: 12,
-    marginTop: 4,
-  },
-  name: { color: '#fff', fontWeight: '700', fontSize: 15, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  rowText: { flex: 1, minWidth: 0 },
-  date: { color: 'rgba(255,255,255,0.8)', fontSize: 14 },
-  meta: { color: 'rgba(255,255,255,0.35)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 2 },
+  muted: { ...typeScale.caption, marginBottom: space.gap },
+  error: { ...typeScale.caption, color: color.warn, marginBottom: space.gap },
+  person: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: space.rowY },
+  name: { ...typeScale.rowTitle, marginBottom: space.gap },
+  row: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.gap, borderBottomWidth: 1, borderBottomColor: color.line },
+  rowText: { flex: 1, minWidth: 0, gap: 3 },
+  date: { ...typeScale.rowTitle },
+  meta: { ...typeScale.rowMeta },
   input: {
+    ...typeScale.body,
     width: 88,
-    backgroundColor: '#0a0a0a',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    color: '#fff',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 14,
+    minHeight: size.touch,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    color: color.text,
+    paddingHorizontal: space.gap,
   },
   dateInput: { flex: 1, width: undefined },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  addBtn: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  addBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, marginTop: space.gap },
+  addBtn: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.rowY },
+  addBtnText: { ...typeScale.pillButton, color: color.accent },
 })
