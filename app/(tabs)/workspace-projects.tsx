@@ -710,7 +710,6 @@ export default function WorkspaceProjectsScreen() {
             </View>
           ) : null
         }
-        SectionSeparatorComponent={() => <View style={styles.sectionGap} />}
         contentContainerStyle={[styles.list, { paddingBottom: tabBarInset + 24 }]}
         ListEmptyComponent={
           <View style={styles.emptyCard}>
@@ -911,9 +910,8 @@ const styles = StyleSheet.create({
   planHint: { ...typeScale.caption, paddingHorizontal: space.screenX, marginBottom: space.rowY },
   error: { ...typeScale.caption, color: color.warn, paddingHorizontal: space.screenX, marginBottom: space.gap },
   list: { paddingHorizontal: space.screenX, flexGrow: 1 },
-  sectionHeader: { paddingTop: space.section, paddingBottom: space.gap },
+  sectionHeader: { paddingBottom: space.gap },
   sectionSubtitle: { ...typeScale.caption, marginTop: space.gap },
-  sectionGap: { height: space.section },
   cardWrap: { marginBottom: space.rowY },
   hero: { gap: space.section },
   kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY, marginBottom: space.gap },

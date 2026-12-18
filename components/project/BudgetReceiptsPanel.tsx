@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.group,
     paddingVertical: 10,
     borderTopWidth: 1,
     borderTopColor: color.line,

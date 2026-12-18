@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     ...typeScale.subScreenTitle,
     fontWeight: '900',
     color: color.text,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   row: { marginBottom: 8 },
   row2: { flexDirection: 'row', gap: 8, marginBottom: 10 },

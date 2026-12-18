@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.fieldFill,
     padding: 16,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   callTop: { flexDirection: 'row', gap: space.rowY, alignItems: 'flex-end', marginTop: space.gap },
   callTopText: { flex: 1, minWidth: 0 },
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     backgroundColor: color.fieldFill,
     padding: 16,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   youKicker: {
     ...typeScale.caption,
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     color: color.text,
     marginBottom: 10,
   },
-  youRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  youRow: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   youTimeBox: {
     backgroundColor: color.fieldFill,
     borderRadius: radius.field,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     lineHeight: 17,
   },
-  field: { marginBottom: 12, flex: 1, minWidth: 0 },
+  field: { marginBottom: space.group, flex: 1, minWidth: 0 },
   fieldLabel: {
     ...typeScale.caption,
     fontWeight: '700',

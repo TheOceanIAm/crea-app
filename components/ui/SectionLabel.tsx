@@ -34,7 +34,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.rowY,
+    marginTop: space.sectionBreak,
+    gap: space.group,
   },
   label: {
     ...typeScale.label,

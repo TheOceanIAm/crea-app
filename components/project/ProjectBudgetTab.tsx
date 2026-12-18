@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   foldAmount: { ...typeScale.metric, fontWeight: '800' },
-  foldBody: { marginTop: 12 },
+  foldBody: { marginTop: space.group },
   periodLine: { ...typeScale.caption, fontWeight: '700', marginBottom: 8 },
   hint: { ...typeScale.caption, marginBottom: 4 },
   input: {
@@ -1079,7 +1079,7 @@ const styles = StyleSheet.create({
   snapLabelStrong: { color: color.textOnGlass, fontWeight: '700' },
   wrapCardOver: { borderColor: color.warn, backgroundColor: color.warnFill },
   wrapCardUnder: { borderColor: color.good, backgroundColor: color.goodFill },
-  presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.group },
   presetChip: {
     backgroundColor: color.ground,
     borderRadius: radius.pill,
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
   },
   presetChipText: { ...typeScale.caption, fontWeight: '600' },
   lineBlock: {
-    marginBottom: 12,
+    marginBottom: space.group,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: color.line,

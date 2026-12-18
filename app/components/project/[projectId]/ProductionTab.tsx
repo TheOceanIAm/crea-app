@@ -1269,7 +1269,12 @@ export function ProductionTab({
           <OfflinePackBanner downloadedAt={packDownloadedAt} pendingStatuses={pendingStatuses} />
         ) : null}
         {productionDays.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayStrip}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.dayStripScroll}
+            contentContainerStyle={styles.dayStrip}
+          >
             {productionDays.map((day) => {
               const active = day === shootDay
               const parts = dayChipParts(day)
@@ -1725,7 +1730,7 @@ export function ProductionTab({
             ) : null}
           </View>
           {addManualOpen && prodDay && isCompany ? (
-            <View style={[styles.csMemberCard, { marginBottom: 12 }]}>
+            <View style={[styles.csMemberCard, { marginBottom: space.group }]}>
               <Text style={styles.csFieldLabel}>Name</Text>
               <TextInput
                 style={styles.csInputBlock}
@@ -1743,7 +1748,7 @@ export function ProductionTab({
                 onChangeText={setManualRole}
               />
               <TouchableOpacity
-                style={[styles.accentBtn, { marginTop: 12, marginBottom: 0 }, addingManual && styles.dim]}
+                style={[styles.accentBtn, { marginTop: space.group, marginBottom: 0 }, addingManual && styles.dim]}
                 onPress={() => void addManualToCallSheet()}
                 disabled={addingManual}
               >
@@ -1968,8 +1973,9 @@ export default ProductionTab
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
-  hubContent: { paddingBottom: 40, flexGrow: 1, gap: space.section },
-  dayStrip: { gap: space.gap, paddingBottom: space.gap },
+  hubContent: { paddingBottom: 40, gap: space.section },
+  dayStripScroll: { flexGrow: 0, height: 60 },
+  dayStrip: { gap: space.group },
   dayChip: {
     width: 64,
     height: 60,
@@ -1994,8 +2000,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
     paddingVertical: 16,
     paddingHorizontal: 16,
-    marginBottom: 12,
-    gap: 12,
+    marginBottom: space.group,
+    gap: space.group,
   },
   categoryCardText: { flex: 1 },
   categoryTitle: { fontSize: 17, fontWeight: '800', color: '#fff', marginBottom: 4 },
@@ -2116,9 +2122,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#ffffff',
     letterSpacing: 2,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
-  sectionSp: { marginTop: 28 },
+  sectionSp: { marginTop: space.sectionBreak },
   progressTrack: {
     height: 8,
     borderRadius: 4,
@@ -2144,14 +2150,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     padding: 14,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   shotCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
-    gap: 12,
+    marginBottom: space.group,
+    gap: space.group,
   },
   shotCardTopLeft: {
     flexDirection: 'row',
@@ -2189,7 +2195,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 30, fontWeight: '900', color: '#ffd45c', textTransform: 'uppercase', marginBottom: 6 },
   modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.4)', marginBottom: 16, lineHeight: 18 },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+  modalActions: { flexDirection: 'row', gap: 10, marginTop: space.section },
   modalBtn: {
     flex: 1,
     borderRadius: 999,
@@ -2259,14 +2265,14 @@ const styles = StyleSheet.create({
     backgroundColor: color.accent,
     borderRadius: radius.control,
     paddingVertical: 12,
-    marginTop: 12,
+    marginTop: space.group,
     marginBottom: 8,
   },
   addRowBtnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
   banner: {
     ...typeScale.caption,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   accentBtn: {
     backgroundColor: color.accent,
@@ -2327,7 +2333,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: space.group,
     marginTop: 4,
   },
   csCrewSectionTitle: { ...typeScale.label, flex: 1 },
@@ -2344,7 +2350,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.7)',
   },
   csMemberCard: {
-    marginBottom: 12,
+    marginBottom: space.group,
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
@@ -2391,7 +2397,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
   },
   csRolePillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  csFieldRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
+  csFieldRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: space.group },
   csFieldGrow: { flex: 1, minWidth: 0 },
   csFieldLabel: {
     fontSize: 10,
@@ -2454,12 +2460,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   saveCallSheetBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
   muted: { fontSize: 13, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' },
   aiDocCard: {
-    marginTop: 18,
+    marginTop: space.section,
     padding: 16,
     borderRadius: 14,
     borderWidth: 1,
@@ -2470,8 +2476,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: '#fff',
-    marginBottom: 12,
+    marginBottom: space.group,
   },
-  loadingBlock: { paddingVertical: 24, alignItems: 'center', gap: 12 },
+  loadingBlock: { paddingVertical: 24, alignItems: 'center', gap: space.group },
   loadingHint: { fontSize: 13, color: 'rgba(255,255,255,0.45)' },
 })

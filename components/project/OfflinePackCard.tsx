@@ -117,8 +117,8 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: space.section, gap: space.rowY },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY },
+  card: { gap: space.group },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group },
   iconWrap: {
     width: size.avatar,
     height: size.avatar,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   headText: { flex: 1, gap: 3 },
   title: { ...typeScale.rowTitle },
   sub: { ...typeScale.caption },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.group },
   btn: {
     minHeight: size.touch,
     paddingHorizontal: space.rowY,

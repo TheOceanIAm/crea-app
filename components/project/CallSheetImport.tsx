@@ -286,7 +286,7 @@ export function CallSheetImport({
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 10, marginTop: 12 },
+  box: { gap: 10, marginTop: space.group },
   btn: { backgroundColor: color.fieldFill, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 16 },
   btnText: { color: color.onAccent, fontWeight: '700', textAlign: 'center' },
   secondary: { borderColor: color.line, borderWidth: 1, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 16 },

@@ -1898,10 +1898,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 8,
   },
-  hint: { ...typeScale.caption, marginBottom: 12 },
+  hint: { ...typeScale.caption, marginBottom: space.group },
   hintTight: { ...typeScale.caption, marginBottom: 14, lineHeight: 17 },
   proHint: { ...typeScale.caption, marginBottom: 10, fontWeight: '700' },
-  searchBlock: { marginBottom: 12, position: 'relative', zIndex: 20 },
+  searchBlock: { marginBottom: space.group, position: 'relative', zIndex: 20 },
   searchBlockOpen: { marginBottom: 8 },
   inputWithSpinner: { position: 'relative', width: '100%' },
   crewSearchInput: {

@@ -280,7 +280,7 @@ export function ShotPhotos({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 12 },
+  wrap: { marginTop: space.group },
   label: {
     color: color.textOnGlass,
     ...typeScale.caption,

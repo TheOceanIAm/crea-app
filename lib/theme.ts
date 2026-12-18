@@ -53,6 +53,8 @@ export const space = {
   screenX: 20,
   screenTop: 16,
   section: 18, // vertical gap between blocks on a screen
+  group: 12, // items that belong together, such as a row and its buttons
+  sectionBreak: 28, // space above a new section label
   cardPad: 20,
   rowY: 12, // list row vertical padding
   gap: 8,

@@ -474,7 +474,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
       </Text>
 
       {!usingOfflinePack ? (
-        <>
+        <View style={styles.uploads}>
           <TouchableOpacity
             style={[styles.uploadBtn, (busy || uploadingDoc) && styles.dim]}
             onPress={() => void pickDocument()}
@@ -494,13 +494,14 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
               {uploadingMedia ? 'Uploading…' : 'Photo or video from library'}
             </Text>
           </TouchableOpacity>
-        </>
+        </View>
       ) : null}
 
       {files.length === 0 ? (
         <Text style={styles.empty}>{usingOfflinePack && packMissingFiles ? 'No files in this copy.' : 'No files yet.'}</Text>
       ) : (
-        files.map((f) => (
+        <View style={styles.fileList}>
+        {files.map((f) => (
           <TouchableOpacity key={f.key} style={styles.row} onPress={() => void openFile(f)}>
             <FileText size={20} color={f.skipped ? color.textDisabled : color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
             <View style={{ flex: 1 }}>
@@ -514,7 +515,8 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
               ) : null}
             </View>
           </TouchableOpacity>
-        ))
+        ))}
+        </View>
       )}
     </ScrollView>
   )
@@ -522,9 +524,11 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingBottom: 32, gap: space.gap },
+  content: { paddingBottom: 32, gap: space.section },
   center: { paddingVertical: 40, alignItems: 'center' },
-  hint: { ...typeScale.caption, marginBottom: space.section },
+  hint: { ...typeScale.caption },
+  uploads: { gap: space.group },
+  fileList: { gap: space.group },
   uploadBtn: {
     minHeight: size.button,
     flexDirection: 'row',
