@@ -328,6 +328,7 @@ export default function ProfileScreen() {
   const [location, setLocation] = useState(boot.cache?.location ?? '')
   const [bio, setBio] = useState(boot.cache?.bio ?? '')
   const [avatarUrl, setAvatarUrl] = useState(boot.cache?.avatarUrl ?? '')
+  const [avatarUrlOpen, setAvatarUrlOpen] = useState(false)
   const [skillsList, setSkillsList] = useState<string[]>(boot.cache?.skillsList ?? [])
   const [equipmentList, setEquipmentList] = useState<string[]>(boot.cache?.equipmentList ?? [])
   const [customSkill, setCustomSkill] = useState('')
@@ -1613,9 +1614,7 @@ export default function ProfileScreen() {
                     : 'How companies see you on Crea.'}
                 </Text>
 
-                <Text style={styles.photoHint}>
-                  Tap the photo to choose a new one. It shows on your public profile.
-                </Text>
+                <Text style={styles.photoHint}>Shown on your public profile.</Text>
                 <TouchableOpacity
                   style={styles.photoUploadBtn}
                   onPress={changePhoto}
@@ -1627,16 +1626,29 @@ export default function ProfileScreen() {
                     <Text style={styles.photoUploadBtnText}>Choose from library</Text>
                   )}
                 </TouchableOpacity>
-                <Text style={styles.fieldLabel}>Or image URL</Text>
-                <TextInput
-                  style={styles.input}
-                  value={avatarUrl}
-                  onChangeText={setAvatarUrl}
-                  placeholder="https://…"
-                  placeholderTextColor={color.textMuted}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
+                <TouchableOpacity
+                  style={styles.urlToggle}
+                  onPress={() => setAvatarUrlOpen((open) => !open)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: avatarUrlOpen }}
+                >
+                  <Text style={styles.urlToggleText}>Use an image URL instead</Text>
+                </TouchableOpacity>
+                {avatarUrlOpen ? (
+                  <>
+                    <Text style={styles.fieldLabel}>Image URL</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={avatarUrl}
+                      onChangeText={setAvatarUrl}
+                      placeholder="https://…"
+                      placeholderTextColor={color.textMuted}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      accessibilityLabel="Image URL"
+                    />
+                  </>
+                ) : null}
 
                 <Text style={styles.fieldLabel}>Full name</Text>
                 <TextInput
@@ -3038,6 +3050,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   photoUploadBtnText: { ...typeScale.pillButton, color: color.text },
+  urlToggle: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
+  urlToggleText: { ...typeScale.rowTitle, color: color.text },
   chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   chip: {
     minHeight: 34,
