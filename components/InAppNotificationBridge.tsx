@@ -12,6 +12,7 @@ import * as Notifications from 'expo-notifications'
 import { useRouter, type Href } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { supabase } from '@/lib/supabase'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 import { hrefFromNotificationData } from '@/lib/incomingEntryHref'
 import { invalidateAlertsBadge, subscribeAlertsLivePatch } from '@/lib/invalidateAlerts'
 
@@ -495,15 +496,13 @@ const styles = StyleSheet.create({
   },
   safe: { backgroundColor: 'transparent' },
   banner: {
-    marginHorizontal: 12,
-    marginTop: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: 'rgba(26,26,26,0.96)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
+    marginHorizontal: space.group,
+    marginTop: space.gap,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    borderRadius: radius.field,
+    backgroundColor: color.ground,
   },
-  bannerTitle: { color: '#ffd45c', fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  bannerBody: { color: 'rgba(255,255,255,0.88)', fontSize: 13, lineHeight: 18 },
+  bannerTitle: { ...typeScale.label, color: color.text, marginBottom: space.gap },
+  bannerBody: typeScale.caption,
 })

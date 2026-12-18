@@ -10,6 +10,7 @@ import {
 } from '@/lib/profileRole'
 import { clearBillingNotice, getBillingNotice } from '@/lib/billingNotice'
 import { isStaffUnlimitedPro } from '@/lib/staffUnlimitedPro'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 
 export function PlatformTrialBanners({
   userId,
@@ -89,29 +90,14 @@ export function PlatformTrialBanners({
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: 10, marginBottom: 14 },
+  stack: { gap: space.group, marginBottom: space.section },
   warnBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.3)',
-    backgroundColor: 'rgba(255,212,92,0.1)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: space.group,
+    minHeight: size.touch,
   },
-  warnText: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 19,
-    color: 'rgba(255,255,255,0.85)',
-  },
-  dismiss: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#ffd45c',
-    flexShrink: 0,
-  },
+  warnText: { ...typeScale.caption, flex: 1 },
+  dismiss: { ...typeScale.caption, color: color.text, flexShrink: 0 },
 })
