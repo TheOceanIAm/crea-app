@@ -1338,7 +1338,7 @@ export function ProductionTab({
       ) : null}
       {openFeature === 'shotlist' || openFeature === 'call_sheet' ? (
         <View style={styles.shootDayRow}>
-          <Text style={styles.shootDayLabel}>Shoot day</Text>
+          {openFeature === 'shotlist' ? <Text style={styles.shootDayLabel}>Shoot day</Text> : null}
           {productionDays.length > 0 ? (
             <>
             <Dropdown
@@ -1609,8 +1609,6 @@ export function ProductionTab({
 
       {openFeature === 'call_sheet' && !loading ? (
         <>
-      {/* —— Call sheet —— */}
-      <Text style={styles.featureTitle}>Call sheet</Text>
       {!prodDay && (
         <Text style={styles.banner}>
           Saved once a production day exists for this date.
