@@ -1795,6 +1795,8 @@ export function ProjectCrewTab({
         <View style={styles.modalBackdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setAddSheetOpen(false)} accessibilityLabel="Close add crew" />
           <View style={styles.sheetCard}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -1815,6 +1817,8 @@ export function ProjectCrewTab({
             contentContainerStyle={styles.modalScrollContent}
           >
             <View style={styles.modalCard}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <Text style={styles.modalTitle}>Add crew (no Crea account)</Text>
             <Text style={styles.modalHint}>Counts in Budget the same as Crea crew.</Text>
             <TextInput
@@ -1976,10 +1980,20 @@ const styles = StyleSheet.create({
   sheetCard: {
     width: '100%',
     backgroundColor: color.ground,
-    borderRadius: radius.block,
-    borderWidth: 1,
-    borderColor: color.glassBorder,
-    padding: 14,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
   removeBtn: {
     minHeight: size.touch,
@@ -2127,23 +2141,22 @@ const styles = StyleSheet.create({
   swipeDeleteLabel: { ...typeScale.caption, fontWeight: '700' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: color.fieldFill,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   modalScrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingVertical: 20,
+    flexGrow: 0,
+    justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: color.fieldFill,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: color.line,
-    padding: 16,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
   },
-  modalTitle: { ...typeScale.metric, fontWeight: '800', marginBottom: 6 },
+  modalTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
   modalHint: { ...typeScale.caption },
   memberSchedBox: { gap: space.gap },
   modalSectionKicker: {
