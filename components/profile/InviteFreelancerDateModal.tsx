@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -117,8 +118,10 @@ export function InviteFreelancerDateModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.sheetFill} pointerEvents="none" />
+          <View style={styles.handle} />
           <View style={styles.header}>
           <Text style={styles.title}>Invite to project</Text>
             <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityLabel="Close">
@@ -132,7 +135,7 @@ export function InviteFreelancerDateModal({
 
           {loading ? (
             <View style={styles.centerPad}>
-              <ActivityIndicator color={color.text} />
+              <ActivityIndicator color={color.textOnGlass} />
             </View>
           ) : (
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
@@ -163,28 +166,36 @@ export function InviteFreelancerDateModal({
           {loadError ? <Text style={styles.err}>{loadError}</Text> : null}
           {sending ? (
             <View style={styles.sendingRow}>
-              <ActivityIndicator color={color.text} size="small" />
+              <ActivityIndicator color={color.textOnGlass} size="small" />
               <Text style={styles.sendingText}>Sending…</Text>
             </View>
           ) : null}
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: color.ground, justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: color.ground,
     borderTopLeftRadius: radius.card,
     borderTopRightRadius: radius.card,
     paddingHorizontal: space.screenX,
-    paddingTop: space.section,
+    paddingTop: space.group,
     paddingBottom: space.section,
     maxHeight: '78%',
-    borderWidth: 1,
-    borderColor: color.line,
+    overflow: 'hidden',
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginBottom: space.section,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.gap },
   title: typeScale.subScreenTitle,
