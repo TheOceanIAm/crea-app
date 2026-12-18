@@ -205,6 +205,16 @@ export default function ProjectWorkspaceScreen() {
   const [scheduleEnd, setScheduleEnd] = useState('')
   const [savingSchedule, setSavingSchedule] = useState(false)
   const bodyScrollRef = useRef<ScrollView | null>(null)
+  const tabScrollRef = useRef<ScrollView | null>(null)
+  const tabOffsetX = useRef<Partial<Record<TabId, number>>>({})
+  const revealTab = useCallback((id: TabId, animated: boolean) => {
+    const x = tabOffsetX.current[id]
+    if (x == null) return
+    tabScrollRef.current?.scrollTo({ x: Math.max(0, x - space.group), animated })
+  }, [])
+  useEffect(() => {
+    revealTab(tab, true)
+  }, [tab, revealTab])
 
   const refreshProjectCounts = useCallback(async () => {
     if (!project?.id) return
@@ -1218,7 +1228,12 @@ export default function ProjectWorkspaceScreen() {
           }
         />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
+        <ScrollView
+          ref={tabScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.tabScroll}
+        >
           <View style={styles.tabRow}>
             {tabs.map((t) => {
               const active = tab === t.id
@@ -1226,6 +1241,10 @@ export default function ProjectWorkspaceScreen() {
                 <TouchableOpacity
                   key={t.id}
                   onPress={() => setTab(t.id)}
+                  onLayout={(event) => {
+                    tabOffsetX.current[t.id] = event.nativeEvent.layout.x
+                    if (t.id === tab) revealTab(t.id, false)
+                  }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
                   style={styles.tab}
