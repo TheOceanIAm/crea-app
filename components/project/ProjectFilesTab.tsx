@@ -20,7 +20,8 @@ import { requireOptionalNativeModule } from 'expo-modules-core'
 import { supabase } from '@/lib/supabase'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
 import {
   getPackedAttachmentUri,
@@ -454,7 +455,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -479,7 +480,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
             onPress={() => void pickDocument()}
             disabled={busy}
           >
-            <Upload size={20} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+            <Upload size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             <Text style={styles.uploadText}>{uploadingDoc ? 'Uploading…' : 'Upload PDF or file'}</Text>
           </TouchableOpacity>
 
@@ -488,7 +489,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
             onPress={() => void pickFromLibrary()}
             disabled={busy}
           >
-            <ImageIcon size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
+            <ImageIcon size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             <Text style={styles.uploadTextSecondary}>
               {uploadingMedia ? 'Uploading…' : 'Photo or video from library'}
             </Text>
@@ -501,7 +502,7 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
       ) : (
         files.map((f) => (
           <TouchableOpacity key={f.key} style={styles.row} onPress={() => void openFile(f)}>
-            <FileText size={20} color={f.skipped ? 'rgba(255,255,255,0.35)' : '#ffd45c'} strokeWidth={ICON_STROKE} />
+            <FileText size={20} color={f.skipped ? color.textDisabled : color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.fileName, f.skipped ? styles.fileNameMuted : null]} numberOfLines={2}>
                 {f.name}
@@ -521,46 +522,42 @@ export function ProjectFilesTab({ projectId, jobId, userId }: Props) {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingBottom: 32 },
+  content: { paddingBottom: 32, gap: space.gap },
   center: { paddingVertical: 40, alignItems: 'center' },
-  hint: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 16 },
+  hint: { ...typeScale.rowMeta, marginBottom: space.section },
   uploadBtn: {
+    minHeight: size.button,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    alignSelf: 'stretch',
-    backgroundColor: '#ffd45c',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 10,
+    justifyContent: 'center',
+    gap: space.gap,
+    backgroundColor: color.glassFill,
+    borderRadius: radius.control,
   },
   uploadBtnSecondary: {
+    minHeight: size.button,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    alignSelf: 'stretch',
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 20,
+    justifyContent: 'center',
+    gap: space.gap,
+    backgroundColor: color.glassFill,
+    borderRadius: radius.control,
+    marginBottom: space.section,
   },
-  uploadText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
-  uploadTextSecondary: { fontWeight: '700', color: '#ffd45c', fontSize: 15 },
+  uploadText: { ...typeScale.button, color: color.text },
+  uploadTextSecondary: { ...typeScale.button, color: color.text },
   dim: { opacity: 0.6 },
-  empty: { fontSize: 14, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' },
+  empty: { ...typeScale.body, color: color.textOnGlass },
   row: {
+    minHeight: size.touch,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
+    gap: space.rowY,
+    paddingVertical: space.rowY,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  fileName: { flex: 1, fontSize: 15, color: 'rgba(255,255,255,0.85)' },
-  fileNameMuted: { color: 'rgba(255,255,255,0.4)' },
-  fileMeta: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginTop: 2 },
+  fileName: { ...typeScale.rowTitle, flex: 1 },
+  fileNameMuted: { color: color.textMuted },
+  fileMeta: { ...typeScale.caption, marginTop: 2 },
 })
