@@ -1293,7 +1293,9 @@ export function ProductionTab({
         ) : null}
         <GlassCard>
           <Text style={styles.hubKicker}>{hubKicker}</Text>
-          <Text style={styles.hubCall}>{generalCall ? `Call ${generalCall}` : 'Call —'}</Text>
+          <Text style={generalCall ? styles.hubCall : styles.hubCallEmpty}>
+            {generalCall ? `Call ${generalCall}` : 'No call time yet'}
+          </Text>
           {hubLocation ? <Text style={styles.hubLocation}>{hubLocation}</Text> : null}
         </GlassCard>
         <View>
@@ -1961,7 +1963,8 @@ const styles = StyleSheet.create({
   dayChipWeek: { ...typeScale.caption, color: color.textOnGlass },
   dayChipNum: { ...typeScale.rowTitle, fontWeight: '600' },
   hubKicker: { ...typeScale.caption, color: color.textOnGlass },
-  hubCall: { ...typeScale.hero, marginTop: 6 },
+  hubCall: { ...typeScale.hero, marginTop: space.gap },
+  hubCallEmpty: { ...typeScale.rowTitle, color: color.textOnGlass, marginTop: space.gap },
   hubLocation: { ...typeScale.rowMeta, color: color.textOnGlass, marginTop: 6 },
   categoryCard: {
     flexDirection: 'row',

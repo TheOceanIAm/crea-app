@@ -624,6 +624,7 @@ export default function JobsListScreen() {
             <ScreenListSkeleton rows={5} />
           ) : (
             <View style={styles.emptyWrap}>
+              <Text style={styles.emptyTitle}>No jobs right now</Text>
               <Text style={styles.emptyText}>
                 {isCompanyUser
                   ? 'No projects yet. Post one above.'
@@ -1099,7 +1100,15 @@ const styles = StyleSheet.create({
     backgroundColor: color.fieldFill,
   },
   lockPillText: { ...typeScale.caption, color: color.textOnGlass },
-  emptyWrap: { paddingVertical: space.sectionBreak, alignItems: 'center' },
+  emptyWrap: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: space.sectionBreak,
+    paddingHorizontal: space.screenX,
+    gap: space.gap,
+  },
+  emptyTitle: { ...typeScale.rowTitle, textAlign: 'center' },
   freePlanBanner: { marginBottom: space.section, gap: space.group },
   freePlanBannerTitle: typeScale.rowTitle,
   freePlanBannerText: typeScale.caption,
@@ -1123,7 +1132,7 @@ const styles = StyleSheet.create({
   budgetBadge: {},
   budgetText: { ...typeScale.rowMeta, color: color.text },
   jobMeta: typeScale.caption,
-  emptyText: typeScale.rowMeta,
+  emptyText: { ...typeScale.caption, textAlign: 'center' },
   externalActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group },
   externalActionBtn: {
     backgroundColor: color.accent,

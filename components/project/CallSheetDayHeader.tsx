@@ -223,7 +223,9 @@ export function CallSheetDayHeader({
         </Text>
         <View style={styles.callTop}>
           <View style={styles.callTopText}>
-            <Text style={styles.yourCall}>{you?.call.trim() || '—'}</Text>
+            <Text style={you?.call.trim() ? styles.yourCall : styles.yourCallEmpty}>
+              {you?.call.trim() || 'No call time yet'}
+            </Text>
             <Text style={styles.yourCallLabel}>Your call</Text>
             {you ? (
               <>
@@ -255,10 +257,10 @@ export function CallSheetDayHeader({
           </View>
         </View>
         <View style={styles.chipRow}>
-          <Chip label="Breakfast" value={day.breakfast} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ breakfast: v })} />
-          <Chip label="Shoot" value={day.shoot_call} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ shoot_call: v })} />
-          <Chip label="Lunch" value={day.lunch} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ lunch: v })} />
-          <Chip label="Wrap" value={wrapTime} placeholder="—" editable={editable} onChange={onChangeWrap} />
+          <Chip label="Breakfast" value={day.breakfast} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ breakfast: v })} />
+          <Chip label="Shoot" value={day.shoot_call} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ shoot_call: v })} />
+          <Chip label="Lunch" value={day.lunch} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ lunch: v })} />
+          <Chip label="Wrap" value={wrapTime} placeholder="–" editable={editable} onChange={onChangeWrap} />
         </View>
       </GlassCard>
 
@@ -466,7 +468,7 @@ function Chip({
     <View style={styles.chip}>
       <Text style={styles.chipLabel}>{label}</Text>
       <TextInput
-        style={styles.chipInput}
+        style={[styles.chipInput, value.trim() ? null : styles.chipInputEmpty]}
         value={value}
         placeholder={placeholder}
         placeholderTextColor={color.textDisabled}
@@ -490,6 +492,7 @@ const styles = StyleSheet.create({
   callTop: { flexDirection: 'row', gap: space.rowY, alignItems: 'flex-end', marginTop: space.gap },
   callTopText: { flex: 1, minWidth: 0 },
   yourCall: { ...typeScale.heroTime },
+  yourCallEmpty: { ...typeScale.rowTitle, color: color.textOnGlass },
   yourCallLabel: { ...typeScale.rowMeta, color: color.textOnGlass },
   generalCall: { alignItems: 'flex-end', maxWidth: '46%' },
   generalCallInput: { ...typeScale.metric, textAlign: 'right', minWidth: 72, padding: 0 },
@@ -572,6 +575,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   chipInput: { ...typeScale.rowTitle, fontWeight: '700', padding: 0 },
+  chipInputEmpty: { ...typeScale.caption, fontWeight: '400', color: color.textDisabled },
   fold: { marginBottom: space.section },
   foldWarn: {},
   foldHead: {
