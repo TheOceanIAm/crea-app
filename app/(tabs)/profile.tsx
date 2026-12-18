@@ -1497,7 +1497,6 @@ export default function ProfileScreen() {
         >
           {visibleMenuItems.map((item) => {
             const active = activeMenu === item.id
-            const MenuIcon = item.icon
             return (
               <TouchableOpacity
                 key={item.id}
@@ -1505,11 +1504,6 @@ export default function ProfileScreen() {
                 style={[styles.menuItem, active && styles.menuItemActive]}
                 activeOpacity={0.8}
               >
-                <MenuIcon
-                  size={16}
-                  color={active ? color.text : color.textOnGlass}
-                  strokeWidth={ICON_STROKE}
-                />
                 <Text style={[styles.menuLabel, active && styles.menuLabelActive]}>{item.label}</Text>
               </TouchableOpacity>
             )
@@ -1550,54 +1544,63 @@ export default function ProfileScreen() {
             </View>
           ) : null}
 
-          {profileStrengthPct !== null ? (
+          {activeMenu === 'profile' ? (
             <GlassCard style={styles.profileStrengthCard}>
-              <View style={styles.profileStrengthTop}>
-                <Text style={styles.profileStrengthTitle}>
-                  {company ? 'Company profile strength' : 'Profile strength'}
-                </Text>
-                <Text
-                  style={[
-                    styles.profileStrengthPct,
-                    profileStrengthPct >= 100 && styles.profileStrengthPctDone,
-                  ]}
+              <View style={styles.identityHead}>
+                <TouchableOpacity
+                  onPress={changePhoto}
+                  disabled={uploadingAvatar}
+                  activeOpacity={0.85}
+                  accessibilityLabel="Change profile photo"
                 >
-                  {profileStrengthPct}%
-                </Text>
+                  {showAvatarImage ? (
+                    <Image source={{ uri: avatarUri }} style={styles.photoSquare} />
+                  ) : (
+                    <View style={styles.photoPlaceholder}>
+                      {uploadingAvatar ? (
+                        <ActivityIndicator color={color.text} />
+                      ) : (
+                        <Text style={styles.photoLetter}>{displayLetter}</Text>
+                      )}
+                    </View>
+                  )}
+                </TouchableOpacity>
+                <View style={styles.identityCopy}>
+                  <Text style={styles.identityName} numberOfLines={1}>
+                    {editName.trim() || 'Profile'}
+                  </Text>
+                  <Text style={styles.identityMeta} numberOfLines={2}>
+                    {[headline.trim(), location.trim()].filter(Boolean).join(' · ') || roleLabel(role)}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.profileStrengthTrack}>
-                <View style={[styles.profileStrengthFill, { width: `${profileStrengthPct}%` }]} />
-              </View>
-              {profileStrengthPct < 100 ? (
-                <Text style={styles.profileStrengthHint}>
-                  Fill missing sections to reach 100%. Push reminders use the same checklist (optional under
-                  Notifications).
-                </Text>
+              {profileStrengthPct !== null ? (
+                <>
+                  <View style={styles.profileStrengthTop}>
+                    <Text style={styles.profileStrengthTitle}>
+                      {company ? 'Company profile strength' : 'Profile strength'}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.profileStrengthPct,
+                        profileStrengthPct >= 100 && styles.profileStrengthPctDone,
+                      ]}
+                    >
+                      {profileStrengthPct}%
+                    </Text>
+                  </View>
+                  <View style={styles.profileStrengthTrack}>
+                    <View style={[styles.profileStrengthFill, { width: `${profileStrengthPct}%` }]} />
+                  </View>
+                  {profileStrengthPct < 100 ? (
+                    <Text style={styles.profileStrengthHint}>
+                      Fill missing sections to reach 100%. Push reminders use the same checklist (optional under
+                      Notifications).
+                    </Text>
+                  ) : null}
+                </>
               ) : null}
             </GlassCard>
-          ) : null}
-
-          {billingReadinessPct !== null ? (
-            <View style={styles.billingReadinessCard}>
-              <View style={styles.profileStrengthTop}>
-                <Text style={styles.profileStrengthTitle}>Billing &amp; invoices</Text>
-                <Text
-                  style={[
-                    styles.profileStrengthPct,
-                    billingReadinessPct >= 100 && styles.profileStrengthPctDone,
-                  ]}
-                >
-                  {billingReadinessPct}%
-                </Text>
-              </View>
-              <View style={styles.profileStrengthTrack}>
-                <View style={[styles.billingReadinessFill, { width: `${billingReadinessPct}%` }]} />
-              </View>
-              <Text style={styles.billingReadinessPrivacy}>
-                For PDF invoices and payouts — not shown on your public profile. Complete details under Invoice
-                &amp; bank / Billing.
-              </Text>
-            </View>
           ) : null}
 
           {activeMenu === 'profile' && (
@@ -1610,55 +1613,32 @@ export default function ProfileScreen() {
                     : 'How companies see you on Crea.'}
                 </Text>
 
-                <Text style={styles.fieldLabel}>Profile photo</Text>
-                <View style={styles.photoRow}>
-                  <TouchableOpacity
-                    onPress={changePhoto}
-                    disabled={uploadingAvatar}
-                    activeOpacity={0.85}
-                    accessibilityLabel="Change profile photo"
-                  >
-                    {showAvatarImage ? (
-                      <Image source={{ uri: avatarUri }} style={styles.photoSquare} />
-                    ) : (
-                      <View style={styles.photoPlaceholder}>
-                        {uploadingAvatar ? (
-                          <ActivityIndicator color={color.text} />
-                        ) : (
-                          <Text style={styles.photoLetter}>{displayLetter}</Text>
-                        )}
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                  <View style={styles.photoMeta}>
-                    <Text style={styles.photoHint}>
-                      Tap the photo to choose a new one. It shows on your public profile.
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.photoUploadBtn}
-                      onPress={changePhoto}
-                      disabled={uploadingAvatar}
-                    >
-                      {uploadingAvatar ? (
-                        <ActivityIndicator color={color.accent} />
-                      ) : (
-                        <Text style={styles.photoUploadBtnText}>Choose from library</Text>
-                      )}
-                    </TouchableOpacity>
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Or image URL</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={avatarUrl}
-                      onChangeText={setAvatarUrl}
-                      placeholder="https://…"
-                      placeholderTextColor={color.textMuted}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                    />
-                  </View>
-                </View>
+                <Text style={styles.photoHint}>
+                  Tap the photo to choose a new one. It shows on your public profile.
+                </Text>
+                <TouchableOpacity
+                  style={styles.photoUploadBtn}
+                  onPress={changePhoto}
+                  disabled={uploadingAvatar}
+                >
+                  {uploadingAvatar ? (
+                    <ActivityIndicator color={color.text} />
+                  ) : (
+                    <Text style={styles.photoUploadBtnText}>Choose from library</Text>
+                  )}
+                </TouchableOpacity>
+                <Text style={styles.fieldLabel}>Or image URL</Text>
+                <TextInput
+                  style={styles.input}
+                  value={avatarUrl}
+                  onChangeText={setAvatarUrl}
+                  placeholder="https://…"
+                  placeholderTextColor={color.textMuted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Full name</Text>
+                <Text style={styles.fieldLabel}>Full name</Text>
                 <TextInput
                   style={styles.input}
                   value={editName}
@@ -1707,7 +1687,8 @@ export default function ProfileScreen() {
 
                 {company ? (
                   <>
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Website</Text>
+                    <Text style={styles.cardTitle}>Website and socials</Text>
+                    <Text style={styles.fieldLabel}>Website</Text>
                     <TextInput
                       style={styles.input}
                       value={portfolioWebsite}
@@ -1827,6 +1808,29 @@ export default function ProfileScreen() {
                   <Text style={styles.primaryBtnText}>Save profile</Text>
                 )}
               </TouchableOpacity>
+
+              {billingReadinessPct !== null ? (
+                <View style={styles.billingReadinessCard}>
+                  <View style={styles.profileStrengthTop}>
+                    <Text style={styles.profileStrengthTitle}>Billing &amp; invoices</Text>
+                    <Text
+                      style={[
+                        styles.profileStrengthPct,
+                        billingReadinessPct >= 100 && styles.profileStrengthPctDone,
+                      ]}
+                    >
+                      {billingReadinessPct}%
+                    </Text>
+                  </View>
+                  <View style={styles.profileStrengthTrack}>
+                    <View style={[styles.billingReadinessFill, { width: `${billingReadinessPct}%` }]} />
+                  </View>
+                  <Text style={styles.billingReadinessPrivacy}>
+                    For PDF invoices and payouts — not shown on your public profile. Complete details under Invoice
+                    &amp; bank / Billing.
+                  </Text>
+                </View>
+              ) : null}
             </>
           )}
 
@@ -2957,6 +2961,10 @@ const styles = StyleSheet.create({
   },
   retryBtnText: { ...typeScale.button, color: color.onAccent },
   profileStrengthCard: { marginBottom: space.section },
+  identityHead: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginBottom: space.section },
+  identityCopy: { flex: 1, minWidth: 0 },
+  identityName: typeScale.subScreenTitle,
+  identityMeta: { ...typeScale.caption, marginTop: space.gap },
   profileStrengthTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2975,18 +2983,18 @@ const styles = StyleSheet.create({
   profileStrengthFill: {
     height: 4,
     borderRadius: radius.pill,
-    backgroundColor: color.accent,
+    backgroundColor: color.good,
   },
   profileStrengthHint: { ...typeScale.caption, marginTop: space.group },
   billingReadinessCard: { marginBottom: space.section },
   billingReadinessFill: {
     height: 4,
     borderRadius: radius.pill,
-    backgroundColor: color.accent,
+    backgroundColor: color.good,
   },
   billingReadinessPrivacy: { ...typeScale.caption, marginTop: space.group },
   sectionCard: { marginBottom: space.section, gap: space.group },
-  cardTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  cardTitle: { ...typeScale.label, marginTop: space.section, marginBottom: space.gap },
   cardSubtitle: { ...typeScale.caption, marginBottom: space.group },
   connectSpinner: { marginVertical: space.gap, alignSelf: 'flex-start' },
   connectErrorText: { ...typeScale.caption, color: color.warn, marginBottom: space.group },
@@ -3018,7 +3026,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  photoLetter: { ...typeScale.screenTitle, color: color.text },
+  photoLetter: { ...typeScale.rowTitle, color: color.text },
   photoMeta: { flex: 1, gap: space.gap },
   photoHint: typeScale.caption,
   photoUploadBtn: {
