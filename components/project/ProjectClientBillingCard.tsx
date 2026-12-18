@@ -48,7 +48,7 @@ export function ProjectClientPaymentStatus({ projectId }: { projectId: string })
 
   return (
     <View style={styles.status}>
-      <View style={[styles.dot, tone === 'cleared' && styles.dotCleared, tone === 'waiting' && styles.dotWaiting]} />
+      <View style={[styles.dot, tone === 'cleared' && styles.dotCleared]} />
       <Text style={styles.statusText}>{label}</Text>
     </View>
   )
@@ -58,17 +58,10 @@ const styles = StyleSheet.create({
   status: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: color.fieldFill,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 14,
+    gap: space.gap,
+    minHeight: size.touch,
   },
-  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.fieldFill },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
   dotCleared: { backgroundColor: color.good },
-  dotWaiting: { backgroundColor: color.accent },
-  statusText: { ...typeScale.rowTitle, flex: 1, fontWeight: '700' },
+  statusText: { ...typeScale.rowTitle, flex: 1 },
 })

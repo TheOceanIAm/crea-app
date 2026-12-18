@@ -27,6 +27,7 @@ Visual redesign only. Use tokens from `lib/theme.ts`. Do not change data loading
 - Helper text only when it adds a rule the screen does not already show: who can see or change something, what an action costs or cannot undo, the next step in an empty state, or a plan limit. One line, `type.caption`. Keep errors, validation, empty states, placeholders, and labels.
 - Spacing from tokens only: `space.section` 18 between blocks, `space.group` 12 between items that belong together, `space.sectionBreak` 28 above a new section label. No empty spacer that reserves height.
 - The project shell already pads 20 pt under the tab row. Do not add it again. A horizontal strip inside a vertical scroll uses a fixed height and `flexGrow: 0`.
+- A project tab that needs more than about two screens of scrolling is split into sub-sections. A chip row sits under the project tab row, inside that 20 pt rhythm, with `space.group` below it. The selected chip is `color.selectedFill` with white text. The others are `color.fieldFill` with `color.textOnGlass`. No accent yellow on these chips. The default sub-section is the read-only summary, and the selection stays while that project is open.
 - Settings sections have no card borders. Delete and Sign out are `color.warn` text, last, and keep their confirmations. Remove is the same: warn text, last, no fill.
 - No decorative counters (`[01]`, `1/11`).
 
