@@ -19,6 +19,7 @@ import {
 } from 'react-native'
 import { ChevronDown } from 'lucide-react-native'
 import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { supabase } from '@/lib/supabase'
 import { resolveProfileDisplayName } from '@/lib/resolveProfileDisplayName'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
@@ -1658,7 +1659,7 @@ export function ProjectCrewTab({
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
-        <Text style={styles.sectionTitle}>People on this project</Text>
+        <SectionLabel label="People on this project" />
         {roster.length === 0 ? (
           <Text style={styles.empty}>No crew yet.</Text>
         ) : (
@@ -1707,8 +1708,8 @@ export function ProjectCrewTab({
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
       {canManage && !inHouseWorkspace && pendingInvites.length > 0 ? (
-        <View style={styles.pendingBlock}>
-          <Text style={styles.sectionTitle}>Pending invitations</Text>
+        <View>
+          <SectionLabel label="Pending invitations" />
           <View style={styles.personList}>
             {pendingInvites.map((inv) => {
               const uri = crewAvatarUri(inv.avatarUrl)
@@ -1757,17 +1758,14 @@ export function ProjectCrewTab({
         </View>
       ) : null}
 
-      <View
-        style={[
-          styles.sectionHead,
-          canManage && !inHouseWorkspace && pendingInvites.length > 0 ? styles.sectionHeadFollows : null,
-        ]}
-      >
-        <Text style={styles.sectionTitle}>People on this project</Text>
-        {canManage && !usingOfflinePack && (!(workspaceOnly || inHouseWorkspace) || viewerIsCompany) ? (
-          <PillButton label="Add crew" onPress={() => setAddSheetOpen(true)} />
-        ) : null}
-      </View>
+      <SectionLabel
+        label="People on this project"
+        trailing={
+          canManage && !usingOfflinePack && (!(workspaceOnly || inHouseWorkspace) || viewerIsCompany) ? (
+            <PillButton label="Add crew" onPress={() => setAddSheetOpen(true)} />
+          ) : null
+        }
+      />
       {rows.length === 0 ? (
         <Text style={styles.empty}>No crew yet.</Text>
       ) : (
@@ -1924,17 +1922,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 8,
   },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.group,
-    marginBottom: space.group,
-  },
-  sectionHeadFollows: { marginTop: space.sectionBreak },
-  sectionTitle: { ...typeScale.label, flex: 1 },
   empty: { ...typeScale.caption },
-  pendingBlock: { marginBottom: space.section },
   personList: { gap: space.group },
   personCard: {
     backgroundColor: color.glassFill,

@@ -5,6 +5,8 @@ type Props = {
   label: string
   value: string
   onChangeText: (value: string) => void
+  /** Side-by-side field. The row supplies the space above the pair. */
+  flush?: boolean
 } & Pick<
   TextInputProps,
   | 'placeholder'
@@ -20,9 +22,17 @@ type Props = {
   | 'maxLength'
 >
 
-export function Field({ label, value, onChangeText, multiline = false, editable = true, ...input }: Props) {
+export function Field({
+  label,
+  value,
+  onChangeText,
+  multiline = false,
+  editable = true,
+  flush = false,
+  ...input
+}: Props) {
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, flush ? null : styles.follow]}>
       <Text style={typeScale.label}>{label}</Text>
       <TextInput
         {...input}
@@ -44,6 +54,9 @@ export function Field({ label, value, onChangeText, multiline = false, editable 
 const styles = StyleSheet.create({
   wrap: {
     gap: space.gap,
+  },
+  follow: {
+    marginTop: space.section,
   },
   input: {
     height: size.field,

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { color, size, space, type as typeScale } from '@/lib/theme'
 
@@ -5,15 +6,18 @@ type Props = {
   label: string
   actionLabel?: string
   onAction?: () => void
+  trailing?: ReactNode
 }
 
-export function SectionLabel({ label, actionLabel, onAction }: Props) {
+export function SectionLabel({ label, actionLabel, onAction, trailing }: Props) {
   return (
     <View style={styles.row}>
       <Text accessibilityRole="header" style={styles.label}>
         {label}
       </Text>
-      {actionLabel && onAction ? (
+      {trailing ? (
+        trailing
+      ) : actionLabel && onAction ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
@@ -35,6 +39,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: space.sectionBreak,
+    marginBottom: space.group,
     gap: space.group,
   },
   label: {

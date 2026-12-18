@@ -297,7 +297,7 @@ export default function CompanyPostJobScreen() {
         />
         <Text style={styles.hint}>Freelancers see this title prefilled on the invoice.</Text>
 
-        <Text style={typeScale.label}>Roles</Text>
+        <Text style={styles.blockLabel}>Roles</Text>
         <Text style={styles.hint}>One listing. Feed filters match any of these roles.</Text>
         {selectedCategories.length > 0 ? (
           <View style={styles.chipRow}>
@@ -356,7 +356,7 @@ export default function CompanyPostJobScreen() {
           </View>
         )}
 
-        <Text style={typeScale.label}>Budget</Text>
+        <Text style={styles.blockLabel}>Budget</Text>
         <Segmented
           options={BUDGET_TYPES.map((b) => ({ value: b.id, label: b.label }))}
           value={budgetType}
@@ -366,6 +366,7 @@ export default function CompanyPostJobScreen() {
           <View style={styles.split}>
             <View style={styles.splitItem}>
               <Field
+                flush
                 label={budgetType === 'day_rate' ? 'Day rate' : 'Amount'}
                 value={budgetAmount}
                 onChangeText={setBudgetAmount}
@@ -375,6 +376,7 @@ export default function CompanyPostJobScreen() {
             </View>
             <View style={styles.currency}>
               <Field
+                flush
                 label="Currency"
                 value={budgetCurrency}
                 onChangeText={(x) => setBudgetCurrency(x.toUpperCase().replace(/[^A-Za-z]/g, '').slice(0, 3))}
@@ -386,18 +388,19 @@ export default function CompanyPostJobScreen() {
           </View>
         ) : null}
 
-        <Text style={typeScale.label}>Location</Text>
+        <Text style={styles.blockLabel}>Location</Text>
         <Segmented
           options={LOCATIONS.map((l) => ({ value: l.id, label: l.label }))}
           value={locationType}
           onChange={(value) => setLocationType(value as (typeof LOCATIONS)[number]['id'])}
         />
 
-        <Text style={typeScale.label}>Production window (optional)</Text>
+        <Text style={styles.blockLabel}>Production window (optional)</Text>
         <Text style={styles.hint}>These dates block the lead freelancer&apos;s public calendar.</Text>
         <View style={styles.split}>
           <View style={styles.splitItem}>
             <Field
+              flush
               label="Start"
               value={prodStart}
               onChangeText={setProdStart}
@@ -408,6 +411,7 @@ export default function CompanyPostJobScreen() {
           </View>
           <View style={styles.splitItem}>
             <Field
+              flush
               label="End"
               value={prodEnd}
               onChangeText={setProdEnd}
@@ -430,6 +434,7 @@ export default function CompanyPostJobScreen() {
           label={saving ? 'Publishing…' : 'Publish project'}
           onPress={() => void onPublish()}
           disabled={saving}
+          style={styles.publishBtn}
         />
       </KeyboardAwareScrollView>
     </SafeAreaView>
@@ -441,7 +446,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: space.screenX, gap: space.section, paddingTop: space.gap },
+  content: { paddingHorizontal: space.screenX, paddingTop: space.gap },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -458,12 +463,14 @@ const styles = StyleSheet.create({
   },
   backText: { ...typeScale.rowMeta, color: color.text },
   sub: typeScale.caption,
-  hint: typeScale.caption,
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  hint: { ...typeScale.caption, marginTop: space.gap },
+  blockLabel: { ...typeScale.label, marginTop: space.section, marginBottom: space.group },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group },
   roleLessBtn: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
   roleLessBtnText: { ...typeScale.pillButton, color: color.text },
   roleEmpty: { ...typeScale.rowMeta, width: '100%' },
-  split: { flexDirection: 'row', gap: space.rowY },
+  split: { flexDirection: 'row', gap: space.rowY, marginTop: space.section },
+  publishBtn: { marginTop: space.section },
   splitItem: { flex: 1, minWidth: 0 },
   currency: { width: 110 },
   blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.gap },

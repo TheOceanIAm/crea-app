@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Linking } from 'react-native'
 import { Button } from '@/components/ui/Button'
 import { GlassCard } from '@/components/ui/GlassCard'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { Segmented } from '@/components/ui/Segmented'
 import { supabase } from '@/lib/supabase'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
@@ -148,7 +149,7 @@ export function ProjectReviewTab({ projectId, jobId, frameIoUrl, picdropUrl, can
       ) : null}
       {milestoneRows.length > 0 ? (
         <View>
-          <Text style={styles.milestoneLabel}>{brand} links</Text>
+          <SectionLabel label={`${brand} links`} />
           {milestoneRows.map((m) => (
             <TouchableOpacity key={m.id} style={styles.milestoneRow} onPress={() => openUrl(m.frameioUrl, false, '')}>
               <View style={styles.milestoneCopy}>
@@ -202,7 +203,6 @@ const styles = StyleSheet.create({
     color: color.text,
   },
   readonly: { ...typeScale.body, color: color.textOnGlass },
-  milestoneLabel: { ...typeScale.label },
   milestoneRow: {
     minHeight: size.touch,
     justifyContent: 'center',

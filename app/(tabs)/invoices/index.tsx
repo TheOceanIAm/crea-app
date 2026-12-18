@@ -516,6 +516,7 @@ export default function InvoicesListScreen() {
                       label={savingAnnualBudget ? 'Saving…' : 'Save annual budget'}
                       onPress={saveAnnualBudget}
                       disabled={savingAnnualBudget}
+                      style={styles.annualSave}
                     />
                   </View>
                 ) : null}
@@ -593,7 +594,8 @@ const styles = StyleSheet.create({
   readyBlock: { marginTop: space.section },
   sectionLabel: { ...typeScale.label },
   annualBudgetBlock: { marginTop: space.sectionBreak },
-  annualFields: { gap: space.group, marginTop: space.group },
+  annualFields: {},
+  annualSave: { marginTop: space.section },
   rowTrail: { alignItems: 'flex-end', gap: space.gap },
   amount: { ...typeScale.button, color: color.text },
   errorBox: { marginTop: space.section, gap: space.gap },

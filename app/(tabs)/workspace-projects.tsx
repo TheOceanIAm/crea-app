@@ -760,7 +760,7 @@ export default function WorkspaceProjectsScreen() {
               returnKeyType="next"
             />
 
-            <Text style={typeScale.label}>Budget</Text>
+            <Text style={styles.blockLabel}>Budget</Text>
             <View style={styles.chipRow}>
               {JOB_LISTING_BUDGET_TYPES.map((b) => (
                 <Chip
@@ -773,7 +773,7 @@ export default function WorkspaceProjectsScreen() {
             </View>
             {budgetType !== 'negotiable' ? (
               <>
-                <Text style={typeScale.label}>Currency</Text>
+                <Text style={styles.blockLabel}>Currency</Text>
                 <View style={styles.chipRow}>
                   {(['EUR', 'USD', 'GBP', 'CHF'] as const).map((code) => (
                     <Chip
@@ -795,7 +795,7 @@ export default function WorkspaceProjectsScreen() {
               </>
             ) : null}
 
-            <Text style={typeScale.label}>Duration (optional)</Text>
+            <Text style={styles.blockLabel}>Duration (optional)</Text>
             <View style={styles.chipRow}>
               {(['hours', 'days', 'weeks', 'months', 'ongoing'] as const).map((unit) => {
                 const label = unit === 'hours' ? 'Hours' : unit === 'days' ? 'Days' : unit === 'weeks' ? 'Weeks' : unit === 'months' ? 'Months' : 'Ongoing'
@@ -907,8 +907,8 @@ const styles = StyleSheet.create({
   planHint: { ...typeScale.caption, paddingHorizontal: space.screenX, marginBottom: space.rowY },
   error: { ...typeScale.caption, color: color.warn, paddingHorizontal: space.screenX, marginBottom: space.gap },
   list: { paddingHorizontal: space.screenX, flexGrow: 1 },
-  sectionHeader: { paddingBottom: space.gap },
-  sectionSubtitle: { ...typeScale.caption, marginTop: space.gap },
+  sectionHeader: {},
+  sectionSubtitle: { ...typeScale.caption, marginBottom: space.group },
   cardWrap: { marginBottom: space.rowY },
   hero: { gap: space.section },
   kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY, marginBottom: space.gap },
@@ -926,10 +926,11 @@ const styles = StyleSheet.create({
   loadingShell: { flex: 1, paddingHorizontal: space.screenX, paddingTop: space.section },
   blockTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap, textAlign: 'center' },
   blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
-  form: { gap: space.section },
+  form: {},
   modalTitle: typeScale.subScreenTitle,
-  modalSub: typeScale.caption,
-  fieldHint: typeScale.caption,
+  modalSub: { ...typeScale.caption, marginTop: space.gap },
+  blockLabel: { ...typeScale.label, marginTop: space.section, marginBottom: space.group },
+  fieldHint: { ...typeScale.caption, marginTop: space.gap },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
-  modalActions: { flexDirection: 'row', gap: space.gap },
+  modalActions: { flexDirection: 'row', gap: space.gap, marginTop: space.section },
 })

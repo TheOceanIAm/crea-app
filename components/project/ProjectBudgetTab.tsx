@@ -1021,6 +1021,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                 label={savingPlan ? 'Saving…' : 'Save targets'}
                 disabled={savingPlan}
                 onPress={() => void savePlan()}
+                style={styles.targetSave}
               />
             ) : null}
           </View>
@@ -1100,6 +1101,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                     label={savingLines ? 'Saving…' : 'Save expense lines'}
                     disabled={savingLines}
                     onPress={() => void saveLines()}
+                    style={styles.targetSave}
                   />
                 ) : null}
                 {!usingOfflinePack ? (
@@ -1190,7 +1192,8 @@ const styles = StyleSheet.create({
   costLineRule: { borderBottomWidth: 1, borderBottomColor: color.lineOnGlass },
   costLineCopy: { flex: 1, minWidth: 0, gap: 3 },
   costLineAmount: { ...typeScale.rowTitle, fontVariant: ['tabular-nums'] },
-  targetFields: { gap: space.section },
+  targetFields: {},
+  targetSave: { marginTop: space.section },
   sheetBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -1216,7 +1219,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.lineOnGlass,
     marginTop: space.group,
   },
-  sheetBody: { gap: space.section },
+  sheetBody: {},
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   presetChip: {
     minHeight: size.touch,

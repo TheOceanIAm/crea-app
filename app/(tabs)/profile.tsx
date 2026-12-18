@@ -1648,7 +1648,7 @@ export default function ProfileScreen() {
                   autoCapitalize="words"
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Job title / role</Text>
+                <Text style={styles.fieldLabel}>Job title / role</Text>
                 <TextInput
                   style={styles.input}
                   value={headline}
@@ -1662,7 +1662,7 @@ export default function ProfileScreen() {
                     : 'Shown under your name on your public profile.'}
                 </Text>
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Location</Text>
+                <Text style={styles.fieldLabel}>Location</Text>
                 <LocationAutocompleteInput
                   value={location}
                   onChangeText={setLocation}
@@ -1670,7 +1670,7 @@ export default function ProfileScreen() {
                   inputStyle={styles.input}
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Bio</Text>
+                <Text style={styles.fieldLabel}>Bio</Text>
                 <TextInput
                   style={[styles.input, styles.bioInput]}
                   value={bio}
@@ -1698,7 +1698,7 @@ export default function ProfileScreen() {
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Instagram</Text>
+                    <Text style={styles.fieldLabel}>Instagram</Text>
                     <TextInput
                       style={styles.input}
                       value={portfolioInstagram}
@@ -1707,7 +1707,7 @@ export default function ProfileScreen() {
                       placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>LinkedIn</Text>
+                    <Text style={styles.fieldLabel}>LinkedIn</Text>
                     <TextInput
                       style={styles.input}
                       value={portfolioLinkedin}
@@ -1716,7 +1716,7 @@ export default function ProfileScreen() {
                       placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Vimeo</Text>
+                    <Text style={styles.fieldLabel}>Vimeo</Text>
                     <TextInput
                       style={styles.input}
                       value={portfolioVimeo}
@@ -1725,7 +1725,7 @@ export default function ProfileScreen() {
                       placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
-                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Behance</Text>
+                    <Text style={styles.fieldLabel}>Behance</Text>
                     <TextInput
                       style={styles.input}
                       value={portfolioBehance}
@@ -1854,7 +1854,7 @@ export default function ProfileScreen() {
                   autoCapitalize="none"
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Instagram</Text>
+                <Text style={styles.fieldLabel}>Instagram</Text>
                 <TextInput
                   style={styles.input}
                   value={portfolioInstagram}
@@ -1864,7 +1864,7 @@ export default function ProfileScreen() {
                   autoCapitalize="none"
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>LinkedIn</Text>
+                <Text style={styles.fieldLabel}>LinkedIn</Text>
                 <TextInput
                   style={styles.input}
                   value={portfolioLinkedin}
@@ -1874,7 +1874,7 @@ export default function ProfileScreen() {
                   autoCapitalize="none"
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Vimeo</Text>
+                <Text style={styles.fieldLabel}>Vimeo</Text>
                 <TextInput
                   style={styles.input}
                   value={portfolioVimeo}
@@ -1884,7 +1884,7 @@ export default function ProfileScreen() {
                   autoCapitalize="none"
                 />
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Behance</Text>
+                <Text style={styles.fieldLabel}>Behance</Text>
                 <TextInput
                   style={styles.input}
                   value={portfolioBehance}
@@ -1973,7 +1973,7 @@ export default function ProfileScreen() {
                     placeholderTextColor={color.textMuted}
                     keyboardType="decimal-pad"
                   />
-                  <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Half-day rate (optional)</Text>
+                  <Text style={styles.fieldLabel}>Half-day rate (optional)</Text>
                   <TextInput
                     style={styles.input}
                     value={halfDayRate}
@@ -1982,7 +1982,7 @@ export default function ProfileScreen() {
                     placeholderTextColor={color.textMuted}
                     keyboardType="decimal-pad"
                   />
-                  <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Currency</Text>
+                  <Text style={styles.fieldLabel}>Currency</Text>
                   <TextInput
                     style={styles.input}
                     value={ratesCurrency}
@@ -1991,7 +1991,7 @@ export default function ProfileScreen() {
                     placeholderTextColor={color.textMuted}
                     autoCapitalize="characters"
                   />
-                  <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Packages &amp; notes</Text>
+                  <Text style={styles.fieldLabel}>Packages &amp; notes</Text>
                   <TextInput
                     style={[styles.input, styles.bioInput]}
                     value={ratesNotes}
@@ -2101,7 +2101,7 @@ export default function ProfileScreen() {
                   placeholder="Name"
                   placeholderTextColor={color.textMuted}
                 />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>IBAN</Text>
+                <Text style={styles.fieldLabel}>IBAN</Text>
                 <TextInput
                   style={styles.input}
                   value={bankIban}
@@ -2110,7 +2110,7 @@ export default function ProfileScreen() {
                   placeholderTextColor={color.textMuted}
                   autoCapitalize="characters"
                 />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>BIC / SWIFT (optional)</Text>
+                <Text style={styles.fieldLabel}>BIC / SWIFT (optional)</Text>
                 <TextInput
                   style={styles.input}
                   value={bankBic}
@@ -2119,7 +2119,7 @@ export default function ProfileScreen() {
                   placeholderTextColor={color.textMuted}
                   autoCapitalize="characters"
                 />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>PayPal (optional)</Text>
+                <Text style={styles.fieldLabel}>PayPal (optional)</Text>
                 <TextInput
                   style={styles.input}
                   value={paypalEmail}
@@ -2139,7 +2139,7 @@ export default function ProfileScreen() {
                 <Text style={styles.cardSubtitle}>
                   Pro unlocks invoicing and full tax fields. Free users can set up bank details for future use.
                 </Text>
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Invoice address</Text>
+                <Text style={styles.fieldLabel}>Invoice address</Text>
                 <TextInput
                   style={[styles.input, styles.bioInput]}
                   value={invoiceAddress}
@@ -2149,7 +2149,7 @@ export default function ProfileScreen() {
                   multiline
                   textAlignVertical="top"
                 />
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Tax number (optional)</Text>
+                <Text style={styles.fieldLabel}>Tax number (optional)</Text>
                 <TextInput
                   style={styles.input}
                   value={taxNumber}
@@ -2209,7 +2209,7 @@ export default function ProfileScreen() {
                 placeholder="Company name or account holder"
                 placeholderTextColor={color.textMuted}
               />
-              <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>IBAN</Text>
+              <Text style={styles.fieldLabel}>IBAN</Text>
               <TextInput
                 style={styles.input}
                 value={bankIban}
@@ -2218,7 +2218,7 @@ export default function ProfileScreen() {
                 placeholderTextColor={color.textMuted}
                 autoCapitalize="characters"
               />
-              <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>BIC / SWIFT (optional)</Text>
+              <Text style={styles.fieldLabel}>BIC / SWIFT (optional)</Text>
               <TextInput
                 style={styles.input}
                 value={bankBic}
@@ -2227,7 +2227,7 @@ export default function ProfileScreen() {
                 placeholderTextColor={color.textMuted}
                 autoCapitalize="characters"
               />
-              <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>PayPal (optional)</Text>
+              <Text style={styles.fieldLabel}>PayPal (optional)</Text>
               <TextInput
                 style={styles.input}
                 value={paypalEmail}
@@ -2810,7 +2810,7 @@ export default function ProfileScreen() {
                 <Text style={styles.readOnly}>{email || '—'}</Text>
                 <Text style={styles.inlineHint}>Tied to your login — can’t be changed here.</Text>
 
-                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>New password</Text>
+                <Text style={styles.fieldLabel}>New password</Text>
                 <PasswordField
                   style={styles.input}
                   value={newPassword}
@@ -2993,7 +2993,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.good,
   },
   billingReadinessPrivacy: { ...typeScale.caption, marginTop: space.group },
-  sectionCard: { marginBottom: space.section, gap: space.group },
+  sectionCard: { marginBottom: space.section },
   cardTitle: { ...typeScale.label, marginTop: space.section, marginBottom: space.gap },
   cardSubtitle: { ...typeScale.caption, marginBottom: space.group },
   connectSpinner: { marginVertical: space.gap, alignSelf: 'flex-start' },
@@ -3003,8 +3003,7 @@ const styles = StyleSheet.create({
   connectOk: { ...typeScale.rowMeta, color: color.good, fontWeight: '600' },
   connectPending: { ...typeScale.rowMeta, fontWeight: '600' },
   connectLinkedLine: { ...typeScale.rowMeta, color: color.good, fontWeight: '600', marginBottom: space.group },
-  fieldLabel: { ...typeScale.label, marginBottom: space.gap },
-  fieldLabelSpaced: { marginTop: space.section },
+  fieldLabel: { ...typeScale.label, marginTop: space.section, marginBottom: space.gap },
   input: {
     ...typeScale.body,
     backgroundColor: color.fieldFill,
@@ -3028,8 +3027,9 @@ const styles = StyleSheet.create({
   },
   photoLetter: { ...typeScale.rowTitle, color: color.text },
   photoMeta: { flex: 1, gap: space.gap },
-  photoHint: typeScale.caption,
+  photoHint: { ...typeScale.caption, marginTop: space.group },
   photoUploadBtn: {
+    marginTop: space.group,
     alignSelf: 'flex-start',
     minHeight: size.touch,
     paddingHorizontal: space.rowY,

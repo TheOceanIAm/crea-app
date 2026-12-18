@@ -358,6 +358,7 @@ export default function NewInvoiceScreen() {
         <View style={styles.row2}>
           <View style={styles.inputFlex}>
             <Field
+              flush
               label="Amount"
               value={amount}
               onChangeText={setAmount}
@@ -367,6 +368,7 @@ export default function NewInvoiceScreen() {
           </View>
           <View style={styles.curInput}>
             <Field
+              flush
               label="Currency"
               value={currency}
               onChangeText={setCurrency}
@@ -402,6 +404,7 @@ export default function NewInvoiceScreen() {
           label={saving ? 'Saving…' : 'Create invoice'}
           onPress={onSave}
           disabled={saving || !selectedCompany || companies.length === 0}
+          style={styles.saveBtn}
         />
       </ScrollView>
     </SafeAreaView>
@@ -423,14 +426,14 @@ const styles = StyleSheet.create({
   },
   backLabel: { ...typeScale.button, color: color.text },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: space.screenX, gap: space.section },
+  content: { paddingHorizontal: space.screenX },
   title: { ...typeScale.subScreenTitle },
-  sub: { ...typeScale.caption },
-  warn: { ...typeScale.caption, color: color.warn },
-  card: { gap: space.group },
+  sub: { ...typeScale.caption, marginTop: space.gap },
+  warn: { ...typeScale.caption, color: color.warn, marginTop: space.section },
+  card: { gap: space.group, marginTop: space.section },
   label: { ...typeScale.label },
-  bookedHint: { ...typeScale.caption },
-  hintInline: { ...typeScale.caption },
+  bookedHint: { ...typeScale.caption, marginTop: space.gap },
+  hintInline: { ...typeScale.caption, marginTop: space.gap },
   chips: { gap: space.gap },
   chip: {
     minHeight: size.touch,
@@ -441,9 +444,10 @@ const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: color.selectedFill },
   chipText: { ...typeScale.body },
-  row2: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group },
+  row2: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group, marginTop: space.section },
   inputFlex: { flex: 1 },
   curInput: { width: 110 },
+  saveBtn: { marginTop: space.section },
   blockTitle: { ...typeScale.subScreenTitle },
   blockSub: { ...typeScale.caption },
 })
