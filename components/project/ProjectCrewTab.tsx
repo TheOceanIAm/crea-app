@@ -936,8 +936,6 @@ export function ProjectCrewTab({
     companyCanEditMemberJobFields || canEditOwnRegisteredRow
   )
 
-  const canEditPersonFields = canEditManualCrewFields || canEditOwnRegisteredRow
-
   const canSavePersonModal =
     selectedCrew?.source === 'manual'
       ? canEditManualCrewFields
@@ -1266,11 +1264,11 @@ export function ProjectCrewTab({
                   ? 'Edit contact, day rate, and shoot days for this crew member (no Crea account).'
                   : 'External crew (no Crea account). Contact and booked days are set by the project client.'
                 : companyCanEditMemberJobFields
-                  ? 'Shoot days and “On this project” are for this job only (hiring company). Your display name still updates your Crea profile when this card is you.'
+                  ? 'Shoot days and “On this project” are for this job only.'
                   : canEditOwnRegisteredRow
                     ? workspaceOnly
-                      ? 'Update your display name and how you appear on this project’s crew list (contact email/phone for this project).'
-                      : 'Your display name updates your Crea profile. Shoot days and job contact are set by the hiring company.'
+                      ? 'Contact email and phone for this project.'
+                      : 'Shoot days and job contact are set by the hiring company.'
                     : 'Shoot days and job contact can only be changed by the hiring company. Names come from each person’s Crea profile.'}
             </Text>
 
@@ -1285,16 +1283,6 @@ export function ProjectCrewTab({
                     </Text>
                   </View>
                 ) : null}
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Name</Text>
-                  <Text style={styles.modalReadonlyValue}>{selectedCrew.name}</Text>
-                </View>
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Role</Text>
-                  <Text style={styles.modalReadonlyValue}>
-                    {(selectedCrew.role_display ?? '').trim() || roleLabel(selectedCrew.member_role)}
-                  </Text>
-                </View>
                 <View style={styles.projectContactSection}>
                   <Text style={styles.modalSectionKicker}>Contact</Text>
                   <View style={styles.modalReadonlyBlock}>
@@ -1373,20 +1361,6 @@ export function ProjectCrewTab({
                     </>
                   )}
                 </View>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="Name"
-                  placeholderTextColor={color.textMuted}
-                  value={personName}
-                  onChangeText={setPersonName}
-                />
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="Role"
-                  placeholderTextColor={color.textMuted}
-                  value={personRole}
-                  onChangeText={setPersonRole}
-                />
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Email"
@@ -1538,20 +1512,6 @@ export function ProjectCrewTab({
                     )}
                   </View>
                 ) : null}
-                <TextInput
-                  style={[styles.modalInput, !canEditPersonFields && styles.modalInputLocked]}
-                  placeholder="Name"
-                  placeholderTextColor={color.textMuted}
-                  value={personName}
-                  onChangeText={setPersonName}
-                  editable={canEditPersonFields}
-                />
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Role</Text>
-                  <Text style={styles.modalReadonlyValue}>
-                    {(selectedCrew.role_display ?? '').trim() || roleLabel(selectedCrew.member_role)}
-                  </Text>
-                </View>
                 {viewerIsCompany && selectedCrew.member_role !== 'company' ? (
                   <View style={styles.projectContactSection}>
                     <Text style={styles.modalSectionKicker}>Budget access</Text>
@@ -2184,16 +2144,10 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   modalTitle: { ...typeScale.metric, fontWeight: '800', marginBottom: 6 },
-  modalHint: { ...typeScale.caption, marginBottom: 14 },
-  memberSchedBox: {
-    marginBottom: 14,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: color.line,
-  },
+  modalHint: { ...typeScale.caption },
+  memberSchedBox: { gap: space.gap },
   modalSectionKicker: {
     ...typeScale.label,
-    marginBottom: 6,
   },
   bookedForExpandHeader: {
     flexDirection: 'row',
@@ -2210,14 +2164,8 @@ const styles = StyleSheet.create({
     color: color.text,
     lineHeight: 20,
   },
-  modalHintSmall: { ...typeScale.caption, marginBottom: 10, lineHeight: 16 },
-  inviteSection: {
-    marginTop: 14,
-    marginBottom: 16,
-    paddingTop: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.line,
-  },
+  modalHintSmall: { ...typeScale.caption, lineHeight: 16 },
+  inviteSection: { gap: space.gap },
   inviteHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2287,13 +2235,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   modalReadonlyValue: { ...typeScale.body, color: color.text },
-  projectContactSection: {
-    marginTop: 6,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: color.line,
-    marginBottom: 4,
-  },
+  projectContactSection: { gap: space.gap },
   modalInputMultiline: { minHeight: 72, paddingTop: 10 },
   modalInputLocked: { opacity: 0.65 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 4 },
