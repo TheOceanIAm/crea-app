@@ -1,0 +1,35 @@
+---
+description: CREA visual redesign rules for every screen
+alwaysApply: true
+---
+
+# CREA design
+
+Visual redesign only. Use tokens from `lib/theme.ts`. Do not change data loading, queries, navigation, deep links, permissions, plan gates, or integrations (Mapbox, Apple Maps, Frame.io, PicDrop, Stripe, RevenueCat, push, offline pack, uploads, PDF). If a visual change needs a logic change, stop and ask. Never paste mock names, amounts, or dates from `design-handoff/`. Keep every existing field, button, and state. Copy stays, except uppercase labels become sentence case. Keep accessibility labels and testIDs. Touch targets stay at least 44 pt.
+
+## Colour and type
+
+- Ground is `color.ground`. System font only. No hard-coded hex, radius, font size, `letterSpacing`, or `textTransform: 'uppercase'` in a file you touch.
+- `color.accent` is action and position only: primary button, active tab, underline, progress, unread dot. Amounts, icons, back links, and labels are `color.text` or `color.textOnGlass`.
+- `type.label`, `type.caption`, and `type.rowMeta` use `color.textOnGlass` everywhere, including below the glow.
+- A state or priority colour is never a large fill behind text. Use a dot, a tag, or a 4 pt edge bar. `SafetyBlock` (`color.warnFill`) is the only tinted area.
+- Priority: P1 `color.warn`, P2 `color.priorityMid`, P3 `color.good`. Shot status: Done `color.good`, Pick `color.pick`, open grey. Invoice status: Paid `color.good`, Overdue `color.warn`, Open, Pending, and Draft grey. Switches are `color.good` when on.
+- Green means a good state. Red means a warning. Violet is shotlist Pick only.
+
+## Layout
+
+- Glow is one accent gradient at 16%, gone by 200 pt, grain at 10%. Only where `glowScreens` lists the screen. Never in the project space, Messages, the conversation, or Alerts.
+- One `GlassCard` (with blur) holds the main thing on a screen. Everything else is a plain list with hairlines.
+- Expandable lists that were approved as cards (Milestones, Crew) use stacked list cards: `color.glassFill`, 1 px `color.glassBorder`, 1 px top `color.glassHighlight`, radius 22, no `BlurView`. One card open at a time. Do not turn other lists into cards.
+- Do not repeat a name or role inside an open card when it is already beside the avatar. One hairline under the card header. Do not stack a second section rule that leaves an empty band.
+- Add forms sit in a sheet opened by an “Add …” button. Tapping outside closes it. Do not leave the form inline above the list.
+- A day menu overlays the page. It does not push the content and does not rise as a sheet. The list scrolls inside the space above the tab bar. Choosing the day loads it. No separate Load button.
+- Helper text only when it adds a rule the screen does not already show: who can see or change something, what an action costs or cannot undo, the next step in an empty state, or a plan limit. One line, `type.caption`. Keep errors, validation, empty states, placeholders, and labels.
+- Spacing from tokens only: `space.section` 18 between blocks, `space.group` 12 between items that belong together, `space.sectionBreak` 28 above a new section label. No empty spacer that reserves height.
+- The project shell already pads 20 pt under the tab row. Do not add it again. A horizontal strip inside a vertical scroll uses a fixed height and `flexGrow: 0`.
+- Settings sections have no card borders. Delete and Sign out are `color.warn` text, last, and keep their confirmations. Remove is the same: warn text, last, no fill.
+- No decorative counters (`[01]`, `1/11`).
+
+## Checks
+
+- One screen or component per commit. `npx tsc --noEmit` stays at 20 errors. Do not fix the existing 20. Do not commit `design-handoff/`.
