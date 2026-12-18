@@ -528,6 +528,7 @@ export default function JobsListScreen() {
                 title={item.title}
                 location={item.location}
                 locationType={item.location_type}
+                role={item.category}
                 startDate={item.start_date}
                 budgetType={item.budget_type}
                 budgetAmount={item.budget_amount}
@@ -536,73 +537,32 @@ export default function JobsListScreen() {
               />
             )
           }
-          return (
-          <TouchableOpacity
-            style={styles.card}
-            activeOpacity={0.7}
-            onPress={() => {
-              if (showExternalFeed && !isCreaJobItem(item)) {
-                setActiveExternalJob(item)
-                return
-              }
-              openCreaJob()
-            }}
-          >
-            {showExternalFeed && !isCreaJobItem(item) ? (
-              <>
-                <View style={styles.companyRow}>
-                  <ExternalCompanyMark name={item.company} logoUrl={item.logo_url} />
-                  <Text style={styles.companyName} numberOfLines={1}>
-                    {item.company}
-                  </Text>
-                </View>
-                <View style={styles.cardTop}>
-                  <Text style={styles.jobTitle}>{item.title}</Text>
-                  <View style={styles.budgetBadge}>
-                    <Text style={styles.budgetText}>{normalizeRateLabel(item.rate) || 'Rate TBD'}</Text>
-                  </View>
-                </View>
-                <Text style={styles.jobMeta}>
-                  {[engagementChip(item.engagement), item.role || 'Role n/a', item.location || 'Location n/a']
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                {item.needed_when ? (
-                  <Text style={styles.jobMeta}>Needed: {item.needed_when}</Text>
-                ) : null}
-                <View style={styles.externalActions}>
-                  <TouchableOpacity
-                    style={styles.externalActionBtn}
-                    activeOpacity={0.85}
-                    onPress={() => setActiveExternalJob(item)}
-                  >
-                    <Text style={styles.externalActionBtnText}>View contact</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.externalGhostBtn}
-                    activeOpacity={0.85}
-                    disabled={storyBusy}
-                    onPress={() => openExternalStory(item)}
-                  >
-                    <Text style={styles.externalGhostBtnText}>{storyBusy ? 'Story…' : 'Download story'}</Text>
-                  </TouchableOpacity>
-                  {item.source_url ? (
-                    <TouchableOpacity
-                      style={styles.externalGhostBtn}
-                      activeOpacity={0.85}
-                      onPress={() => {
-                        const url = item.source_url
-                        if (url) void Linking.openURL(url)
-                      }}
-                    >
-                      <Text style={styles.externalGhostBtnText}>View source</Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-              </>
-            ) : null}
-          </TouchableOpacity>
-          )
+          if (!isCreaJobItem(item)) {
+            const openContact = () => setActiveExternalJob(item)
+            return (
+              <JobListingCard
+                companyName={item.company}
+                companyLogoUrl={item.logo_url}
+                title={item.title}
+                rateLabel={normalizeRateLabel(item.rate)}
+                detail={[engagementChip(item.engagement), item.role, item.location].filter(Boolean).join(' · ')}
+                timing={item.needed_when}
+                actionLabel="More"
+                onPress={openContact}
+                secondaryAction={
+                  isCeoUser
+                    ? {
+                        label: 'Story',
+                        accessibilityLabel: 'Download story',
+                        disabled: storyBusy,
+                        onPress: () => openExternalStory(item),
+                      }
+                    : null
+                }
+              />
+            )
+          }
+          return null
         }}
         ListHeaderComponent={
           isFreeFreelancer ? (
@@ -692,10 +652,25 @@ export default function JobsListScreen() {
                     <Text style={styles.modalDetailValue}>{activeExternalJob.needed_when}</Text>
                   </View>
                 ) : null}
-                {activeExternalJob?.source_platform ? (
+                {activeExternalJob?.source_platform || activeExternalJob?.source_url ? (
                   <View style={styles.modalDetailRow}>
                     <Text style={styles.modalDetailLabel}>Source</Text>
-                    <Text style={styles.modalDetailValue}>{activeExternalJob.source_platform}</Text>
+                    {activeExternalJob.source_url ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          const url = activeExternalJob.source_url
+                          if (url) void Linking.openURL(url)
+                        }}
+                        accessibilityRole="link"
+                        accessibilityLabel="View source"
+                      >
+                        <Text style={styles.modalContactLink}>
+                          {activeExternalJob.source_platform?.trim() || 'View source'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <Text style={styles.modalDetailValue}>{activeExternalJob.source_platform}</Text>
+                    )}
                   </View>
                 ) : null}
               </View>
@@ -758,7 +733,7 @@ export default function JobsListScreen() {
                 </Text>
               </View>
             </ScrollView>
-            {activeExternalJob ? (
+            {isCeoUser && activeExternalJob ? (
               <TouchableOpacity
                 style={[styles.modalStoryBtn, storyBusy && styles.modalStoryBtnBusy]}
                 onPress={() => openExternalStory(activeExternalJob)}
@@ -1059,14 +1034,8 @@ const styles = StyleSheet.create({
     minHeight: size.field,
     paddingHorizontal: space.rowY,
   },
-  list: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak, gap: space.group },
+  list: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak },
   listEmpty: { flexGrow: 1 },
-  card: {
-    paddingVertical: space.rowY,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: color.line,
-  },
-  companyRow: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginBottom: space.group },
   companyLogo: {
     width: size.avatar,
     height: size.avatar,
@@ -1084,7 +1053,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   companyLogoLetter: { ...typeScale.rowTitle, color: color.text },
-  companyName: { ...typeScale.rowMeta, flex: 1 },
   statusPill: {
     paddingHorizontal: space.gap,
     minHeight: 24,
@@ -1124,35 +1092,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   freePlanBannerBtnText: { ...typeScale.pillButton, color: color.onAccent },
-  cardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: space.gap,
-    gap: space.group,
-  },
-  jobTitle: { ...typeScale.rowTitle, flex: 1 },
-  budgetBadge: {},
-  budgetText: { ...typeScale.rowMeta, color: color.text },
-  jobMeta: typeScale.caption,
   emptyText: { ...typeScale.caption, textAlign: 'center' },
-  externalActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group },
-  externalActionBtn: {
-    backgroundColor: color.accent,
-    borderRadius: radius.pill,
-    minHeight: size.touch,
-    paddingHorizontal: space.rowY,
-    justifyContent: 'center',
-  },
-  externalActionBtnText: { ...typeScale.pillButton, color: color.onAccent },
-  externalGhostBtn: {
-    borderRadius: radius.pill,
-    minHeight: size.touch,
-    paddingHorizontal: space.rowY,
-    justifyContent: 'center',
-    backgroundColor: color.fieldFill,
-  },
-  externalGhostBtnText: { ...typeScale.pillButton, color: color.text },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.75)',
