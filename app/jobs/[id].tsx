@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { supabase } from '@/lib/supabase'
 import { formatBudgetDisplay } from '@/lib/budgetFormatting'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type JobPayload = {
   id: string
@@ -91,7 +92,7 @@ export default function PublicJobShareScreen() {
   if (bookingHandoff) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -99,7 +100,7 @@ export default function PublicJobShareScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -177,68 +178,60 @@ export default function PublicJobShareScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
-  scrollPad: { paddingHorizontal: 24, paddingBottom: 40, maxWidth: 560, alignSelf: 'center', width: '100%' },
-  brand: { fontSize: 22, fontWeight: '900', color: '#ffd45c', letterSpacing: 1, marginBottom: 20 },
-  kicker: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 2,
-    marginBottom: 16,
-    textTransform: 'uppercase',
+  safe: { flex: 1, backgroundColor: color.ground },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
+  scrollPad: {
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.sectionBreak,
+    maxWidth: 560,
+    alignSelf: 'center',
+    width: '100%',
   },
-  title: { fontSize: 22, fontWeight: '800', color: '#ffffff', marginBottom: 12 },
-  body: { fontSize: 15, color: 'rgba(255,255,255,0.7)', lineHeight: 22, marginBottom: 12 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  mono: { fontFamily: 'monospace', fontSize: 13, color: '#ffd45c' },
+  brand: { ...typeScale.subScreenTitle, marginBottom: space.section },
+  kicker: { ...typeScale.label, marginBottom: space.section },
+  title: { ...typeScale.subScreenTitle, marginBottom: space.group },
+  body: { ...typeScale.body, color: color.textOnGlass, marginBottom: space.group },
+  muted: typeScale.caption,
+  mono: { ...typeScale.rowMeta, color: color.text },
   companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    gap: space.group,
+    marginBottom: space.section,
+    paddingBottom: space.section,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
-  companyLogo: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#1a1a1a' },
+  companyLogo: {
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+  },
   companyLogoPlaceholder: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,212,92,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.25)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
+  companyLogoLetter: typeScale.rowTitle,
   companyTextCol: { flex: 1 },
-  companyPosted: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  companyName: { fontSize: 17, fontWeight: '800', color: 'rgba(255,255,255,0.9)' },
-  jobTitle: { fontSize: 26, fontWeight: '900', color: '#ffffff', lineHeight: 32 },
-  budget: { fontSize: 20, fontWeight: '800', color: '#ffd45c', marginTop: 12 },
-  meta: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 8 },
-  description: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.75)',
-    lineHeight: 22,
-    marginTop: 20,
-  },
+  companyPosted: { ...typeScale.label, marginBottom: space.gap },
+  companyName: typeScale.rowTitle,
+  jobTitle: typeScale.screenTitle,
+  budget: { ...typeScale.subScreenTitle, marginTop: space.group },
+  meta: { ...typeScale.caption, marginTop: space.gap },
+  description: { ...typeScale.body, color: color.textOnGlass, marginTop: space.section },
   cta: {
-    marginTop: 28,
-    backgroundColor: '#ffd45c',
-    borderRadius: 14,
-    paddingVertical: 16,
+    marginTop: space.sectionBreak,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  ctaText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
-  hint: { marginTop: 12, fontSize: 12, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
+  ctaText: { ...typeScale.button, color: color.onAccent },
+  hint: { ...typeScale.caption, marginTop: space.group, textAlign: 'center' },
 })
