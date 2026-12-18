@@ -1042,6 +1042,8 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           />
           {editingLine ? (
             <View style={styles.sheetCard}>
+              <View style={styles.sheetFill} pointerEvents="none" />
+              <View style={styles.handle} />
               <ScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
@@ -1192,19 +1194,27 @@ const styles = StyleSheet.create({
   sheetBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: color.fieldFill,
-    paddingHorizontal: space.screenX,
-    paddingBottom: space.section,
+    backgroundColor: 'rgba(0,0,0,0.6)',
   },
   sheetCard: {
     width: '100%',
     maxHeight: '80%',
     backgroundColor: color.ground,
-    borderRadius: radius.block,
-    borderWidth: 1,
-    borderColor: color.glassBorder,
-    padding: space.cardPad,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
     gap: space.section,
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
   sheetBody: { gap: space.section },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
