@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { supabase } from '@/lib/supabase'
 import { clientBillingState, parseBillingNumber, type CustomUpfrontMode, type UpfrontKind } from '@/lib/clientBilling'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type BillingRow = {
   client_budget: number | string | null
@@ -58,16 +59,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 14,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)' },
-  dotCleared: { backgroundColor: '#34d399' },
-  dotWaiting: { backgroundColor: '#ffd45c' },
-  statusText: { flex: 1, color: '#fff', fontWeight: '700', fontSize: 14 },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.fieldFill },
+  dotCleared: { backgroundColor: color.good },
+  dotWaiting: { backgroundColor: color.accent },
+  statusText: { ...typeScale.rowTitle, flex: 1, fontWeight: '700' },
 })

@@ -44,6 +44,7 @@ import {
 import { shareBudgetStatusPdf, type BudgetStatusProject } from '@/lib/budgetStatusPdf'
 import { BudgetReceiptsPanel } from '@/components/project/BudgetReceiptsPanel'
 import { applyServerSpent, receiptBlocksLine, type BudgetReceiptRow } from '@/lib/budgetReceiptLines'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type BudgetPlanRow = {
   project_id: string
@@ -130,7 +131,7 @@ function BudgetFold({
         </View>
         <ChevronDown
           size={18}
-          color="rgba(255,255,255,0.45)"
+          color={color.textOnGlass}
           strokeWidth={ICON_STROKE}
           style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
         />
@@ -550,7 +551,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -580,7 +581,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
         accessibilityRole="button"
         accessibilityLabel="Export budget PDF"
       >
-        <FileDown size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
+        <FileDown size={16} color={color.text} strokeWidth={ICON_STROKE} />
         <Text style={styles.exportBtnText}>{exportingPdf ? 'Preparing PDF…' : 'Export PDF'}</Text>
       </TouchableOpacity>
 
@@ -598,7 +599,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           value={currency}
           onChangeText={setCurrency}
           placeholder="EUR"
-          placeholderTextColor="rgba(255,255,255,0.3)"
+          placeholderTextColor={color.textMuted}
           autoCapitalize="characters"
           editable={!usingOfflinePack}
         />
@@ -608,7 +609,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           value={totalStr}
           onChangeText={setTotalStr}
           placeholder="e.g. 20000"
-          placeholderTextColor="rgba(255,255,255,0.3)"
+          placeholderTextColor={color.textMuted}
           keyboardType="decimal-pad"
           editable={!usingOfflinePack}
         />
@@ -620,7 +621,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
               value={productionStr}
               onChangeText={setProductionStr}
               placeholder="e.g. 10000 — optional"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={color.textMuted}
               keyboardType="decimal-pad"
               editable={!usingOfflinePack}
             />
@@ -796,7 +797,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           </View>
           <ChevronDown
             size={18}
-            color="rgba(255,255,255,0.4)"
+            color={color.textMuted}
             strokeWidth={ICON_STROKE}
             style={{ transform: [{ rotate: crewOpen ? '180deg' : '0deg' }] }}
           />
@@ -846,7 +847,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           </View>
           <ChevronDown
             size={18}
-            color="rgba(255,255,255,0.4)"
+            color={color.textMuted}
             strokeWidth={ICON_STROKE}
             style={{ transform: [{ rotate: equipmentOpen ? '180deg' : '0deg' }] }}
           />
@@ -889,7 +890,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
           </View>
           <ChevronDown
             size={18}
-            color="rgba(255,255,255,0.4)"
+            color={color.textMuted}
             strokeWidth={ICON_STROKE}
             style={{ transform: [{ rotate: otherOpen ? '180deg' : '0deg' }] }}
           />
@@ -913,7 +914,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                   value={l.label}
                   onChangeText={(t) => setLines((prev) => prev.map((x) => (x.id === l.id ? { ...x, label: t } : x)))}
                   placeholder="Label"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   editable={!usingOfflinePack}
                 />
                 <View style={styles.lineInputs}>
@@ -926,7 +927,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                         setLines((prev) => prev.map((x) => (x.id === l.id ? { ...x, plannedStr: t } : x)))
                       }
                       keyboardType="decimal-pad"
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      placeholderTextColor={color.textMuted}
                       editable={!usingOfflinePack}
                     />
                   </View>
@@ -939,7 +940,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
                         setLines((prev) => prev.map((x) => (x.id === l.id ? { ...x, spentStr: t } : x)))
                       }
                       keyboardType="decimal-pad"
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      placeholderTextColor={color.textMuted}
                       editable={!usingOfflinePack}
                     />
                   </View>
@@ -976,33 +977,31 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 40, paddingHorizontal: 4 },
   center: { flex: 1, paddingVertical: 40, alignItems: 'center' },
-  lead: { fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 14, lineHeight: 19 },
+  lead: { ...typeScale.rowMeta, marginBottom: 14, lineHeight: 19 },
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.45)',
+    borderColor: color.line,
     paddingVertical: 12,
     marginBottom: 14,
   },
-  exportBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 14 },
+  exportBtnText: { ...typeScale.rowTitle, fontWeight: '800' },
   card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     padding: 14,
     marginBottom: 14,
   },
   cardTitle: {
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 10,
   },
   foldHeader: {
@@ -1012,97 +1011,95 @@ const styles = StyleSheet.create({
   },
   foldHeaderText: { flex: 1, minWidth: 0 },
   foldTitle: {
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 4,
   },
-  foldAmount: { fontSize: 18, fontWeight: '800', color: '#ffd45c' },
+  foldAmount: { ...typeScale.metric, fontWeight: '800' },
   foldBody: { marginTop: 12 },
-  periodLine: { fontSize: 12, fontWeight: '700', color: '#ffd45c', marginBottom: 8 },
-  hint: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginBottom: 4 },
+  periodLine: { ...typeScale.caption, fontWeight: '700', marginBottom: 8 },
+  hint: { ...typeScale.caption, marginBottom: 4 },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
+    backgroundColor: color.ground,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     marginBottom: 10,
   },
   primaryBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 10,
+    backgroundColor: color.accent,
+    borderRadius: radius.tile,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 6,
   },
-  primaryBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
+  primaryBtnText: { ...typeScale.rowTitle, fontWeight: '800', color: color.onAccent },
   secondaryBtn: {
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: color.line,
     paddingVertical: 10,
     alignItems: 'center',
     marginBottom: 10,
   },
-  secondaryBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 13 },
+  secondaryBtnText: { ...typeScale.rowMeta, fontWeight: '700' },
   dim: { opacity: 0.6 },
-  warn: { color: '#ffb020', fontSize: 12, marginBottom: 8 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8 },
-  summaryBig: { fontSize: 22, fontWeight: '800', color: '#ffd45c', marginBottom: 6 },
+  warn: { ...typeScale.caption, marginBottom: 8 },
+  muted: { ...typeScale.caption, marginBottom: 8 },
+  summaryBig: { ...typeScale.body, fontWeight: '800', marginBottom: 6 },
   crewRow: {
     gap: 4,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: color.line,
   },
-  crewName: { color: '#fff', fontWeight: '600', fontSize: 14 },
+  crewName: { ...typeScale.rowTitle, fontWeight: '600' },
   crewDetailRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 10,
   },
-  crewMeta: { flex: 1, color: 'rgba(255,255,255,0.45)', fontSize: 12, lineHeight: 17 },
-  crewAmt: { color: '#fff', fontWeight: '700', fontSize: 14, flexShrink: 0 },
+  crewMeta: { ...typeScale.caption, flex: 1, lineHeight: 17 },
+  crewAmt: { ...typeScale.rowTitle, fontWeight: '700', flexShrink: 0 },
   snapRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: color.line,
   },
-  snapLabel: { color: 'rgba(255,255,255,0.55)', fontSize: 13, flex: 1, paddingRight: 8 },
-  snapVal: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  neg: { color: '#ff6b6b' },
-  pos: { color: '#34d399' },
-  snapValLg: { fontSize: 17 },
-  snapValXl: { fontSize: 20 },
-  snapLabelStrong: { color: 'rgba(255,255,255,0.85)', fontWeight: '700' },
-  wrapCardOver: { borderColor: 'rgba(255,107,107,0.35)', backgroundColor: 'rgba(255,107,107,0.06)' },
-  wrapCardUnder: { borderColor: 'rgba(52,211,153,0.35)', backgroundColor: 'rgba(52,211,153,0.06)' },
+  snapLabel: { ...typeScale.rowMeta, flex: 1, paddingRight: 8 },
+  snapVal: { ...typeScale.body, fontWeight: '700' },
+  neg: { color: color.warn },
+  pos: { color: color.good },
+  snapValLg: { ...typeScale.rowTitle },
+  snapValXl: { ...typeScale.subScreenTitle },
+  snapLabelStrong: { color: color.textOnGlass, fontWeight: '700' },
+  wrapCardOver: { borderColor: color.warn, backgroundColor: color.warnFill },
+  wrapCardUnder: { borderColor: color.good, backgroundColor: color.goodFill },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   presetChip: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 999,
+    backgroundColor: color.ground,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  presetChipText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '600' },
+  presetChipText: { ...typeScale.caption, fontWeight: '600' },
   lineBlock: {
     marginBottom: 12,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   lineInputs: { flexDirection: 'row', gap: 10 },
-  remove: { color: '#ff6b6b', fontWeight: '700', fontSize: 13, marginTop: 4 },
+  remove: { ...typeScale.rowMeta, fontWeight: '700', marginTop: 4 },
 })

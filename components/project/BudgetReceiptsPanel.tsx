@@ -13,6 +13,7 @@ import {
   receiptFileKind,
 } from '@/lib/budgetReceiptLines'
 import { formatMoneyAmount } from '@/lib/projectInternalBudget'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 const PRESETS = ['Food & beverage', 'Travel', 'Rental cars', 'Other']
 
@@ -277,7 +278,7 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
             onChangeText={setAmount}
             keyboardType="decimal-pad"
             placeholder="e.g. 42.50"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={color.textMuted}
           />
           <Text style={styles.fieldLabel}>Category</Text>
           <View style={styles.chips}>
@@ -300,7 +301,7 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
             value={vendor}
             onChangeText={setVendor}
             placeholder="e.g. Café set lunch"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={color.textMuted}
           />
           <View style={styles.photoRow}>
             <TouchableOpacity style={[styles.secondaryBtn, styles.photoBtn]} onPress={() => void pickPhoto('camera')}>
@@ -315,7 +316,7 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
           </Text>
           {readNote ? <Text style={styles.hint}>{readNote}</Text> : null}
           <TouchableOpacity style={[styles.primaryBtn, saving && styles.dim]} onPress={() => void saveReceipt()} disabled={saving}>
-            {saving ? <ActivityIndicator color="#0a0a0a" /> : <Text style={styles.primaryBtnText}>Add to budget</Text>}
+            {saving ? <ActivityIndicator color={color.onAccent} /> : <Text style={styles.primaryBtnText}>Add to budget</Text>}
           </TouchableOpacity>
         </View>
       ) : null}
@@ -347,57 +348,57 @@ export function BudgetReceiptsPanel({ projectId, currency, lines, disabled, onAp
 const styles = StyleSheet.create({
   wrap: { marginBottom: 10 },
   addBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 999,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
     paddingVertical: 12,
     alignItems: 'center',
     marginBottom: 10,
   },
-  addBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8, lineHeight: 17 },
-  fieldLabel: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginBottom: 4 },
+  addBtnText: { ...typeScale.rowTitle, fontWeight: '800', color: color.onAccent },
+  hint: { ...typeScale.caption, marginBottom: 8, lineHeight: 17 },
+  fieldLabel: { ...typeScale.caption, marginBottom: 4 },
   form: { marginBottom: 8 },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
+    backgroundColor: color.ground,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     marginBottom: 10,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
   chip: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: color.line,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  chipOn: { borderColor: '#ffd45c', backgroundColor: 'rgba(255,212,92,0.12)' },
-  chipText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '600' },
-  chipTextOn: { color: '#ffd45c' },
+  chipOn: { borderColor: color.line, backgroundColor: color.selectedFill },
+  chipText: { ...typeScale.caption, fontWeight: '600' },
+  chipTextOn: { color: color.text },
   photoRow: { flexDirection: 'row', gap: 8 },
   primaryBtn: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 10,
+    backgroundColor: color.accent,
+    borderRadius: radius.tile,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 4,
   },
-  primaryBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
+  primaryBtnText: { ...typeScale.rowTitle, fontWeight: '800', color: color.onAccent },
   photoBtn: { flex: 1 },
   secondaryBtn: {
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: color.line,
     paddingVertical: 10,
     alignItems: 'center',
     marginBottom: 10,
   },
-  secondaryBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 13 },
+  secondaryBtnText: { ...typeScale.rowMeta, fontWeight: '700' },
   dim: { opacity: 0.6 },
   row: {
     flexDirection: 'row',
@@ -405,11 +406,11 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: color.line,
   },
   rowText: { flex: 1 },
-  rowTitle: { color: '#fff', fontWeight: '600', fontSize: 14 },
-  rowMeta: { color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 2 },
-  link: { color: '#ffd45c', fontWeight: '700', fontSize: 13 },
-  remove: { color: '#ff6b6b', fontWeight: '700', fontSize: 13 },
+  rowTitle: { ...typeScale.rowTitle, fontWeight: '600' },
+  rowMeta: { ...typeScale.caption, marginTop: 2 },
+  link: { ...typeScale.rowMeta, fontWeight: '700' },
+  remove: { ...typeScale.rowMeta, fontWeight: '700' },
 })
