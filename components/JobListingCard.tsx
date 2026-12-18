@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { formatJobListingMeta } from '@/lib/jobListingMeta'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   companyName: string
@@ -66,58 +67,31 @@ export function JobListingCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: space.gap,
   },
   logo: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: '#1a1a1a',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
   },
   logoFallback: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,212,92,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.25)',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoLetter: {
-    color: '#ffd45c',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  companyName: {
-    flex: 1,
-    color: 'rgba(255,255,255,0.55)',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  title: {
-    marginTop: 8,
-    color: '#ffffff',
-    fontSize: 17,
-    lineHeight: 21,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  meta: {
-    marginTop: 4,
-    color: 'rgba(255,255,255,0.38)',
-    fontSize: 12,
-    lineHeight: 16,
-  },
+  logoLetter: typeScale.rowTitle,
+  companyName: { ...typeScale.rowMeta, flex: 1 },
+  title: { ...typeScale.rowTitle, marginTop: space.gap },
+  meta: { ...typeScale.caption, marginTop: space.gap },
 })
