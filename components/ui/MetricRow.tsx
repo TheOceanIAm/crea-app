@@ -4,6 +4,7 @@ import { color, space, type as typeScale } from '@/lib/theme'
 export type MetricItem = {
   value: string
   label: string
+  flex?: number
 }
 
 type Props = {
@@ -17,8 +18,11 @@ export function MetricRow({ items, topline = true }: Props) {
       {items.map((item, index) => {
         const last = index === items.length - 1
         return (
-          <View key={`${item.label}-${index}`} style={[styles.cell, !last ? styles.divider : null, index > 0 ? styles.inset : null]}>
-            <Text style={typeScale.metric} numberOfLines={1}>
+          <View
+            key={`${item.label}-${index}`}
+            style={[styles.cell, { flex: item.flex ?? 1 }, !last ? styles.divider : null, index > 0 ? styles.inset : null]}
+          >
+            <Text style={typeScale.metric} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {item.value}
             </Text>
             <Text style={styles.label} numberOfLines={1}>
@@ -41,7 +45,6 @@ const styles = StyleSheet.create({
     paddingTop: space.section,
   },
   cell: {
-    flex: 1,
     gap: space.gap / 2,
     paddingVertical: 2,
   },

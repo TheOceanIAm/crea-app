@@ -1073,7 +1073,7 @@ export default function ProjectWorkspaceScreen() {
 
   const statusEditable = Boolean(linkedJobId && canEditJobProjectStatus)
   const overviewMetrics = [
-    { value: budgetLine, label: 'Budget' },
+    { value: budgetLine, label: 'Budget', flex: 2 },
     { value: `${project.milestones_completed}/${project.milestones_total}`, label: 'Milestones' },
     ...(viewerIsCompanyOnProject && (project.job_id || isPrivateWorkspace)
       ? [{ value: String(pipelineStatCount), label: 'Applicants' }]
