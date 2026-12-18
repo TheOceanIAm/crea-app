@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { X } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { nativeBinaryHasWebView } from '@/lib/nativeWebView'
 import type { PortfolioVideoEmbed } from '@/lib/portfolioVideoEmbed'
 
@@ -54,6 +55,8 @@ export function PortfolioVideoModal({ title, embed, onClose }: Props) {
     <Modal visible animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
+          <View style={styles.sheetFill} pointerEvents="none" />
+          <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.provider}>{embed.label}</Text>
@@ -61,8 +64,8 @@ export function PortfolioVideoModal({ title, embed, onClose }: Props) {
                 {title}
               </Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close">
-              <X size={22} color="rgba(255,255,255,0.7)" strokeWidth={ICON_STROKE} />
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close" style={styles.close}>
+              <X size={22} color={color.text} strokeWidth={ICON_STROKE} />
             </Pressable>
           </View>
           <View style={styles.frame}>
@@ -96,49 +99,45 @@ export function PortfolioVideoModal({ title, embed, onClose }: Props) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.82)',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#161616',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     overflow: 'hidden',
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 10,
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.group,
+    paddingBottom: space.group,
   },
   headerText: { flex: 1, minWidth: 0 },
-  provider: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 2,
-    color: 'rgba(255,255,255,0.4)',
-    textTransform: 'uppercase',
-  },
-  title: { marginTop: 4, fontSize: 15, fontWeight: '600', color: '#fff' },
+  close: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
+  provider: typeScale.label,
+  title: { ...typeScale.subScreenTitle, marginTop: space.gap },
   frame: {
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: '#000',
+    backgroundColor: color.ground,
   },
-  web: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
+  web: { ...StyleSheet.absoluteFillObject, backgroundColor: color.ground },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  fallbackText: { color: '#ffd45c', fontSize: 14, fontWeight: '700' },
-  external: { paddingVertical: 12, paddingHorizontal: 16, alignItems: 'flex-end' },
-  externalText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.45)',
-  },
+  fallbackText: { ...typeScale.button, color: color.text },
+  external: { minHeight: size.touch, paddingHorizontal: space.screenX, alignItems: 'flex-end', justifyContent: 'center' },
+  externalText: { ...typeScale.caption, color: color.text },
 })
