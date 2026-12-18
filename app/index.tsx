@@ -12,6 +12,7 @@ import { getLoggedOutEntryRoute } from '@/lib/iosAppStoreCompliance'
 import { onboardingDoneFromHints, resolveAppEntryHref, resolveAppEntryTab } from '@/lib/appEntryRoute'
 import { resolveIncomingEntryHref } from '@/lib/incomingEntryHref'
 import { awaitBootstrapReveal, resolveBootstrapMinRevealMs, BOOTSTRAP_MIN_REVEAL_QUICK_MS } from '@/lib/bootstrapRevealGate'
+import { color } from '@/lib/theme'
 import { prefetchMainTabDataAwait, hydrateMainTabFromDisk } from '@/lib/prefetchTabData'
 import { runPostLoginWarmup } from '@/lib/postLoginWarmup'
 import { readBootstrapHints, markFastBootstrapEnabled, readFastBootstrapEnabled } from '@/lib/bootstrapHints'
@@ -222,5 +223,5 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  bridge: { flex: 1, backgroundColor: '#0a0a0a' },
+  bridge: { flex: 1, backgroundColor: color.ground },
 })

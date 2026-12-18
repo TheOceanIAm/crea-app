@@ -27,6 +27,7 @@ import {
 import { subscribeAlertsInvalidate } from '@/lib/invalidateAlerts'
 import { registerPushTokenSilently } from '@/lib/registerPushOnLaunch'
 import { GoodNewsDailyModal } from '@/components/GoodNewsDailyModal'
+import { color, radius } from '@/lib/theme'
 import { fetchGoodNewsOfTheDayHeadline } from '@/lib/ceoLiveWidgets'
 
 /** Unique Supabase Realtime topic per subscription — reusing the same name returns an already-`subscribe()`d channel, which throws when chaining `.on()`. */
@@ -293,8 +294,8 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           lazy: true,
-          tabBarActiveTintColor: '#ffd45c',
-          tabBarInactiveTintColor: 'rgba(255,255,255,0.38)',
+          tabBarActiveTintColor: color.accent,
+          tabBarInactiveTintColor: color.textMuted,
           tabBarStyle: {
             position: 'absolute',
             left: 0,
@@ -361,9 +362,9 @@ export default function TabLayout() {
           name="notifications"
           options={{
             title: 'Alerts',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color: tint, size }) => (
               <View>
-                <Bell size={size} color={color} strokeWidth={ICON_STROKE_TAB} />
+                <Bell size={size} color={tint} strokeWidth={ICON_STROKE_TAB} />
                 {unreadAlertsCount > 0 ? (
                   <View
                     style={{
@@ -372,8 +373,8 @@ export default function TabLayout() {
                       right: -4,
                       width: 9,
                       height: 9,
-                      borderRadius: 999,
-                      backgroundColor: '#ff2d55',
+                      borderRadius: radius.pill,
+                      backgroundColor: color.accent,
                     }}
                   />
                 ) : null}
@@ -474,5 +475,5 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   /** CREA black behind all tab scenes (avoids default white while a screen loads) */
-  tabsShell: { flex: 1, backgroundColor: '#0a0a0a' },
+  tabsShell: { flex: 1, backgroundColor: color.ground },
 })

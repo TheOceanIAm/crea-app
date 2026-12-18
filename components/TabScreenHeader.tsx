@@ -5,6 +5,7 @@ import { setScreenReturn } from '@/lib/screenReturn'
 import { MessageCircle } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { useUnreadDmCount } from '@/hooks/useUnreadDmCount'
+import { color, radius, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import { useEffect, useState } from 'react'
 
@@ -44,7 +45,7 @@ export function TabScreenHeader({ title, left, showMessages = true }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Messages"
         >
-          <MessageCircle size={22} color="rgba(255,255,255,0.55)" strokeWidth={ICON_STROKE} />
+          <MessageCircle size={22} color={color.text} strokeWidth={ICON_STROKE} />
           {unreadDmCount > 0 ? <View style={styles.dot} /> : null}
         </TouchableOpacity>
       ) : (
@@ -63,14 +64,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   leftSpacer: { width: 44 },
-  title: {
-    flex: 1,
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#fff',
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
+  title: { ...typeScale.subScreenTitle, flex: 1, textAlign: 'center' },
   iconBtn: { padding: 8, position: 'relative' },
   dot: {
     position: 'absolute',
@@ -78,7 +72,7 @@ const styles = StyleSheet.create({
     right: 6,
     width: 9,
     height: 9,
-    borderRadius: 999,
-    backgroundColor: '#ff2d55',
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
 })

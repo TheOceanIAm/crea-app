@@ -1,11 +1,12 @@
 import { Stack } from 'expo-router'
+import { color } from '@/lib/theme'
 
 export default function ProjectWorkspaceLayout() {
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#0a0a0a' },
+        contentStyle: { backgroundColor: color.ground },
       }}
     >
       <Stack.Screen
