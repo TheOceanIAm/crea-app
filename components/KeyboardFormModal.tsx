@@ -10,6 +10,8 @@ import {
   View,
   type ModalProps,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { color, radius, space } from '@/lib/theme'
 
 type Props = {
   visible: boolean
@@ -28,6 +30,7 @@ export function KeyboardFormModal({
   children,
   animationType = 'fade',
 }: Props) {
+  const insets = useSafeAreaInsets()
   const dismiss = () => {
     Keyboard.dismiss()
     onClose()
@@ -53,7 +56,9 @@ export function KeyboardFormModal({
           style={styles.sheetWrap}
           pointerEvents="box-none"
         >
-          <View style={styles.card}>
+          <View style={[styles.card, { paddingBottom: insets.bottom }]}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -73,9 +78,8 @@ export function KeyboardFormModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    padding: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   sheetWrap: {
     width: '100%',
@@ -83,16 +87,26 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    backgroundColor: '#141414',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     overflow: 'hidden',
   },
+  sheetFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: color.fieldFill,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
+  },
   scrollContent: {
-    padding: 18,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
     flexGrow: 0,
   },
 })
