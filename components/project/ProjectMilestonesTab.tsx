@@ -18,6 +18,9 @@ import { Check, Plus, Trash2, CalendarClock, ChevronDown, Pencil } from 'lucide-
 import { supabase } from '@/lib/supabase'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ProgressBar } from '@/components/ui/ProgressBar'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { formatMilestoneSchedule, isoFromDateAndTime, splitIsoToDateAndTime } from '@/lib/milestoneSchedule'
 import {
   deleteWorkspaceMilestone,
@@ -76,21 +79,9 @@ function openReviewUrl(raw: string) {
 }
 
 const REVIEW_CHIP_COLORS: Record<ReviewLinkKind, { border: string; background: string; text: string }> = {
-  frameio: {
-    border: 'rgba(91,68,255,0.4)',
-    background: 'rgba(91,68,255,0.12)',
-    text: '#8b7cff',
-  },
-  picdrop: {
-    border: 'rgba(255,255,255,0.28)',
-    background: 'rgba(255,255,255,0.08)',
-    text: 'rgba(255,255,255,0.78)',
-  },
-  other: {
-    border: 'rgba(255,255,255,0.18)',
-    background: 'rgba(255,255,255,0.05)',
-    text: 'rgba(255,255,255,0.6)',
-  },
+  frameio: { border: color.pick, background: color.glassFill, text: color.pick },
+  picdrop: { border: color.lineOnGlass, background: color.glassFill, text: color.text },
+  other: { border: color.line, background: color.fieldFill, text: color.textOnGlass },
 }
 
 function reviewKindHint(kind: ReviewLinkKind): string {
@@ -468,7 +459,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#ffd45c" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
@@ -484,6 +475,27 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
+      {rows.length > 0 ? (
+        <GlassCard>
+          <Text style={styles.heroKicker}>
+            {rows.find((row) => !row.completed)
+              ? `Next up · ${rows.find((row) => !row.completed)?.title}`
+              : 'Milestones'}
+          </Text>
+          <Text style={styles.heroWhen}>
+            {formatMilestoneSchedule(rows.find((row) => !row.completed)?.scheduledAt ?? null) ||
+              `${rows.filter((row) => row.completed).length} of ${rows.length}`}
+          </Text>
+          <Text style={styles.heroMeta}>
+            <Text style={styles.title}>{rows.filter((row) => row.completed).length} of {rows.length}</Text>
+            {' done'}
+          </Text>
+          <ProgressBar
+            progress={rows.filter((row) => row.completed).length / rows.length}
+            accessibilityLabel={`${rows.filter((row) => row.completed).length} of ${rows.length} milestones done`}
+          />
+        </GlassCard>
+      ) : null}
       <Text style={styles.hint}>
         {canManage
           ? 'Shared with the web workspace. Tap a milestone to edit it. Booked crew can check work off, but only the company team can add or change milestones.'
@@ -495,7 +507,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
           <TextInput
             style={styles.input}
             placeholder="Milestone title (e.g. Rough cut delivery)"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={color.textDisabled}
             value={newTitle}
             onChangeText={setNewTitle}
             onSubmitEditing={add}
@@ -511,16 +523,12 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                   key={p}
                   style={[
                     styles.priorityChip,
-                    {
-                      borderColor: active ? cfg.border : 'rgba(255,255,255,0.08)',
-                      backgroundColor: active ? cfg.bg : 'transparent',
-                    },
+                    active && styles.priorityChipOn,
                   ]}
                   onPress={() => setNewPriority(p)}
                   activeOpacity={0.8}
                 >
-                  <View style={[styles.priorityDot, { backgroundColor: cfg.color }]} />
-                  <Text style={[styles.priorityChipText, { color: active ? cfg.color : 'rgba(255,255,255,0.35)' }]}>
+                  <Text style={[styles.priorityChipText, active && styles.priorityChipTextOn]}>
                     {cfg.short}
                   </Text>
                 </TouchableOpacity>
@@ -534,7 +542,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
             activeOpacity={0.8}
           >
             <View style={[styles.scheduleCheck, scheduleEnabled && styles.scheduleCheckOn]}>
-              {scheduleEnabled ? <Check size={14} color="#0a0a0a" strokeWidth={ICON_STROKE} /> : null}
+              {scheduleEnabled ? <Check size={14} color={color.onAccent} strokeWidth={ICON_STROKE} /> : null}
             </View>
             <Text style={styles.scheduleToggleText}>Set delivery date & time</Text>
           </TouchableOpacity>
@@ -542,7 +550,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
           {scheduleEnabled ? (
             <View style={styles.scheduleRow}>
               <TouchableOpacity style={styles.scheduleBtn} onPress={() => setPickerMode('date')}>
-                <CalendarClock size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                <CalendarClock size={16} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.scheduleBtnText}>
                   {scheduleDate.toLocaleDateString(undefined, {
                     day: 'numeric',
@@ -576,7 +584,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
             <Text style={styles.detailsToggleText}>Description, deliverables & review link</Text>
             <ChevronDown
               size={18}
-              color="rgba(255,255,255,0.4)"
+              color={color.textMuted}
               strokeWidth={ICON_STROKE}
               style={{ transform: [{ rotate: addDetailsOpen ? '180deg' : '0deg' }] }}
             />
@@ -587,7 +595,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
               <TextInput
                 style={[styles.input, styles.inputMultiline]}
                 placeholder="What needs to happen..."
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={newDescription}
                 onChangeText={setNewDescription}
                 multiline
@@ -596,14 +604,14 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                 <TextInput
                   style={[styles.input, styles.deliverableInput]}
                   placeholder="Add a deliverable..."
-                  placeholderTextColor="rgba(255,255,255,0.25)"
+                  placeholderTextColor={color.textDisabled}
                   value={newDeliverable}
                   onChangeText={setNewDeliverable}
                   onSubmitEditing={addDeliverable}
                   returnKeyType="done"
                 />
                 <TouchableOpacity style={styles.deliverableAddBtn} onPress={addDeliverable} activeOpacity={0.8}>
-                  <Plus size={18} color="rgba(255,255,255,0.7)" strokeWidth={ICON_STROKE} />
+                  <Plus size={18} color={color.text} strokeWidth={ICON_STROKE} />
                 </TouchableOpacity>
               </View>
               {newDeliverables.length > 0 ? (
@@ -623,7 +631,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
               <TextInput
                 style={styles.input}
                 placeholder="https://app.frame.io/… or picdrop.com/…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={newFrameioUrl}
                 onChangeText={setNewFrameioUrl}
                 autoCapitalize="none"
@@ -644,7 +652,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
           ) : null}
 
           <TouchableOpacity style={[styles.addBtnWide, busy && styles.dim]} onPress={add} disabled={busy}>
-            <Plus size={20} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+            <Plus size={18} color={color.text} strokeWidth={ICON_STROKE} />
             <Text style={styles.addBtnWideText}>{busy ? 'Adding…' : 'Add milestone'}</Text>
           </TouchableOpacity>
         </View>
@@ -666,13 +674,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
             <Pressable
               key={m.id}
               onPress={() => setExpandedId(isExpanded ? null : m.id)}
-              style={[
-                styles.card,
-                {
-                  backgroundColor: cfg.bg,
-                  borderColor: cfg.border,
-                },
-              ]}
+              style={styles.card}
             >
               <View style={styles.row}>
                 <TouchableOpacity
@@ -683,7 +685,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                 >
                   {m.completed ? (
                     <View style={styles.checkOn}>
-                      <Check size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                      <Check size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
                     </View>
                   ) : (
                     <View style={styles.checkOff} />
@@ -697,13 +699,8 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                       </Text>
                       {isExpanded ? (
                         <>
-                          <View style={[styles.badge, { borderColor: cfg.border, backgroundColor: cfg.bg }]}>
-                            <View style={[styles.priorityDot, { backgroundColor: cfg.color }]} />
-                            <Text style={[styles.badgeText, { color: cfg.color }]}>{cfg.short}</Text>
-                          </View>
-                          <View style={[styles.badge, { borderColor: statusCfg.border, backgroundColor: statusCfg.bg }]}>
-                            <Text style={[styles.badgeText, { color: statusCfg.color }]}>{statusCfg.label}</Text>
-                          </View>
+                          <Text style={styles.badgeText}>{cfg.short}</Text>
+                          <Text style={styles.badgeText}>{statusCfg.label}</Text>
                         </>
                       ) : null}
                     </View>
@@ -744,7 +741,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                         const rowInner = (
                           <>
                             <View style={[styles.deliverableCheck, done && styles.deliverableCheckOn]}>
-                              {done ? <Check size={10} color="#4ade80" strokeWidth={ICON_STROKE} /> : null}
+                              {done ? <Check size={10} color={color.good} strokeWidth={ICON_STROKE} /> : null}
                             </View>
                             <Text style={[styles.deliverableText, done && styles.titleDone]}>{d}</Text>
                           </>
@@ -779,12 +776,12 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                     >
                       <Pencil
                         size={18}
-                        color={editingId === m.id ? '#ffd45c' : 'rgba(255,255,255,0.35)'}
+                        color={editingId === m.id ? color.text : color.textDisabled}
                         strokeWidth={ICON_STROKE}
                       />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => remove(m)} hitSlop={8}>
-                      <Trash2 size={18} color="rgba(255,255,255,0.25)" strokeWidth={ICON_STROKE} />
+                      <Trash2 size={18} color={color.textDisabled} strokeWidth={ICON_STROKE} />
                     </TouchableOpacity>
                   </View>
                 ) : isExpanded ? (
@@ -792,7 +789,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                 ) : null}
                 <ChevronDown
                   size={18}
-                  color="rgba(255,255,255,0.45)"
+                  color={color.textOnGlass}
                   strokeWidth={ICON_STROKE}
                   style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }], marginTop: 4 }}
                 />
@@ -808,14 +805,14 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                         value={editTitle}
                         onChangeText={setEditTitle}
                         placeholder="Title"
-                        placeholderTextColor="rgba(255,255,255,0.25)"
+                        placeholderTextColor={color.textDisabled}
                       />
                       <TextInput
                         style={[styles.input, styles.inputMultiline]}
                         value={editDescription}
                         onChangeText={setEditDescription}
                         placeholder="What needs to happen..."
-                        placeholderTextColor="rgba(255,255,255,0.25)"
+                        placeholderTextColor={color.textDisabled}
                         multiline
                       />
                       <Text style={styles.priorityLabel}>Priority</Text>
@@ -829,15 +826,13 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                               style={[
                                 styles.priorityChip,
                                 {
-                                  borderColor: active ? cfg.border : 'rgba(255,255,255,0.08)',
-                                  backgroundColor: active ? cfg.bg : 'transparent',
+                                  backgroundColor: active ? color.selectedFill : color.fieldFill,
                                 },
                               ]}
                               onPress={() => setEditPriority(p)}
                               activeOpacity={0.8}
                             >
-                              <View style={[styles.priorityDot, { backgroundColor: cfg.color }]} />
-                              <Text style={[styles.priorityChipText, { color: active ? cfg.color : 'rgba(255,255,255,0.35)' }]}>
+                              <Text style={[styles.priorityChipText, active ? styles.priorityChipTextOn : null]}>
                                 {cfg.short}
                               </Text>
                             </TouchableOpacity>
@@ -850,14 +845,14 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                         activeOpacity={0.8}
                       >
                         <View style={[styles.scheduleCheck, editScheduleEnabled && styles.scheduleCheckOn]}>
-                          {editScheduleEnabled ? <Check size={14} color="#0a0a0a" strokeWidth={ICON_STROKE} /> : null}
+                          {editScheduleEnabled ? <Check size={14} color={color.onAccent} strokeWidth={ICON_STROKE} /> : null}
                         </View>
                         <Text style={styles.scheduleToggleText}>Set delivery date & time</Text>
                       </TouchableOpacity>
                       {editScheduleEnabled ? (
                         <View style={styles.scheduleRow}>
                           <TouchableOpacity style={styles.scheduleBtn} onPress={() => setEditPickerMode('date')}>
-                            <CalendarClock size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
+                            <CalendarClock size={16} color={color.text} strokeWidth={ICON_STROKE} />
                             <Text style={styles.scheduleBtnText}>
                               {editScheduleDate.toLocaleDateString(undefined, {
                                 day: 'numeric',
@@ -885,7 +880,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                         <TextInput
                           style={[styles.input, styles.deliverableInput]}
                           placeholder="Add a deliverable..."
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={editDeliverable}
                           onChangeText={setEditDeliverable}
                           onSubmitEditing={() => {
@@ -906,7 +901,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                           }}
                           activeOpacity={0.8}
                         >
-                          <Plus size={18} color="rgba(255,255,255,0.7)" strokeWidth={ICON_STROKE} />
+                          <Plus size={18} color={color.text} strokeWidth={ICON_STROKE} />
                         </TouchableOpacity>
                       </View>
                       {editDeliverables.length > 0 ? (
@@ -926,7 +921,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                       <TextInput
                         style={styles.input}
                         placeholder="https://app.frame.io/… or picdrop.com/…"
-                        placeholderTextColor="rgba(255,255,255,0.25)"
+                        placeholderTextColor={color.textDisabled}
                         value={editFrameioUrl}
                         onChangeText={setEditFrameioUrl}
                         autoCapitalize="none"
@@ -961,8 +956,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                             style={[
                               styles.priorityChipCompact,
                               {
-                                borderColor: active ? pCfg.border : 'rgba(255,255,255,0.08)',
-                                backgroundColor: active ? pCfg.bg : 'transparent',
+                                backgroundColor: active ? color.selectedFill : color.fieldFill,
                               },
                             ]}
                             onPress={() => void setPriority(m, p)}
@@ -971,7 +965,7 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                             <Text
                               style={[
                                 styles.priorityChipCompactText,
-                                { color: active ? pCfg.color : 'rgba(255,255,255,0.3)' },
+                                active ? styles.priorityChipTextOn : null,
                               ]}
                             >
                               {pCfg.short}
@@ -994,14 +988,13 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
                             style={[
                               styles.statusChip,
                               {
-                                borderColor: active ? sCfg.border : 'rgba(255,255,255,0.08)',
-                                backgroundColor: active ? sCfg.bg : 'transparent',
+                                backgroundColor: active ? color.selectedFill : color.fieldFill,
                               },
                             ]}
                             onPress={() => void setStatus(m, s)}
                             activeOpacity={0.8}
                           >
-                            <Text style={[styles.statusChipText, { color: active ? sCfg.color : 'rgba(255,255,255,0.3)' }]}>
+                            <Text style={[styles.statusChipText, active ? styles.priorityChipTextOn : null]}>
                               {sCfg.label}
                             </Text>
                           </TouchableOpacity>
@@ -1021,241 +1014,142 @@ export function ProjectMilestonesTab({ projectId, jobId, onCountsChanged, canMan
 
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { paddingBottom: 32 },
-  center: { paddingVertical: 40, alignItems: 'center', paddingHorizontal: 20 },
-  hint: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 16 },
-  addCard: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    marginBottom: 20,
-    gap: 12,
-  },
+  content: { paddingBottom: 32, gap: space.section },
+  center: { paddingVertical: 40, alignItems: 'center', paddingHorizontal: space.screenX },
+  heroKicker: { ...typeScale.caption, color: color.textOnGlass },
+  heroWhen: { ...typeScale.screenTitle },
+  heroMeta: { ...typeScale.rowMeta, color: color.textOnGlass },
+  hint: { ...typeScale.rowMeta },
+  addCard: { gap: space.rowY, marginBottom: space.section },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    color: color.text,
   },
   inputMultiline: { minHeight: 72, textAlignVertical: 'top' },
-  priorityLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.4)',
-  },
-  priorityRow: { flexDirection: 'row', gap: 8 },
+  priorityLabel: { ...typeScale.label },
+  priorityRow: { flexDirection: 'row', gap: space.gap },
   priorityChip: {
     flex: 1,
+    minHeight: 34,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
+    gap: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  priorityChipText: { fontSize: 13, fontWeight: '700' },
-  priorityDot: { width: 8, height: 8, borderRadius: 4 },
-  scheduleToggle: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  priorityChipOn: { backgroundColor: color.selectedFill },
+  priorityChipText: { ...typeScale.tag, color: color.textOnGlass },
+  priorityChipTextOn: { color: color.text },
+  priorityDot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
+  scheduleToggle: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
   scheduleCheck: {
     width: 22,
     height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderRadius: radius.tile / 2,
+    borderWidth: 1.5,
+    borderColor: color.textDisabled,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scheduleCheckOn: { backgroundColor: '#ffd45c', borderColor: '#ffd45c' },
-  scheduleToggleText: { fontSize: 14, color: 'rgba(255,255,255,0.75)', fontWeight: '600' },
-  scheduleRow: { flexDirection: 'row', gap: 8 },
+  scheduleCheckOn: { backgroundColor: color.good, borderColor: color.good },
+  scheduleToggleText: { ...typeScale.rowTitle },
+  scheduleRow: { flexDirection: 'row', gap: space.gap },
   scheduleBtn: {
     flex: 1,
+    minHeight: size.touch,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-    backgroundColor: 'rgba(255,212,92,0.08)',
+    gap: space.gap,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
   },
-  scheduleBtnText: { color: '#ffd45c', fontSize: 14, fontWeight: '600' },
+  scheduleBtnText: { ...typeScale.rowTitle, color: color.text },
   detailsToggle: {
+    minHeight: size.touch,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 4,
   },
-  detailsToggleText: { fontSize: 13, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
-  addDetails: { gap: 10 },
-  deliverableAddRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  detailsToggleText: { ...typeScale.rowMeta, color: color.text },
+  addDetails: { gap: space.gap },
+  deliverableAddRow: { flexDirection: 'row', gap: space.gap, alignItems: 'center' },
   deliverableInput: { flex: 1 },
   deliverableAddBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.field,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: color.fieldFill,
   },
-  deliverableChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  deliverableChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   deliverableChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    gap: space.gap,
+    minHeight: 34,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  deliverableChipText: { fontSize: 12, color: 'rgba(255,255,255,0.65)' },
-  deliverableChipRemove: { fontSize: 11, color: 'rgba(255,255,255,0.3)' },
+  deliverableChipText: { ...typeScale.tag, color: color.text },
+  deliverableChipRemove: { ...typeScale.caption, color: color.textDisabled },
   addBtnWide: {
+    minHeight: size.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#ffd45c',
-    borderRadius: 12,
-    paddingVertical: 14,
+    gap: space.gap,
+    backgroundColor: color.glassFill,
+    borderRadius: radius.control,
   },
-  addBtnWideText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },
+  addBtnWideText: { ...typeScale.button, color: color.text },
   dim: { opacity: 0.5 },
-  empty: { fontSize: 14, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic', textAlign: 'center' },
-  card: {
-    marginBottom: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-  },
-  checkWrap: { padding: 4, marginTop: 2 },
-  checkOff: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  checkOn: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    backgroundColor: '#ffd45c',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowBody: { flex: 1, gap: 8 },
-  summary: { gap: 6 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  title: { fontSize: 15, color: 'rgba(255,255,255,0.9)', flexShrink: 1 },
-  titleDone: { textDecorationLine: 'line-through', color: 'rgba(255,255,255,0.35)' },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
-  descriptionPreview: { fontSize: 13, color: 'rgba(255,255,255,0.4)', lineHeight: 18 },
-  when: { fontSize: 12, color: 'rgba(255,212,92,0.75)', fontWeight: '500' },
+  empty: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
+  card: { borderBottomWidth: 1, borderBottomColor: color.line },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY, paddingVertical: space.rowY },
+  checkWrap: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
+  checkOff: { width: 24, height: 24, borderRadius: radius.pill, borderWidth: 1.5, borderColor: color.textDisabled },
+  checkOn: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: color.good, alignItems: 'center', justifyContent: 'center' },
+  rowBody: { flex: 1, gap: space.gap },
+  summary: { gap: 3 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.gap },
+  title: { ...typeScale.rowTitle, flexShrink: 1 },
+  titleDone: { color: color.textMuted },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: space.gap, paddingVertical: 3, borderRadius: radius.pill },
+  badgeText: { ...typeScale.caption, color: color.textOnGlass },
+  descriptionPreview: { ...typeScale.rowMeta },
+  when: { ...typeScale.caption, color: color.textOnGlass },
   trashSpacer: { width: 18 },
-  cardActions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
-  editBlock: { gap: 10 },
-  editActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  editCancel: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-  },
-  editCancelText: { color: 'rgba(255,255,255,0.5)', fontSize: 14, fontWeight: '700' },
-  editSave: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: '#ffd45c',
-  },
-  editSaveText: { color: '#0a0a0a', fontSize: 14, fontWeight: '800' },
-  expanded: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 14,
-    gap: 14,
-  },
-  expandedBlock: { gap: 8 },
-  expandedLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.4)',
-  },
-  expandedEmpty: { fontSize: 12, color: 'rgba(255,255,255,0.28)' },
-  expandHint: { fontSize: 11, color: 'rgba(255,212,92,0.65)', fontWeight: '600', marginTop: 2 },
-  reviewHint: { fontSize: 11, fontWeight: '600', marginTop: 2 },
-  frameioChip: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(91,68,255,0.4)',
-    backgroundColor: 'rgba(91,68,255,0.12)',
-  },
-  frameioChipText: { fontSize: 12, fontWeight: '700', color: '#8b7cff' },
-  deliverableRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  deliverableCheck: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-  },
-  deliverableCheckOn: { borderColor: 'rgba(74,222,128,0.4)', backgroundColor: 'rgba(34,197,94,0.12)' },
-  deliverableText: { fontSize: 14, color: 'rgba(255,255,255,0.7)', flex: 1 },
-  priorityRowCompact: { flexDirection: 'row', gap: 6 },
-  priorityChipCompact: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  priorityChipCompactText: { fontSize: 11, fontWeight: '700' },
-  statusColumn: { gap: 6 },
-  statusChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  statusChipText: { fontSize: 12, fontWeight: '700' },
+  cardActions: { flexDirection: 'row', alignItems: 'center', gap: space.gap, marginTop: space.gap / 2 },
+  editBlock: { gap: space.gap },
+  editActions: { flexDirection: 'row', gap: space.gap, marginTop: space.gap / 2 },
+  editCancel: { flex: 1, minHeight: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: color.fieldFill },
+  editCancelText: { ...typeScale.button, color: color.text },
+  editSave: { flex: 1, minHeight: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: color.accent },
+  editSaveText: { ...typeScale.button, color: color.onAccent },
+  expanded: { paddingBottom: space.rowY, gap: space.rowY },
+  expandedBlock: { gap: space.gap },
+  expandedLabel: { ...typeScale.label },
+  expandedEmpty: { ...typeScale.caption, color: color.textDisabled },
+  expandHint: { ...typeScale.caption, marginTop: 2 },
+  reviewHint: { ...typeScale.caption, marginTop: 2 },
+  frameioChip: { alignSelf: 'flex-start', minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.glassFill, justifyContent: 'center' },
+  frameioChipText: { ...typeScale.tag, color: color.pick },
+  deliverableRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
+  deliverableCheck: { width: 18, height: 18, borderRadius: 6, borderWidth: 1.5, borderColor: color.textDisabled },
+  deliverableCheckOn: { borderColor: color.good, backgroundColor: color.good },
+  deliverableText: { ...typeScale.body, flex: 1 },
+  priorityRowCompact: { flexDirection: 'row', gap: space.gap },
+  priorityChipCompact: { minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.fieldFill, justifyContent: 'center' },
+  priorityChipCompactText: { ...typeScale.caption, color: color.textOnGlass },
+  statusColumn: { gap: space.gap },
+  statusChip: { minHeight: 34, paddingHorizontal: space.rowY, borderRadius: radius.pill, backgroundColor: color.fieldFill, justifyContent: 'center' },
+  statusChipText: { ...typeScale.tag, color: color.textOnGlass },
 })
