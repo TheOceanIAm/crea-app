@@ -208,8 +208,8 @@ const styles = StyleSheet.create({
     borderColor: color.line,
   },
   daySelectable: {
-    backgroundColor: color.goodFill,
-    borderColor: color.good,
+    backgroundColor: color.fieldFill,
+    borderColor: color.line,
   },
   dayMuted: {
     opacity: 0.35,
