@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native'
-import { formatProductionWindowSummary } from '@/lib/projectProductionWindow'
+import { formatProductionWindowSummary, inclusiveProductionDays, parseLocalYmd } from '@/lib/projectProductionWindow'
 import { buildMonthSlotMatrix } from '@/lib/calendarMonth'
 import { toISODateLocal } from '@/lib/availabilityCalendar'
 import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
@@ -67,6 +67,7 @@ export function ProjectOverviewProductionWindow({
   readOnly,
 }: Props) {
   const summary = formatProductionWindowSummary(scheduleStart, scheduleEnd)
+  const windowCopy = productionWindowCopy(scheduleStart, scheduleEnd, summary)
   const canEdit = !readOnly && !lockedByPlan
   const hasBothSaved =
     /^\d{4}-\d{2}-\d{2}$/.test(scheduleStart.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(scheduleEnd.trim())
@@ -163,9 +164,31 @@ export function ProjectOverviewProductionWindow({
   const summaryBlock = (
     <View style={styles.summaryCopy}>
       <Text style={styles.summaryLabel}>Production window</Text>
-      <Text style={summary ? styles.summaryText : styles.summaryTextMuted}>
-        {summary || 'No dates set yet'}
-      </Text>
+      <View style={styles.summaryLines}>
+        <View style={styles.summaryTextCol}>
+          <Text
+            style={windowCopy.muted ? styles.summaryTextMuted : styles.summaryText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            {windowCopy.dates}
+          </Text>
+          {windowCopy.days ? (
+            <Text style={styles.summaryDays} numberOfLines={1}>
+              {windowCopy.days}
+            </Text>
+          ) : null}
+        </View>
+        {canEdit ? (
+          <ChevronDown
+            size={18}
+            color={color.text}
+            strokeWidth={ICON_STROKE_LARGE}
+            style={{ transform: [{ rotate: calendarExpanded ? '180deg' : '0deg' }] }}
+          />
+        ) : null}
+      </View>
     </View>
   )
 
@@ -183,12 +206,6 @@ export function ProjectOverviewProductionWindow({
           style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.dropdownTriggerPressed]}
         >
           {summaryBlock}
-          <ChevronDown
-            size={18}
-            color={color.textOnGlass}
-            strokeWidth={ICON_STROKE_LARGE}
-            style={{ transform: [{ rotate: calendarExpanded ? '180deg' : '0deg' }] }}
-          />
         </Pressable>
       ) : (
         summaryBlock
@@ -306,6 +323,33 @@ export function ProjectOverviewProductionWindow({
   )
 }
 
+function productionWindowCopy(
+  start: string,
+  end: string,
+  summary: string | null
+): { dates: string; days: string | null; muted: boolean } {
+  if (!summary) return { dates: 'No dates set yet', days: null, muted: true }
+  if (summary.startsWith('Set both') || summary.startsWith('End must')) {
+    return { dates: summary, days: null, muted: true }
+  }
+  const a = start.trim().slice(0, 10)
+  const b = end.trim().slice(0, 10)
+  const da = parseLocalYmd(a)
+  const db = parseLocalYmd(b)
+  if (!da || !db) return { dates: summary, days: null, muted: true }
+  const sameYear = da.getFullYear() === db.getFullYear()
+  const left = da.toLocaleDateString('en-GB', sameYear
+    ? { day: 'numeric', month: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' })
+  const right = db.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const days = inclusiveProductionDays(a, b)
+  return {
+    dates: `${left} → ${right}`,
+    days: `${days} production ${days === 1 ? 'day' : 'days'}`,
+    muted: false,
+  }
+}
+
 function parseYmdToDate(ymd: string): Date | null {
   const t = ymd.trim().slice(0, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null
@@ -321,17 +365,15 @@ const styles = StyleSheet.create({
     gap: space.gap,
   },
   lockedHint: { ...typeScale.caption, color: color.textOnGlass },
-  summaryCopy: { flex: 1, minWidth: 0, gap: 3 },
-  summaryLabel: { ...typeScale.caption, color: color.textOnGlass },
-  dropdownTrigger: {
-    minHeight: size.touch,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.rowY,
-  },
+  summaryCopy: { gap: space.gap },
+  summaryLabel: typeScale.label,
+  summaryLines: { flexDirection: 'row', alignItems: 'center', gap: space.group },
+  summaryTextCol: { flex: 1, minWidth: 0, gap: 2 },
+  dropdownTrigger: { minHeight: size.touch },
   dropdownTriggerPressed: { opacity: 0.88 },
   summaryText: { ...typeScale.rowTitle, fontWeight: '600' },
   summaryTextMuted: { ...typeScale.rowTitle, color: color.textOnGlass },
+  summaryDays: typeScale.rowMeta,
   calHint: { ...typeScale.caption, marginBottom: space.gap },
   monthNav: {
     flexDirection: 'row',

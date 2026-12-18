@@ -9,9 +9,6 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
-  Modal,
-  Pressable,
-  useWindowDimensions,
 } from 'react-native'
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
@@ -27,11 +24,11 @@ import {
   Trash2,
   Users,
 } from 'lucide-react-native'
+import { Dropdown } from '@/components/ui/Dropdown'
 import { KeyboardFormModal } from '@/components/KeyboardFormModal'
 import { supabase } from '@/lib/supabase'
 import { formatShootDayOptionLabel, listProductionWindowYmd } from '@/lib/projectProductionWindow'
 import { ICON_STROKE } from '@/lib/iconTheme'
-import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { ProductionSunPlannerSection } from '@/components/project/ProductionSunPlannerSection'
 import { ProductionEquipmentSection, ProductionTasksSection } from '@/components/project/ProductionManualLists'
 import { FlexibleShotList } from '@/components/project/FlexibleShotList'
@@ -416,11 +413,6 @@ export function ProductionTab({
       : todayLocalISODate()
   const [shootDay, setShootDay] = useState(bootDay)
   const [dayInput, setDayInput] = useState(bootDay)
-  const [dayPickerOpen, setDayPickerOpen] = useState(false)
-  const [dayMenuFrame, setDayMenuFrame] = useState({ x: 0, y: 0, width: 0, room: size.touch * 4 })
-  const dayMenuAnchorRef = useRef<View>(null)
-  const windowHeight = useWindowDimensions().height
-  const tabBarInset = useFloatingTabBarBottomInset()
   const [windowStart, setWindowStart] = useState(productionWindowStart?.trim().slice(0, 10) ?? '')
   const [windowEnd, setWindowEnd] = useState(productionWindowEnd?.trim().slice(0, 10) ?? '')
 
@@ -1347,78 +1339,31 @@ export function ProductionTab({
           <Text style={styles.shootDayLabel}>Shoot day</Text>
           {productionDays.length > 0 ? (
             <>
-            <View ref={dayMenuAnchorRef} style={styles.dayMenuAnchor} collapsable={false}>
-              <TouchableOpacity
-                style={styles.shootDaySelect}
-                onPress={() => {
-                  if (dayPickerOpen) {
-                    setDayPickerOpen(false)
-                    return
-                  }
-                  dayMenuAnchorRef.current?.measureInWindow((x, y, width, height) => {
-                    const room = Math.max(
-                      size.touch,
-                      Math.floor(windowHeight - (y + height + space.gap) - tabBarInset - space.gap)
-                    )
-                    setDayMenuFrame({ x, y: y + height + space.gap, width, room })
-                    setDayPickerOpen(true)
-                  })
-                }}
-                activeOpacity={0.88}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: dayPickerOpen }}
-              >
-                <Text style={styles.shootDaySelectText} numberOfLines={1}>
-                  {formatShootDayOptionLabel(shootDay)}
-                </Text>
-                <ChevronDown
-                  size={18}
-                  color={color.text}
-                  strokeWidth={ICON_STROKE}
-                  style={{ transform: [{ rotate: dayPickerOpen ? '180deg' : '0deg' }] }}
-                />
-              </TouchableOpacity>
-            </View>
-            <Modal
-              visible={dayPickerOpen}
-              transparent
-              animationType="none"
-              onRequestClose={() => setDayPickerOpen(false)}
-            >
-              <View style={styles.dayMenuOverlay}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={() => setDayPickerOpen(false)} />
-                <View
-                  style={[
-                    styles.dayMenu,
-                    {
-                      top: dayMenuFrame.y,
-                      left: dayMenuFrame.x,
-                      width: dayMenuFrame.width,
-                      height: Math.min(productionDays.length * size.touch, dayMenuFrame.room),
-                    },
-                  ]}
-                >
-                  <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-                    {productionDays.map((item) => {
-                      const active = item === shootDay
-                      return (
-                        <TouchableOpacity
-                          key={item}
-                          style={[styles.dayMenuRow, active && styles.dayMenuRowOn]}
-                          onPress={() => {
-                            setDayPickerOpen(false)
-                            setDayInput(item)
-                            setShootDay(item)
-                          }}
-                        >
-                          <Text style={styles.dayMenuText}>{formatShootDayOptionLabel(item)}</Text>
-                        </TouchableOpacity>
-                      )
-                    })}
-                  </ScrollView>
+            <Dropdown
+              accessibilityLabel="Shoot day"
+              value={shootDay}
+              options={productionDays.map((item) => ({
+                value: item,
+                label: formatShootDayOptionLabel(item),
+              }))}
+              onChange={(next) => {
+                setDayInput(next)
+                setShootDay(next)
+              }}
+              trigger={({ open }) => (
+                <View style={styles.shootDaySelect}>
+                  <Text style={styles.shootDaySelectText} numberOfLines={1}>
+                    {formatShootDayOptionLabel(shootDay)}
+                  </Text>
+                  <ChevronDown
+                    size={18}
+                    color={color.text}
+                    strokeWidth={ICON_STROKE}
+                    style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
+                  />
                 </View>
-              </View>
-            </Modal>
+              )}
+            />
             </>
           ) : (
             <View style={styles.shootDayControls}>
@@ -2053,7 +1998,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   shootDayLabel: { ...typeScale.label, marginBottom: space.gap },
-  dayMenuAnchor: { position: 'relative', zIndex: 20 },
   shootDaySelect: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2064,22 +2008,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     paddingHorizontal: space.rowY,
   },
-  dayMenuOverlay: { flex: 1 },
-  dayMenu: {
-    position: 'absolute',
-    overflow: 'hidden',
-    borderRadius: radius.field,
-    backgroundColor: color.ground,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.line,
-  },
-  dayMenuRow: {
-    minHeight: size.touch,
-    justifyContent: 'center',
-    paddingHorizontal: space.cardPad,
-  },
-  dayMenuRowOn: { backgroundColor: color.selectedFill },
-  dayMenuText: { ...typeScale.rowTitle },
   shootDaySelectText: { ...typeScale.rowTitle, flex: 1 },
   shootDayControls: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   shootDayInput: {
