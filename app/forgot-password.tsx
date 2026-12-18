@@ -17,6 +17,8 @@ import { supabase } from '@/lib/supabase'
 import { userFacingErrorMessage } from '@/lib/userFacingError'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { getWebAuthConfirmRedirectUrl } from '@/lib/creaWeb'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('')
@@ -52,14 +54,15 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <ScreenBackground glow style={styles.safe}>
+    <SafeAreaView style={styles.flex} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.inner}>
           <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-            <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
 
@@ -73,7 +76,7 @@ export default function ForgotPasswordScreen() {
         <TextInput
           style={styles.input}
           placeholder="Email"
-          placeholderTextColor="rgba(255,255,255,0.3)"
+          placeholderTextColor={color.textMuted}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -89,7 +92,7 @@ export default function ForgotPasswordScreen() {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#0a0a0a" />
+            <ActivityIndicator color={color.onAccent} />
           ) : (
             <Text style={styles.buttonText}>Send reset link</Text>
           )}
@@ -97,48 +100,41 @@ export default function ForgotPasswordScreen() {
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1 },
   flex: { flex: 1 },
-  inner: { flex: 1, paddingHorizontal: 28, justifyContent: 'center' },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 24, alignSelf: 'flex-start' },
-  backText: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
-  logo: {
-    fontSize: 40,
-    color: '#ffd45c',
-    fontWeight: '900',
-    letterSpacing: 4,
-    marginBottom: 8,
-    textAlign: 'center',
+  inner: { flex: 1, paddingHorizontal: space.screenX, justifyContent: 'center' },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    marginBottom: space.section,
+    alignSelf: 'flex-start',
+    minHeight: size.touch,
   },
-  title: { fontSize: 22, fontWeight: '800', color: '#fff', textAlign: 'center', marginBottom: 12 },
-  sub: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 20,
-    textAlign: 'center',
-    marginBottom: 32,
-  },
+  backText: typeScale.rowTitle,
+  logo: { ...typeScale.heroLarge, marginBottom: space.gap, textAlign: 'center' },
+  title: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.group },
+  sub: { ...typeScale.caption, textAlign: 'center', marginBottom: space.sectionBreak },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#ffffff',
-    fontSize: 15,
-    marginBottom: 16,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
+    marginBottom: space.section,
   },
   button: {
-    backgroundColor: '#ffd45c',
-    borderRadius: 100,
-    paddingVertical: 15,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#0a0a0a', fontSize: 15, fontWeight: '700' },
+  buttonText: { ...typeScale.button, color: color.onAccent },
 })
