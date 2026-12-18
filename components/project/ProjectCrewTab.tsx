@@ -1185,11 +1185,11 @@ export function ProjectCrewTab({
               <Text style={styles.label}>Add crew</Text>
               <Text style={styles.hint}>
                 {viewerIsCompany
-                  ? 'Or add someone who has no Crea account.'
+                  ? 'A Crea account is not required.'
                   : 'This sends an invite to the project.'}
               </Text>
               {!workspaceOnly ? (
-                <Text style={styles.hintTight}>Their production dates mark the public calendar busy.</Text>
+                <Text style={styles.hintTight}>Tap a person to set their own dates.</Text>
               ) : null}
               {!proFeaturesEnabled ? (
                 <Text style={styles.proHint}>Only available for Pro users.</Text>

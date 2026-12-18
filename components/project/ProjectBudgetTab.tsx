@@ -681,7 +681,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
         onToggle={() => setCurrentOpen((v) => !v)}
         cardStyle={currentTone === 'over' ? styles.wrapCardOver : currentTone === 'under' ? styles.wrapCardUnder : undefined}
       >
-        <Text style={styles.muted}>Hours replace the day rate. People without a timesheet stay on booked days.</Text>
+        <Text style={styles.muted}>Booked days × day rate until hours are logged, then the timesheet counts.</Text>
         {!hideCrewBudgeting ? (
           <>
             <View style={styles.snapRow}>
@@ -804,7 +804,7 @@ export function ProjectBudgetTab({ projectId, project, hideCrewBudgeting = false
             {crew.currenciesMixed ? (
               <Text style={styles.warn}>Mixed currencies. Totals may be off.</Text>
             ) : null}
-            <Text style={styles.muted}>Booked days × day rate until hours are logged, then the timesheet is the cost.</Text>
+            <Text style={styles.muted}>Booked days × day rate until hours are logged, then the timesheet counts.</Text>
             {crewAuto.lines.length === 0 ? (
               <Text style={styles.muted}>No booked days or rates yet.</Text>
             ) : (

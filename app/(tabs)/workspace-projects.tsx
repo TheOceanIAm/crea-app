@@ -264,7 +264,7 @@ export default function WorkspaceProjectsScreen() {
     if (priv.length > 0) {
       sections.push({
         title: 'Private workspaces',
-        subtitle: 'You can edit, archive, and delete these.',
+        subtitle: '',
         data: priv,
       })
     }
@@ -683,9 +683,6 @@ export default function WorkspaceProjectsScreen() {
           onChange={(value) => setSegment(value as 'active' | 'completed' | 'archived')}
         />
       </View>
-      {viewerRole === 'company' ? (
-        <Text style={styles.sub}>Company listings and in-house workspaces.</Text>
-      ) : null}
       {!canCreatePrivate ? (
         <Text style={styles.planHint}>
           Upgrade to Pro or Workspace on the web to create new private projects (Starter can still manage jobs you're hired

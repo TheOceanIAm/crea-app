@@ -8,10 +8,10 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  AppState,
   Modal,
   Pressable,
-  FlatList,
-  AppState,
+  useWindowDimensions,
 } from 'react-native'
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
@@ -31,6 +31,7 @@ import { KeyboardFormModal } from '@/components/KeyboardFormModal'
 import { supabase } from '@/lib/supabase'
 import { formatShootDayOptionLabel, listProductionWindowYmd } from '@/lib/projectProductionWindow'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { ProductionSunPlannerSection } from '@/components/project/ProductionSunPlannerSection'
 import { ProductionEquipmentSection, ProductionTasksSection } from '@/components/project/ProductionManualLists'
 import { FlexibleShotList } from '@/components/project/FlexibleShotList'
@@ -416,6 +417,10 @@ export function ProductionTab({
   const [shootDay, setShootDay] = useState(bootDay)
   const [dayInput, setDayInput] = useState(bootDay)
   const [dayPickerOpen, setDayPickerOpen] = useState(false)
+  const [dayMenuFrame, setDayMenuFrame] = useState({ x: 0, y: 0, width: 0, room: size.touch * 4 })
+  const dayMenuAnchorRef = useRef<View>(null)
+  const windowHeight = useWindowDimensions().height
+  const tabBarInset = useFloatingTabBarBottomInset()
   const [windowStart, setWindowStart] = useState(productionWindowStart?.trim().slice(0, 10) ?? '')
   const [windowEnd, setWindowEnd] = useState(productionWindowEnd?.trim().slice(0, 10) ?? '')
 
@@ -1341,16 +1346,80 @@ export function ProductionTab({
         <View style={styles.shootDayRow}>
           <Text style={styles.shootDayLabel}>Shoot day</Text>
           {productionDays.length > 0 ? (
-            <TouchableOpacity
-              style={styles.shootDaySelect}
-              onPress={() => setDayPickerOpen(true)}
-              activeOpacity={0.88}
+            <>
+            <View ref={dayMenuAnchorRef} style={styles.dayMenuAnchor} collapsable={false}>
+              <TouchableOpacity
+                style={styles.shootDaySelect}
+                onPress={() => {
+                  if (dayPickerOpen) {
+                    setDayPickerOpen(false)
+                    return
+                  }
+                  dayMenuAnchorRef.current?.measureInWindow((x, y, width, height) => {
+                    const room = Math.max(
+                      size.touch,
+                      Math.floor(windowHeight - (y + height + space.gap) - tabBarInset - space.gap)
+                    )
+                    setDayMenuFrame({ x, y: y + height + space.gap, width, room })
+                    setDayPickerOpen(true)
+                  })
+                }}
+                activeOpacity={0.88}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: dayPickerOpen }}
+              >
+                <Text style={styles.shootDaySelectText} numberOfLines={1}>
+                  {formatShootDayOptionLabel(shootDay)}
+                </Text>
+                <ChevronDown
+                  size={18}
+                  color={color.text}
+                  strokeWidth={ICON_STROKE}
+                  style={{ transform: [{ rotate: dayPickerOpen ? '180deg' : '0deg' }] }}
+                />
+              </TouchableOpacity>
+            </View>
+            <Modal
+              visible={dayPickerOpen}
+              transparent
+              animationType="none"
+              onRequestClose={() => setDayPickerOpen(false)}
             >
-              <Text style={styles.shootDaySelectText} numberOfLines={1}>
-                {formatShootDayOptionLabel(shootDay)}
-              </Text>
-              <ChevronDown size={18} color={color.text} strokeWidth={ICON_STROKE} />
-            </TouchableOpacity>
+              <View style={styles.dayMenuOverlay}>
+                <Pressable style={StyleSheet.absoluteFill} onPress={() => setDayPickerOpen(false)} />
+                <View
+                  style={[
+                    styles.dayMenu,
+                    {
+                      top: dayMenuFrame.y,
+                      left: dayMenuFrame.x,
+                      width: dayMenuFrame.width,
+                      height: Math.min(productionDays.length * size.touch, dayMenuFrame.room),
+                    },
+                  ]}
+                >
+                  <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+                    {productionDays.map((item) => {
+                      const active = item === shootDay
+                      return (
+                        <TouchableOpacity
+                          key={item}
+                          style={[styles.dayMenuRow, active && styles.dayMenuRowOn]}
+                          onPress={() => {
+                            setDayPickerOpen(false)
+                            setDayInput(item)
+                            setShootDay(item)
+                          }}
+                        >
+                          <Text style={styles.dayMenuText}>{formatShootDayOptionLabel(item)}</Text>
+                        </TouchableOpacity>
+                      )
+                    })}
+                  </ScrollView>
+                </View>
+              </View>
+            </Modal>
+            </>
           ) : (
             <View style={styles.shootDayControls}>
               <TextInput
@@ -1361,65 +1430,23 @@ export function ProductionTab({
                 placeholderTextColor={color.textDisabled}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  const v = parseIsoDateInput(dayInput)
+                  if (!v) {
+                    Alert.alert('Date', 'Use a valid date: YYYY-MM-DD')
+                    return
+                  }
+                  setShootDay(v)
+                }}
               />
             </View>
           )}
-          <TouchableOpacity
-            style={styles.shootDayBtn}
-            onPress={() => {
-              if (productionDays.length > 0) {
-                void load()
-                return
-              }
-              const v = parseIsoDateInput(dayInput)
-              if (!v) {
-                Alert.alert('Date', 'Use a valid date: YYYY-MM-DD')
-                return
-              }
-              setShootDay(v)
-            }}
-          >
-            <Text style={styles.shootDayBtnText}>Load day</Text>
-          </TouchableOpacity>
-          <Text style={styles.shootDayHint}>
-            {productionDays.length > 0
-              ? 'Days from the workspace production window. Pick a day, then Load day to refresh.'
-              : 'Set the production window on Overview for a day list, or enter YYYY-MM-DD manually.'}
-          </Text>
-          <Modal
-            visible={dayPickerOpen}
-            transparent
-            animationType="fade"
-            onRequestClose={() => setDayPickerOpen(false)}
-          >
-            <Pressable style={styles.dayPickerBackdrop} onPress={() => setDayPickerOpen(false)}>
-              <Pressable style={styles.dayPickerSheet} onPress={(e) => e.stopPropagation()}>
-                <Text style={styles.dayPickerTitle}>Production days</Text>
-                <FlatList
-                  data={productionDays}
-                  keyExtractor={(d) => d}
-                  style={styles.dayPickerList}
-                  renderItem={({ item }) => {
-                    const active = item === shootDay
-                    return (
-                      <TouchableOpacity
-                        style={[styles.dayPickerRow, active && styles.dayPickerRowActive]}
-                        onPress={() => {
-                          setDayPickerOpen(false)
-                          setDayInput(item)
-                          setShootDay(item)
-                        }}
-                      >
-                        <Text style={[styles.dayPickerRowText, active && styles.dayPickerRowTextActive]}>
-                          {formatShootDayOptionLabel(item)}
-                        </Text>
-                      </TouchableOpacity>
-                    )
-                  }}
-                />
-              </Pressable>
-            </Pressable>
-          </Modal>
+          {productionDays.length === 0 ? (
+            <Text style={styles.shootDayHint}>
+              Set the production window on Overview for a day list, or enter YYYY-MM-DD.
+            </Text>
+          ) : null}
         </View>
       ) : null}
       {openFeature === 'sun' ? (
@@ -2025,6 +2052,8 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.06)',
+    zIndex: 20,
+    overflow: 'visible',
   },
   shootDayLabel: {
     fontSize: 10,
@@ -2033,19 +2062,35 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 8,
   },
+  dayMenuAnchor: { position: 'relative', zIndex: 20 },
   shootDaySelect: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+    minHeight: size.touch,
     backgroundColor: '#111',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255,212,92,0.35)',
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 10,
   },
+  dayMenuOverlay: { flex: 1 },
+  dayMenu: {
+    position: 'absolute',
+    overflow: 'hidden',
+    borderRadius: radius.field,
+    backgroundColor: color.ground,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  dayMenuRow: {
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.cardPad,
+  },
+  dayMenuRowOn: { backgroundColor: color.selectedFill },
+  dayMenuText: { ...typeScale.rowTitle },
   shootDaySelectText: {
     flex: 1,
     color: '#fff',
@@ -2064,59 +2109,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     backgroundColor: '#111',
   },
-  shootDayBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,212,92,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-  },
-  shootDayBtnText: { color: '#ffd45c', fontWeight: '800', fontSize: 13 },
   shootDayHint: {
     fontSize: 11,
     color: 'rgba(255,255,255,0.32)',
     marginTop: 8,
     lineHeight: 16,
   },
-  dayPickerBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'flex-end',
-  },
-  dayPickerSheet: {
-    maxHeight: '55%',
-    backgroundColor: '#141414',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.2)',
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  dayPickerTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    paddingHorizontal: 18,
-    marginBottom: 8,
-  },
-  dayPickerList: { paddingHorizontal: 12 },
-  dayPickerRow: {
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    marginBottom: 6,
-  },
-  dayPickerRowActive: {
-    backgroundColor: 'rgba(255,212,92,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,212,92,0.35)',
-  },
-  dayPickerRowText: { color: 'rgba(255,255,255,0.85)', fontSize: 16, fontWeight: '600' },
-  dayPickerRowTextActive: { color: '#ffd45c' },
   sectionHead: {
     fontSize: 20,
     fontWeight: '900',
@@ -2328,26 +2326,26 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.42)',
     lineHeight: 17,
   },
-  csCrewSection: { marginBottom: 8 },
+  csCrewSection: { marginTop: space.sectionBreak, marginBottom: 8 },
   csCrewSectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: space.group,
     marginBottom: space.group,
-    marginTop: 4,
   },
   csCrewSectionTitle: { ...typeScale.label, flex: 1 },
   csCrewAddBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    minHeight: 34,
+    paddingHorizontal: space.group,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   csCrewAddBtnText: {
-    fontSize: 12,
+    ...typeScale.tag,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.7)',
+    color: color.onAccent,
   },
   csMemberCard: {
     marginBottom: space.group,

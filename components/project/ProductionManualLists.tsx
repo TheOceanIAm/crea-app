@@ -282,7 +282,6 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
 
   return (
     <View>
-      <Text style={styles.lead}>Shared with the whole team.</Text>
       {!readOnly ? (
         <View style={styles.addCard}>
           <TextInput

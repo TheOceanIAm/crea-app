@@ -385,9 +385,6 @@ export default function CompanyPostJobScreen() {
             </View>
           </View>
         ) : null}
-        {budgetType !== 'negotiable' ? (
-          <Text style={styles.hint}>Currency is a three-letter ISO 4217 code.</Text>
-        ) : null}
 
         <Text style={typeScale.label}>Location</Text>
         <Segmented
