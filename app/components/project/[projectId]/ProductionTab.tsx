@@ -40,6 +40,9 @@ import { ShotPhotos } from '@/components/project/ShotPhotos'
 import type { ProductionEquipmentItem, ProductionTask } from '@/lib/productionLists'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
 import { OfflinePackCard } from '@/components/project/OfflinePackCard'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { IndexRow } from '@/components/ui/IndexRow'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 import {
   OFFLINE_READ_ONLY_MESSAGE,
   OFFLINE_READ_ONLY_TITLE,
@@ -248,6 +251,23 @@ const STATUS_LABEL: Record<ShotStatus, string> = {
   done: 'Done',
   pick: 'Pick',
 }
+
+function shortShootDay(ymd: string): string {
+  const d = new Date(`${ymd}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return ymd
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+function dayChipParts(ymd: string): { weekday: string; day: string } {
+  const d = new Date(`${ymd}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return { weekday: '', day: ymd }
+  return {
+    weekday: d.toLocaleDateString(undefined, { weekday: 'short' }),
+    day: String(d.getDate()),
+  }
+}
+
+const HUB_ORDER: ProductionSectionId[] = ['call_sheet', 'shotlist', 'sun', 'tasks', 'equipment']
 
 function todayLocalISODate(): string {
   const t = new Date()
@@ -1216,8 +1236,83 @@ export function ProductionTab({
   const activeMeta = openFeature ? PRODUCTION_SECTIONS.find((s) => s.id === openFeature) : null
 
   if (openFeature === null) {
+    const dayIndex = productionDays.indexOf(shootDay)
+    const dayNumber = dayIndex >= 0 ? dayIndex + 1 : null
+    const dayCount = productionDays.length || null
+    const dayLabel = callSheetDayLabel(dayNumber, dayCount)
+    const hubKicker = [dayLabel ? `Shoot day ${dayLabel.replace(/^Day /, '')}` : null, shortShootDay(shootDay)]
+      .filter(Boolean)
+      .join(' · ')
+    const generalCall = dayTimesDraft.general_call.trim()
+    const hubLocation = [locationsDraft[0]?.name, placesDraft.basecamp, projectLocation]
+      .map((value) => value?.trim())
+      .find(Boolean)
+    const hubSections = HUB_ORDER.map((id) => PRODUCTION_SECTIONS.find((section) => section.id === id)).filter(
+      (section): section is (typeof PRODUCTION_SECTIONS)[number] => Boolean(section)
+    )
+    const hubDetail = (id: ProductionSectionId): string | undefined => {
+      if (id === 'call_sheet' && scenesDraft.length > 0) {
+        return scenesDraft.length === 1 ? '1 scene' : `${scenesDraft.length} scenes`
+      }
+      if (id === 'shotlist' && shots.length > 0) {
+        const done = shots.filter((shot) => shot.status === 'done').length
+        return `${done} of ${shots.length} done`
+      }
+      if (id === 'tasks' && packTasks) {
+        const open = packTasks.filter((task) => !task.done).length
+        return `${open} open`
+      }
+      if (id === 'equipment' && packEquipment) {
+        const count = packEquipment.length
+        return count === 1 ? '1 item' : `${count} items`
+      }
+      return undefined
+    }
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.hubContent} showsVerticalScrollIndicator={false}>
+        {usingOfflinePack ? (
+          <OfflinePackBanner downloadedAt={packDownloadedAt} pendingStatuses={pendingStatuses} />
+        ) : null}
+        {productionDays.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayStrip}>
+            {productionDays.map((day) => {
+              const active = day === shootDay
+              const parts = dayChipParts(day)
+              return (
+                <TouchableOpacity
+                  key={day}
+                  style={[styles.dayChip, active && styles.dayChipOn]}
+                  onPress={() => setShootDay(day)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={shortShootDay(day)}
+                >
+                  <Text style={styles.dayChipWeek}>{parts.weekday}</Text>
+                  <Text style={styles.dayChipNum}>{parts.day}</Text>
+                </TouchableOpacity>
+              )
+            })}
+          </ScrollView>
+        ) : null}
+        <GlassCard>
+          <Text style={styles.hubKicker}>{hubKicker}</Text>
+          <Text style={styles.hubCall}>{generalCall ? `Call ${generalCall}` : 'Call —'}</Text>
+          {hubLocation ? <Text style={styles.hubLocation}>{hubLocation}</Text> : null}
+        </GlassCard>
+        <View>
+          {hubSections.map((section, index) => (
+            <IndexRow
+              key={section.id}
+              title={section.id === 'call_sheet' ? 'Call sheet' : section.label}
+              detail={hubDetail(section.id)}
+              divider={index < hubSections.length - 1}
+              onPress={() => setOpenFeature(section.id)}
+            />
+          ))}
+        </View>
+        <Text style={styles.hint}>
+          Choose a category to open sun planner, shotlist, call sheet, tasks, or equipment. Visible to the whole team.
+        </Text>
         <OfflinePackCard
           projectId={projectId}
           projectTitle={projectTitle}
@@ -1225,26 +1320,6 @@ export function ProductionTab({
           shootDates={productionDays}
           projectLocation={projectLocation}
         />
-        {usingOfflinePack ? (
-          <OfflinePackBanner downloadedAt={packDownloadedAt} pendingStatuses={pendingStatuses} />
-        ) : null}
-        <Text style={styles.hint}>
-          Choose a category to open sun planner, shotlist, call sheet, tasks, or equipment. Visible to the whole team.
-        </Text>
-        {PRODUCTION_SECTIONS.map((s) => (
-          <TouchableOpacity
-            key={s.id}
-            style={styles.categoryCard}
-            onPress={() => setOpenFeature(s.id)}
-            activeOpacity={0.88}
-          >
-            <View style={styles.categoryCardText}>
-              <Text style={styles.categoryTitle}>{s.label}</Text>
-              <Text style={styles.categorySub}>{s.sub}</Text>
-            </View>
-            <ChevronRight size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
-          </TouchableOpacity>
-        ))}
       </ScrollView>
     )
   }
@@ -1898,8 +1973,24 @@ export default ProductionTab
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
-  hubContent: { paddingBottom: 40, flexGrow: 1 },
-  hint: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 20 },
+  hubContent: { paddingBottom: 40, flexGrow: 1, gap: space.section },
+  dayStrip: { gap: space.gap, paddingBottom: space.gap },
+  dayChip: {
+    width: 64,
+    height: 60,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  dayChipOn: { backgroundColor: color.selectedFill },
+  dayChipWeek: { ...typeScale.caption, color: color.textOnGlass },
+  dayChipNum: { ...typeScale.rowTitle, fontWeight: '600' },
+  hubKicker: { ...typeScale.caption, color: color.textOnGlass },
+  hubCall: { ...typeScale.hero, marginTop: 6 },
+  hubLocation: { ...typeScale.rowMeta, color: color.textOnGlass, marginTop: 6 },
+  hint: { ...typeScale.rowMeta, lineHeight: 18 },
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
