@@ -1168,7 +1168,15 @@ export default function ProfileScreen() {
   }
 
   const removePortfolioProject = (index: number) => {
-    setPortfolioProjects((p) => p.filter((_, i) => i !== index))
+    const title = portfolioProjects[index]?.title?.trim() || 'this project'
+    Alert.alert('Remove project', title, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => setPortfolioProjects((p) => p.filter((_, i) => i !== index)),
+      },
+    ])
   }
 
   const savePortfolio = async () => {
@@ -1914,7 +1922,7 @@ export default function ProfileScreen() {
                         {p.link ? <Text style={styles.projectLink} numberOfLines={1}>{p.link}</Text> : null}
                       </View>
                       <TouchableOpacity onPress={() => removePortfolioProject(i)} hitSlop={10}>
-                        <Trash2 size={20} color={color.warn} strokeWidth={ICON_STROKE} />
+                        <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                       </TouchableOpacity>
                     </View>
                   ))}
