@@ -870,7 +870,7 @@ export default function ProfileScreen() {
 
   const switchTrialTier = useCallback(
     async (target: 'free' | 'pro') => {
-      if (switchingTrialPlan) return
+      if (ceo || switchingTrialPlan) return
       setSwitchingTrialPlan(true)
       const fallbackDirectTierUpdate = async (): Promise<boolean> => {
         const {
@@ -935,7 +935,7 @@ export default function ProfileScreen() {
                 ? 'Plan switch timed out. Check your connection and confirm creaservices.de is reachable.'
                 : res.error === 'network_error'
                   ? 'Network error while switching plan. Please try again.'
-                  : res.error || 'Please try again later.'
+                  : 'Please try again later.'
           void setBillingNotice(errorCopy)
           Alert.alert('Could not switch plan', errorCopy)
           return
@@ -949,7 +949,7 @@ export default function ProfileScreen() {
         setSwitchingTrialPlan(false)
       }
     },
-    [company, load, switchingTrialPlan]
+    [ceo, company, load, switchingTrialPlan]
   )
 
   const openStripeCustomerPortal = useCallback(async () => {

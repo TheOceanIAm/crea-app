@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import { useRouter } from 'expo-router'
 import { PlatformTrialBar } from '@/components/PlatformTrialBar'
 import { platformTrialDaysLeft } from '@/lib/platformTrial'
-import {
-  isCeoProfile,
-  isCompanyProfile,
-  isFreelancerProfile,
-} from '@/lib/profileRole'
+import { isCompanyProfile, isFreelancerProfile } from '@/lib/profileRole'
 import { clearBillingNotice, getBillingNotice } from '@/lib/billingNotice'
 import { isStaffUnlimitedPro } from '@/lib/staffUnlimitedPro'
 import { color, size, space, type as typeScale } from '@/lib/theme'
+
+const TRIAL_NOTICE_COPY = new Set([
+  'Web URL missing. Please set EXPO_PUBLIC_CREA_WEB_URL.',
+  'Plan switch timed out. Check your connection and confirm creaservices.de is reachable.',
+  'Network error while switching plan. Please try again.',
+  'Please try again later.',
+])
+
+function trialNoticeCopy(message: string | null): string | null {
+  const text = message?.trim() ?? ''
+  return TRIAL_NOTICE_COPY.has(text) ? text : null
+}
 
 export function PlatformTrialBanners({
   userId,
@@ -25,14 +32,13 @@ export function PlatformTrialBanners({
   accountCreatedAt: string | null
   hasStripeCustomer: boolean
 }) {
-  const router = useRouter()
   const [billingNotice, setBillingNotice] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
       const msg = await getBillingNotice()
-      if (!cancelled) setBillingNotice(msg)
+      if (!cancelled) setBillingNotice(trialNoticeCopy(msg))
     })()
     return () => {
       cancelled = true
@@ -44,7 +50,6 @@ export function PlatformTrialBanners({
     setBillingNotice(null)
   }, [])
 
-  const isCeo = isCeoProfile(role ?? undefined)
   const isBillableRole =
     isFreelancerProfile(role ?? undefined) || isCompanyProfile(role ?? undefined)
 
@@ -54,9 +59,7 @@ export function PlatformTrialBanners({
     !hasStripeCustomer &&
     platformTrialDaysLeft(trialEndsAt, accountCreatedAt) !== null
 
-  const showCeoTrialHint = isCeo && !isBillableRole
-
-  if (!billingNotice && !showTrialBar && !showCeoTrialHint) {
+  if (!billingNotice && !showTrialBar) {
     return null
   }
 
@@ -67,17 +70,6 @@ export function PlatformTrialBanners({
           <Text style={styles.warnText}>{billingNotice}</Text>
           <TouchableOpacity onPress={() => void dismissNotice()} hitSlop={8}>
             <Text style={styles.dismiss}>Dismiss</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      {showCeoTrialHint ? (
-        <View style={styles.warnBanner}>
-          <Text style={styles.warnText}>
-            Only freelancer and company accounts support trial plans.
-          </Text>
-          <TouchableOpacity onPress={() => router.push('/(tabs)/profile')} hitSlop={8}>
-            <Text style={styles.dismiss}>Profile</Text>
           </TouchableOpacity>
         </View>
       ) : null}
