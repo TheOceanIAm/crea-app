@@ -64,6 +64,7 @@ import {
 } from '@/lib/projectShellCache'
 import { userIsActiveOnCompanyAccount } from '@/lib/companyAccount'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
+import { CreaShimmerBox } from '@/components/CreaLoading'
 
 /** Loaded only when the Production tab is opened — keeps WebView/Slider off the overview path. */
 const ProductionTab = lazy(() =>
@@ -202,8 +203,18 @@ export default function ProjectWorkspaceScreen() {
   const [savingOverview, setSavingOverview] = useState(false)
   const [savingProjectSummary, setSavingProjectSummary] = useState(false)
   const [savingJobPhaseStatus, setSavingJobPhaseStatus] = useState(false)
-  const [scheduleStart, setScheduleStart] = useState('')
-  const [scheduleEnd, setScheduleEnd] = useState('')
+  const [scheduleStart, setScheduleStart] = useState(
+    typeof bootShell?.project.scheduling_start_date === 'string'
+      ? bootShell.project.scheduling_start_date.slice(0, 10)
+      : ''
+  )
+  const [scheduleEnd, setScheduleEnd] = useState(
+    typeof bootShell?.project.scheduling_end_date === 'string'
+      ? bootShell.project.scheduling_end_date.slice(0, 10)
+      : ''
+  )
+  const [scheduleReady, setScheduleReady] = useState(Boolean(bootShell?.project))
+  const [planReady, setPlanReady] = useState(false)
   const [savingSchedule, setSavingSchedule] = useState(false)
   const bodyScrollRef = useRef<ScrollView | null>(null)
   const tabScrollRef = useRef<ScrollView | null>(null)
@@ -277,6 +288,7 @@ export default function ProjectWorkspaceScreen() {
       setSunPlannerEnabled(false)
       setProductionWeatherEnabled(false)
       setSunPlannerLockedHint(null)
+      setPlanReady(true)
       setLoading(false)
       return
     }
@@ -284,6 +296,7 @@ export default function ProjectWorkspaceScreen() {
     if (!user) {
       setForbidden(true)
       setWorkspaceOnlyPlan(false)
+      setPlanReady(true)
       setStarterFreelancerPlan(false)
       setSunPlannerEnabled(false)
       setProductionWeatherEnabled(false)
@@ -303,6 +316,17 @@ export default function ProjectWorkspaceScreen() {
       setOverviewSummary(shellHit.overviewSummary)
       setIsPrivateWorkspace(shellHit.isPrivateWorkspace)
       setJobOwnerCompanyId(shellHit.jobOwnerCompanyId)
+      setScheduleStart(
+        typeof shellHit.project.scheduling_start_date === 'string'
+          ? shellHit.project.scheduling_start_date.slice(0, 10)
+          : ''
+      )
+      setScheduleEnd(
+        typeof shellHit.project.scheduling_end_date === 'string'
+          ? shellHit.project.scheduling_end_date.slice(0, 10)
+          : ''
+      )
+      setScheduleReady(true)
       setLoading(false)
     }
 
@@ -370,6 +394,7 @@ export default function ProjectWorkspaceScreen() {
     setWorkspaceOnlyPlan(
       isFreelancerProfile(role) && isFreelancerWorkspaceOnlyPlan(freelancerPlan)
     )
+    setPlanReady(true)
 
     const PROJECT_SHELL_SELECT =
       'id, job_id, company_id, freelancer_id, title, status, budget_amount, budget_type, budget_currency, location, milestones_completed, milestones_total, brief_ai_context, frame_io_url, picdrop_url, brief_ai_outputs, scheduling_start_date, scheduling_end_date'
@@ -406,6 +431,8 @@ export default function ProjectWorkspaceScreen() {
         setWorkspaceOnlyPlan(
           roleHint !== 'company' && isFreelancerWorkspaceOnlyPlan(freelancerPlanAgg)
         )
+        setPlanReady(true)
+        setScheduleReady(true)
         setIsPrivateWorkspace(Boolean(shellOnly.job?.is_solo_workspace))
         setJobOwnerCompanyId(
           typeof shellOnly.job?.company_id === 'string' ? shellOnly.job.company_id : ap.company_id
@@ -550,6 +577,7 @@ export default function ProjectWorkspaceScreen() {
     setOverviewStatus(mergedStatus)
     setScheduleStart(typeof p.scheduling_start_date === 'string' ? p.scheduling_start_date.slice(0, 10) : '')
     setScheduleEnd(typeof p.scheduling_end_date === 'string' ? p.scheduling_end_date.slice(0, 10) : '')
+    setScheduleReady(true)
     setForbidden(false)
 
     if (viewerIsCompanyOnProject && p.job_id && !soloPrivate) {
@@ -586,6 +614,8 @@ export default function ProjectWorkspaceScreen() {
       setWorkspaceOnlyPlan(
         roleHint !== 'company' && isFreelancerWorkspaceOnlyPlan(freelancerPlanAgg)
       )
+      setPlanReady(true)
+      setScheduleReady(true)
       setIsPrivateWorkspace(Boolean(shell.job?.is_solo_workspace))
       setJobOwnerCompanyId(
         typeof shell.job?.company_id === 'string' ? shell.job.company_id : ap.company_id
@@ -638,6 +668,8 @@ export default function ProjectWorkspaceScreen() {
     }
     } catch (e) {
       if (__DEV__) console.warn('[project-workspace] load failed', e)
+      setPlanReady(true)
+      setScheduleReady(true)
       setLoading(false)
     }
   }, [id])
@@ -1127,6 +1159,7 @@ export default function ProjectWorkspaceScreen() {
     <GlassCard>
       <CardHero kicker={statusControl} hero={project.title} heroLines={3} />
       {!workspaceOnlyPlan ? (
+        scheduleReady ? (
         <ProjectOverviewProductionWindow
           scheduleStart={scheduleStart}
           scheduleEnd={scheduleEnd}
@@ -1138,6 +1171,9 @@ export default function ProjectWorkspaceScreen() {
           lockedByPlan={starterFreelancerPlan}
           readOnly={!canEditProductionSchedule}
         />
+        ) : (
+          <CreaShimmerBox style={styles.scheduleSkeleton} />
+        )
       ) : null}
       <View style={styles.budgetBlock}>
         <Text style={styles.budgetValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
@@ -1227,6 +1263,7 @@ export default function ProjectWorkspaceScreen() {
           }
         />
 
+        {budgetAccessReady && planReady ? (
         <ScrollView
           ref={tabScrollRef}
           horizontal
@@ -1255,6 +1292,11 @@ export default function ProjectWorkspaceScreen() {
             })}
           </View>
         </ScrollView>
+        ) : (
+          <View style={styles.tabSkeletonWrap}>
+            <CreaShimmerBox style={styles.tabSkeleton} />
+          </View>
+        )}
 
         <View style={styles.bodyWrap}>
           {needsFlexTab ? (
@@ -1508,6 +1550,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabScroll: { flexGrow: 0 },
+  tabSkeletonWrap: {
+    height: size.touch,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+  tabSkeleton: { height: 18, width: 180, marginHorizontal: space.screenX },
+  scheduleSkeleton: { height: 18, width: '60%', marginTop: space.gap },
   tabRow: {
     flexDirection: 'row',
     gap: 24,
