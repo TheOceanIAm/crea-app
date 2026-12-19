@@ -9,12 +9,12 @@ import {
   ActivityIndicator,
   TextInput,
   Alert,
-  useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView'
 import { useRouter } from 'expo-router'
 import { returnToPreviousScreen } from '@/lib/screenReturn'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -65,7 +65,6 @@ function readInitialAvailability(): {
 }
 
 type MonthPageProps = {
-  pageWidth: number
   year: number
   monthIndex: number
   days: Record<string, CellState>
@@ -77,7 +76,6 @@ type MonthPageProps = {
 }
 
 function MonthPage({
-  pageWidth,
   year,
   monthIndex,
   days,
@@ -130,7 +128,7 @@ function MonthPage({
   }
 
   return (
-    <View style={[styles.monthPage, { width: pageWidth }]}>
+    <View style={styles.monthPage}>
       <View style={styles.monthTitleRow}>
         <TouchableOpacity
           onPress={() => onShiftMonth(-1)}
@@ -171,9 +169,7 @@ function MonthPage({
 
 export default function AvailabilityScreen() {
   const router = useRouter()
-  const { width: windowWidth } = useWindowDimensions()
-  const cardGutter = 12
-  const pageWidth = Math.max(280, windowWidth - cardGutter * 2)
+  const tabBarInset = useFloatingTabBarBottomInset()
 
   const boot = useRef(readInitialAvailability()).current
   const [loading, setLoading] = useState(boot.loading)
@@ -363,7 +359,8 @@ export default function AvailabilityScreen() {
         <KeyboardAwareScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
-          extraBottomPadding={24}
+          extraBottomPadding={tabBarInset + space.section}
+          includeTabBarInset={false}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled
         >
@@ -418,9 +415,8 @@ export default function AvailabilityScreen() {
             </TouchableOpacity>
           </View>
 
-          <GlassCard style={[styles.calendarCard, { marginHorizontal: cardGutter }]}>
+          <GlassCard style={styles.calendarCard}>
             <MonthPage
-              pageWidth={pageWidth}
               year={cursor.getFullYear()}
               monthIndex={cursor.getMonth()}
               days={days}
@@ -512,7 +508,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.screenX,
   },
   modeChip: {
-    minHeight: 34,
+    minHeight: size.touch,
     borderRadius: radius.pill,
     paddingHorizontal: space.rowY,
     justifyContent: 'center',
@@ -522,17 +518,17 @@ const styles = StyleSheet.create({
   modeChipText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
   modeChipTextOn: { color: color.text },
   applyBtn: {
-    marginLeft: 'auto',
     backgroundColor: color.accent,
     borderRadius: radius.pill,
     minHeight: size.touch,
     paddingHorizontal: space.rowY,
     justifyContent: 'center',
+    flexShrink: 0,
   },
   applyBtnDim: { opacity: 0.45 },
   applyBtnText: { ...typeScale.pillButton, color: color.onAccent },
-  calendarCard: { marginBottom: space.section },
-  monthPage: { paddingHorizontal: space.gap },
+  calendarCard: { marginBottom: space.section, marginHorizontal: space.screenX },
+  monthPage: { width: '100%' },
   gridTouchLayer: { flexGrow: 0 },
   dayCellPressed: { opacity: 0.85 },
   monthTitleRow: {
@@ -544,13 +540,13 @@ const styles = StyleSheet.create({
   },
   monthNavHit: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
   monthTitle: { ...typeScale.rowTitle, flex: 1, textAlign: 'center' },
-  dayHeaderRow: { flexDirection: 'row', marginBottom: space.gap, gap: space.gap },
-  dayHeader: { ...typeScale.caption, flex: 1, textAlign: 'center' },
-  weekRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.gap },
+  dayHeaderRow: { flexDirection: 'row', marginBottom: space.gap, gap: space.gap, width: '100%' },
+  dayHeader: { ...typeScale.caption, flex: 1, minWidth: 0, textAlign: 'center' },
+  weekRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.gap, width: '100%' },
   dayCell: {
     flex: 1,
+    minWidth: 0,
     aspectRatio: 1,
-    maxHeight: 46,
     borderRadius: radius.tile,
     backgroundColor: color.fieldFill,
     justifyContent: 'center',
