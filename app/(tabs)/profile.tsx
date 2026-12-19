@@ -1527,7 +1527,9 @@ export default function ProfileScreen() {
       <View style={styles.flex}>
         <PreviousScreenButton />
         <View style={styles.headerRow}>
-          <Text style={styles.brand}>Crea</Text>
+          <Text style={styles.brand} accessibilityRole="header" accessibilityLabel="Settings">
+            Settings
+          </Text>
           <View style={styles.headerRight}>
             <TouchableOpacity
               style={styles.headerShareBtn}
@@ -2888,7 +2890,7 @@ const styles = StyleSheet.create({
     paddingTop: space.screenTop,
     paddingBottom: space.group,
   },
-  brand: typeScale.screenTitle,
+  brand: { ...typeScale.screenTitle, flex: 1 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   headerShareBtn: {
     minWidth: size.touch,

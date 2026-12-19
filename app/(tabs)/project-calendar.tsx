@@ -83,9 +83,15 @@ export default function ProjectCalendarScreen() {
     <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => returnToPreviousScreen(router, '/(tabs)/profile')} hitSlop={12}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => returnToPreviousScreen(router, '/(tabs)/profile')}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+        >
           <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Profile</Text>
+          <Text style={styles.backLabel}>Settings</Text>
         </TouchableOpacity>
       </View>
       <KeyboardAwareScrollView style={styles.scroll} contentContainerStyle={styles.content} extraBottomPadding={32}>
