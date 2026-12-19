@@ -28,7 +28,6 @@ import {
   CircleDollarSign,
   CreditCard,
   Eye,
-  FileText,
   Hammer,
   Link2,
   MessageCircle,
@@ -1595,12 +1594,6 @@ export default function ProfileScreen() {
                     progressTone="good"
                     progressLabel={`Profile strength ${profileStrengthPct}%`}
                   />
-                  {profileStrengthPct < 100 ? (
-                    <Text style={styles.profileStrengthHint}>
-                      Fill missing sections to reach 100%. Push reminders use the same checklist (optional under
-                      Notifications).
-                    </Text>
-                  ) : null}
                 </>
               ) : null}
             </GlassCard>
@@ -1610,12 +1603,6 @@ export default function ProfileScreen() {
             <>
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Your identity</Text>
-                <Text style={styles.cardSubtitle}>
-                  {company
-                    ? 'How freelancers see your company on job posts and your public profile.'
-                    : 'How companies see you on Crea.'}
-                </Text>
-
                 <Text style={styles.photoHint}>Shown on your public profile.</Text>
                 <TouchableOpacity
                   style={styles.photoUploadBtn}
@@ -1670,12 +1657,6 @@ export default function ProfileScreen() {
                   placeholder={company ? 'e.g. Production company · Commercials' : 'e.g. Web Designer · Director · DoP'}
                   placeholderTextColor={color.textMuted}
                 />
-                <Text style={styles.inlineHint}>
-                  {company
-                    ? 'Short line under your company name on listings and your public page.'
-                    : 'Shown under your name on your public profile.'}
-                </Text>
-
                 <Text style={styles.fieldLabel}>Location</Text>
                 <LocationAutocompleteInput
                   value={location}
@@ -1748,9 +1729,6 @@ export default function ProfileScreen() {
                       placeholderTextColor={color.textMuted}
                       autoCapitalize="none"
                     />
-                    <Text style={styles.inlineHint}>
-                      These appear on your public company profile under Website and Socials.
-                    </Text>
                   </>
                 ) : null}
               </View>
@@ -1759,7 +1737,6 @@ export default function ProfileScreen() {
                 <>
                   <View style={styles.sectionCard}>
                     <Text style={styles.cardTitle}>Skills</Text>
-                    <Text style={styles.cardSubtitle}>For job matching and your public profile.</Text>
                     <View style={styles.chipGrid}>
                       {SKILL_PRESETS.map((s) => (
                         <Chip key={s} label={s} selected={skillsList.includes(s)} onPress={() => toggleSkill(s)} />
@@ -1782,7 +1759,6 @@ export default function ProfileScreen() {
 
                   <View style={styles.sectionCard}>
                     <Text style={styles.cardTitle}>Equipment &amp; credentials</Text>
-                    <Text style={styles.cardSubtitle}>Licenses, gear, certifications — visible like skills.</Text>
                     <Text style={styles.presetLabel}>Quick picks</Text>
                     <View style={styles.chipGrid}>
                       {EQUIPMENT_PRESETS.map((s) => (
@@ -1839,10 +1815,6 @@ export default function ProfileScreen() {
                   <View style={styles.profileStrengthTrack}>
                     <View style={[styles.billingReadinessFill, { width: `${billingReadinessPct}%` }]} />
                   </View>
-                  <Text style={styles.billingReadinessPrivacy}>
-                    For PDF invoices and payouts — not shown on your public profile. Complete details under Invoice
-                    &amp; bank / Billing.
-                  </Text>
                 </View>
               ) : null}
             </>
@@ -1852,11 +1824,6 @@ export default function ProfileScreen() {
             <>
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>{company ? 'Links' : 'Social & portfolio links'}</Text>
-                <Text style={styles.cardSubtitle}>
-                  {company
-                    ? 'Website and social profiles on your public company profile.'
-                    : 'Shown as icons on your public profile.'}
-                </Text>
 
                 <Text style={styles.fieldLabel}>Website</Text>
                 <TextInput
@@ -1912,7 +1879,6 @@ export default function ProfileScreen() {
               {!company ? (
                 <View style={styles.sectionCard}>
                   <Text style={styles.cardTitle}>Portfolio projects</Text>
-                  <Text style={styles.cardSubtitle}>Highlights on your profile. YouTube and Vimeo links play in CREA.</Text>
 
                   {portfolioProjects.map((p, i) => (
                     <View key={`${p.title}-${i}`} style={styles.projectRow}>
@@ -1975,9 +1941,6 @@ export default function ProfileScreen() {
               <>
                 <View style={styles.sectionCard}>
                   <Text style={styles.cardTitle}>Rates &amp; services</Text>
-                  <Text style={styles.cardSubtitle}>
-                    Default numbers for quotes; you can still negotiate per job.
-                  </Text>
                   <Text style={styles.fieldLabel}>Day rate</Text>
                   <TextInput
                     style={styles.input}
@@ -2037,20 +2000,8 @@ export default function ProfileScreen() {
 
           {activeMenu === 'billing' && freelancer && (
             <>
-              <View style={styles.infoBanner}>
-                <FileText size={20} color={color.text} strokeWidth={ICON_STROKE} />
-                <Text style={styles.infoBannerText}>
-                  For the invoice editor: saved details are prefilled when you create an invoice (you can still edit
-                  each invoice).
-                </Text>
-              </View>
-
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Stripe payouts</Text>
-                <Text style={styles.cardSubtitle}>
-                  Connect your bank through Stripe for card payouts when clients pay on the web. Your IBAN below is
-                  still used for manual transfers and PDF invoices.
-                </Text>
                 {connectStatusLoading ? (
                   <ActivityIndicator color={color.accent} style={styles.connectSpinner} />
                 ) : (
@@ -2106,7 +2057,6 @@ export default function ProfileScreen() {
 
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Bank &amp; PayPal</Text>
-                <Text style={styles.cardSubtitle}>Bank details for transfers — shown on the PDF invoice.</Text>
                 <Text style={styles.fieldLabel}>Account holder</Text>
                 <TextInput
                   style={styles.input}
@@ -2150,9 +2100,6 @@ export default function ProfileScreen() {
 
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Invoice address &amp; tax</Text>
-                <Text style={styles.cardSubtitle}>
-                  Pro unlocks invoicing and full tax fields. Free users can set up bank details for future use.
-                </Text>
                 <Text style={styles.fieldLabel}>Invoice address</Text>
                 <TextInput
                   style={[styles.input, styles.bioInput]}
@@ -2171,7 +2118,6 @@ export default function ProfileScreen() {
                   placeholder="e.g. 12/123/12345"
                   placeholderTextColor={color.textMuted}
                 />
-                <Text style={styles.inlineHint}>Local tax number (e.g. Germany) — not the VAT ID.</Text>
                 <View style={styles.notifyBlock}>
                   <View style={styles.notifyBlockText}>
                     <Text style={styles.notifyBlockTitle}>VAT registered</Text>
@@ -2212,9 +2158,6 @@ export default function ProfileScreen() {
           {activeMenu === 'billing' && !freelancer && (
             <View style={styles.sectionCard}>
               <Text style={styles.cardTitle}>Invoice &amp; bank</Text>
-              <Text style={styles.cardSubtitle}>
-                Bank details are for freelancer invoices. As a company, open Finance.
-              </Text>
               <Text style={styles.fieldLabel}>Account holder</Text>
               <TextInput
                 style={styles.input}
@@ -2275,10 +2218,6 @@ export default function ProfileScreen() {
             Platform.OS === 'ios' ? (
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Plan</Text>
-                <Text style={styles.cardSubtitle}>
-                  {PLATFORM_TRIAL_DAYS}-day Pro trial, then Free or subscribe to Pro via Apple In-App Purchase (same as
-                  creaservices.de).
-                </Text>
 
                 <CurrentPlanSummary
                   company={company}
@@ -2368,10 +2307,6 @@ export default function ProfileScreen() {
 
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Plan &amp; billing</Text>
-                <Text style={styles.cardSubtitle}>
-                  {PLATFORM_TRIAL_DAYS}-day Pro trial, then Free or subscribe to Pro — same plans as creaservices.de (Stripe
-                  in browser or on the website).
-                </Text>
 
                 <CurrentPlanSummary
                   company={company}
@@ -2485,9 +2420,6 @@ export default function ProfileScreen() {
                   </>
                 )}
 
-                <Text style={styles.stripeFoot}>
-                  With an active subscription, change plans or payment details under Plan &amp; billing on creaservices.de.
-                </Text>
               </View>
             </>
             )
@@ -2498,13 +2430,6 @@ export default function ProfileScreen() {
               {Platform.OS !== 'web' ? (
                 <View style={styles.sectionCard}>
                   <Text style={styles.cardTitle}>Push notifications</Text>
-                  <Text style={styles.cardSubtitle}>
-                    You can get alerts when CREA is in the background or fully closed (standard iOS/Android push). Allow
-                    notifications when prompted, tap Register this device, choose categories below, then Save.
-                  </Text>
-                  {!Device.isDevice ? (
-                    <Text style={styles.inlineHint}>Simulators don’t receive push tokens — use a physical device.</Text>
-                  ) : null}
                   {pushRegistered ? (
                     <>
                       <Text style={styles.pushStatusOn}>This device is registered.</Text>
@@ -2670,20 +2595,17 @@ export default function ProfileScreen() {
                           />
                         </View>
                       ) : null}
-                      <Text style={styles.inlineHint}>Tap “Save changes” below to sync push categories.</Text>
                     </>
                   ) : null}
                 </View>
               ) : (
                 <View style={styles.sectionCard}>
                   <Text style={styles.cardTitle}>Push notifications</Text>
-                  <Text style={styles.cardSubtitle}>Available in the iOS and Android app — not in the browser build.</Text>
                 </View>
               )}
 
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Email notifications</Text>
-                <Text style={styles.cardSubtitle}>We’ll email you when …</Text>
 
                 {freelancer && !ceo ? (
                   <>
@@ -2785,7 +2707,6 @@ export default function ProfileScreen() {
 
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Digest</Text>
-                <Text style={styles.cardSubtitle}>Summary by email.</Text>
                 <View style={styles.segmentRow}>
                   {(['none', 'daily', 'weekly'] as const).map((d) => (
                     <TouchableOpacity
@@ -2819,10 +2740,8 @@ export default function ProfileScreen() {
             <>
               <View style={styles.sectionCard}>
                 <Text style={styles.cardTitle}>Account</Text>
-                <Text style={styles.cardSubtitle}>Email and security.</Text>
                 <Text style={styles.fieldLabel}>Email</Text>
                 <Text style={styles.readOnly}>{email || '—'}</Text>
-                <Text style={styles.inlineHint}>Tied to your login — can’t be changed here.</Text>
 
                 <Text style={styles.fieldLabel}>New password</Text>
                 <PasswordField
