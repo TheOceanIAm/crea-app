@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { setScreenReturn } from '@/lib/screenReturn'
 import { Search, Star } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getAuthUser } from '@/lib/getAuthUser'
@@ -883,7 +884,10 @@ export default function TalentPoolScreen() {
                 style={styles.cardMain}
                 accessibilityRole="button"
                 accessibilityLabel={item.name}
-                onPress={() => router.push(`/profile/${item.id}` as Href)}
+                onPress={() => {
+                  setScreenReturn('/(tabs)/talent-pool')
+                  router.push(`/profile/${item.id}` as Href)
+                }}
               >
                 {item.avatarUrl ? (
                   <Image source={{ uri: item.avatarUrl }} style={styles.avatar} />

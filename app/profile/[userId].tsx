@@ -25,6 +25,8 @@ import { parsePublicProfileWidgets } from '@/lib/publicProfileWidgets'
 import type { PublicProfileWidgets } from '@/lib/publicProfileWidgets'
 import { loadLiveCeoWidgets } from '@/lib/ceoLiveWidgets'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
+import { FloatingTabBarOverlay } from '@/components/FloatingTabBarOverlay'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 
 function strTrim(v: string | null | undefined): string {
   if (v == null) return ''
@@ -36,6 +38,7 @@ export default function PublicProfileShareScreen() {
   const params = useLocalSearchParams<{ userId: string | string[] }>()
   const userId = useMemo(() => firstRouteParam(params.userId), [params.userId])
   const { contentMaxWidth, horizontalPadding, isTablet } = useResponsiveLayout('wide')
+  const tabBarInset = useFloatingTabBarBottomInset()
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState<FreelancerPublicProfilePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -171,7 +174,7 @@ export default function PublicProfileShareScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         style={styles.pageScroll}
-        contentContainerStyle={styles.pageScrollContent}
+        contentContainerStyle={[styles.pageScrollContent, { paddingBottom: tabBarInset + space.section }]}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
         showsVerticalScrollIndicator={Platform.OS !== 'web'}
@@ -208,6 +211,7 @@ export default function PublicProfileShareScreen() {
           scrollMode="none"
         />
       </ScrollView>
+      <FloatingTabBarOverlay />
     </SafeAreaView>
     </ScreenBackground>
   )
