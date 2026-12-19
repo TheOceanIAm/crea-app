@@ -9,10 +9,12 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native'
+import { BlurView } from 'expo-blur'
 import { useRouter } from 'expo-router'
 import { setScreenReturn } from '@/lib/screenReturn'
 import {
   ChevronRight,
+  Play,
 } from 'lucide-react-native'
 import { AvailabilityMonthPreview } from '@/components/profile/AvailabilityMonthPreview'
 import { CreaShimmerBox } from '@/components/CreaLoading'
@@ -21,8 +23,8 @@ import { PortfolioVideoModal } from '@/components/profile/PortfolioVideoModal'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { SocialLinkButton } from '@/components/SocialLinkButton'
 import { parseAvailabilityCalendar } from '@/lib/availabilityCalendar'
-import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
-import { color, radius, size, space, type as typeScale } from '@/lib/theme'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { blur, color, radius, size, space, type as typeScale } from '@/lib/theme'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
 import { money } from '@/lib/invoiceFormatting'
 import { buildProfileSocialLinks } from '@/lib/profileSocialLinks'
@@ -39,13 +41,14 @@ import { normalizePublicProfileRpc } from '@/lib/normalizePublicProfileRpc'
 import { formatProfileLocationEnglish } from '@/lib/formatProfileLocationEnglish'
 import { formatBudgetDisplay } from '@/lib/budgetFormatting'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
-import {
-  isLandscapeWindow,
-  publicProfileWorkCarouselTileWidth,
-  publicProfileWorkThumbAspectRatio,
-  resolvePublicProfileWorkColumns,
-  workGridTileWidthPercent,
-} from '@/lib/responsiveLayout'
+import { isLandscapeWindow } from '@/lib/responsiveLayout'
+
+const WORK_CARD_WIDTH = 240
+const WORK_THUMB_HEIGHT = (WORK_CARD_WIDTH * 9) / 16
+const WORK_TITLE_SIZE = typeScale.rowTitle.fontSize ?? 16
+const WORK_META_SIZE = typeScale.rowMeta.fontSize ?? 13
+const WORK_ROW_HEIGHT =
+  WORK_THUMB_HEIGHT + space.gap + WORK_TITLE_SIZE * 2 + space.group + WORK_META_SIZE + space.gap
 
 function strTrim(v: string | null | undefined): string {
   if (v == null) return ''
@@ -113,9 +116,11 @@ export function FreelancerPublicProfileContent({
   >([])
   const [companyJobsLoading, setCompanyJobsLoading] = useState(false)
   const [visibleProjectCount, setVisibleProjectCount] = useState(6)
-  const [playingProject, setPlayingProject] = useState<{ title: string; embed: PortfolioVideoEmbed } | null>(
-    null
-  )
+  const [playingProject, setPlayingProject] = useState<{
+    title: string
+    client: string
+    embed: PortfolioVideoEmbed
+  } | null>(null)
 
   const parsedProjects = useMemo(
     () => parsePortfolioProjects(profileNorm.portfolio_projects),
@@ -257,36 +262,23 @@ export function FreelancerPublicProfileContent({
     useResponsiveLayout('wide')
   const isTabletLandscape = isTablet && isLandscapeWindow(windowWidth, windowHeight)
   const isTabletPortrait = isTablet && !isTabletLandscape
-  const workColumns = resolvePublicProfileWorkColumns(windowWidth, isTablet)
-  const workTileWidth = workGridTileWidthPercent(workColumns)
-  const workThumbAspectRatio = publicProfileWorkThumbAspectRatio(isTablet)
-  const workViewportWidth = useMemo(() => {
-    const base = contentMaxWidth ?? windowWidth
-    return base - (isTablet ? horizontalPadding * 2 : 32)
-  }, [contentMaxWidth, windowWidth, isTablet, horizontalPadding])
-  const workCarouselTileWidth = useMemo(
-    () => publicProfileWorkCarouselTileWidth(workViewportWidth),
-    [workViewportWidth]
-  )
   const avatarSize = isTabletLandscape ? 92 : isTablet ? 104 : 86
   const avatarRadius = avatarSize / 2
+  const workPagePad = isTablet ? horizontalPadding : space.screenX
   const scrollPadStyle = [
     styles.scrollPad,
     contentMaxWidth != null ? { maxWidth: contentMaxWidth, alignSelf: 'center' as const, width: '100%' as const } : null,
     isTablet ? { paddingHorizontal: horizontalPadding, paddingTop: 16 } : null,
   ]
   const avatarStyle = { width: avatarSize, height: avatarSize, borderRadius: avatarRadius }
-  const workTileStyle = [styles.workTile, { width: workTileWidth }]
-  const workCarouselTileStyle = { width: workCarouselTileWidth, marginRight: 10 }
-  const workThumbStyle = { aspectRatio: workThumbAspectRatio }
 
-  const renderWorkTile = (proj: PortfolioProject, i: number, tileStyle: object) => {
+  const renderWorkTile = (proj: PortfolioProject, i: number) => {
     const sub = projectSubtitle(proj)
     const link = strTrim(proj.link)
     const embed = portfolioVideoEmbed(link)
     const openProject = () => {
       if (embed && Platform.OS !== 'web' && nativeBinaryHasWebView()) {
-        setPlayingProject({ title: proj.title, embed })
+        setPlayingProject({ title: proj.title, client: sub, embed })
         return
       }
       const u = embed?.watchUrl || link
@@ -295,29 +287,38 @@ export function FreelancerPublicProfileContent({
     return (
       <TouchableOpacity
         key={`${proj.title}-${i}`}
-        style={[styles.workTile, tileStyle]}
+        style={styles.workTile}
         activeOpacity={0.85}
         onPress={openProject}
         disabled={!link}
       >
         <View style={styles.workMedia}>
           {proj.image_url ? (
-            <Image
-              source={{ uri: proj.image_url }}
-              style={[styles.workThumb, workThumbStyle, isTablet && styles.workThumbTablet]}
-            />
+            <Image source={{ uri: proj.image_url }} style={styles.workThumb} />
           ) : (
-            <View style={[styles.workThumbPlaceholder, workThumbStyle, isTablet && styles.workThumbTablet]}>
+            <View style={styles.workThumbPlaceholder}>
               <Text style={styles.workThumbLetter}>{proj.title.charAt(0).toUpperCase() || '•'}</Text>
             </View>
           )}
           {embed ? (
             <View style={styles.playBadge} pointerEvents="none">
-              <Text style={styles.playBadgeText}>▶</Text>
+              <View style={styles.playCircle}>
+                {Platform.OS === 'ios' ? (
+                  <BlurView intensity={blur.control} tint="dark" style={StyleSheet.absoluteFill} />
+                ) : (
+                  <BlurView
+                    intensity={blur.control}
+                    tint="dark"
+                    style={StyleSheet.absoluteFill}
+                    experimentalBlurMethod="dimezisBlurView"
+                  />
+                )}
+                <Play size={16} color={color.text} fill={color.text} strokeWidth={ICON_STROKE} />
+              </View>
             </View>
           ) : null}
         </View>
-        <Text style={[styles.workTileTitle, isTablet && styles.workTileTitleTablet]} numberOfLines={2}>
+        <Text style={styles.workTileTitle} numberOfLines={2}>
           {proj.title}
         </Text>
         {sub ? (
@@ -331,21 +332,19 @@ export function FreelancerPublicProfileContent({
 
   const renderWorkGrid = () => (
     <>
-      {isTablet ? (
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.workCarouselContent}
-          style={styles.workCarousel}
-        >
-          {visibleProjects.map((proj, i) => renderWorkTile(proj, i, workCarouselTileStyle))}
-        </ScrollView>
-      ) : (
-        <View style={styles.workGrid}>
-          {visibleProjects.map((proj, i) => renderWorkTile(proj, i, workTileStyle))}
-        </View>
-      )}
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToInterval={WORK_CARD_WIDTH + space.group}
+        snapToAlignment="start"
+        disableIntervalMomentum
+        contentContainerStyle={[styles.workCarouselContent, { paddingRight: workPagePad }]}
+        style={[styles.workCarousel, { marginRight: -workPagePad }]}
+      >
+        {visibleProjects.map((proj, i) => renderWorkTile(proj, i))}
+      </ScrollView>
       {hasMoreProjects ? (
         <TouchableOpacity
           onPress={() => setVisibleProjectCount((n) => n + 6)}
@@ -722,6 +721,7 @@ export function FreelancerPublicProfileContent({
       {playingProject ? (
         <PortfolioVideoModal
           title={playingProject.title}
+          client={playingProject.client}
           embed={playingProject.embed}
           onClose={() => setPlayingProject(null)}
         />
@@ -880,42 +880,43 @@ const styles = StyleSheet.create({
   essentialRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY },
   essentialMark: { ...typeScale.body, color: color.good, width: 18 },
   essentialText: { ...typeScale.body, flex: 1 },
-  workGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
-  workCarousel: { marginHorizontal: -2 },
-  workCarouselContent: { paddingHorizontal: 2, paddingBottom: space.gap },
-  workTile: { marginBottom: space.gap },
+  workCarousel: { flexGrow: 0, height: WORK_ROW_HEIGHT },
+  workCarouselContent: { gap: space.group },
+  workTile: { width: WORK_CARD_WIDTH },
   workMedia: { width: '100%' },
   workThumb: {
     width: '100%',
-    aspectRatio: 4 / 3,
+    height: WORK_THUMB_HEIGHT,
     borderRadius: radius.control,
     backgroundColor: color.fieldFill,
   },
   playBadge: {
-    position: 'absolute',
-    right: space.gap,
-    bottom: space.gap,
-    width: 28,
-    height: 28,
-    borderRadius: radius.pill,
-    backgroundColor: color.avatarFill,
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playBadgeText: { ...typeScale.caption, color: color.text },
-  workThumbTablet: { borderRadius: radius.tile },
+  playCircle: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    backgroundColor: color.glassFill,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   workThumbPlaceholder: {
     width: '100%',
-    aspectRatio: 4 / 3,
+    height: WORK_THUMB_HEIGHT,
     borderRadius: radius.control,
     backgroundColor: color.fieldFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
   workThumbLetter: { ...typeScale.subScreenTitle, color: color.textMuted },
-  workTileTitle: { ...typeScale.caption, color: color.text, marginTop: space.gap },
-  workTileTitleTablet: typeScale.rowMeta,
-  workTileSub: typeScale.caption,
+  workTileTitle: { ...typeScale.rowTitle, marginTop: space.gap },
+  workTileSub: { ...typeScale.rowMeta, marginTop: space.gap },
   moreProjectsBtn: { marginTop: space.gap, alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   moreProjectsBtnText: { ...typeScale.pillButton, color: color.text },
   availabilityPreviewLink: {
