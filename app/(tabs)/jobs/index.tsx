@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Modal,
+  Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -604,20 +605,27 @@ export default function JobsListScreen() {
         setActiveExternalJob(null)
       }}>
         <View style={styles.modalBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => {
+              setExternalShareOpen(false)
+              setActiveExternalJob(null)
+            }}
+            accessibilityLabel="Close"
+          />
           <View style={styles.modalCard}>
+            <View pointerEvents="none" style={styles.modalFill} />
+            <View style={styles.modalHandle} />
             <ScrollView
               style={styles.modalScroll}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.modalScrollContent}
             >
-              <Text style={styles.modalKicker}>View contact</Text>
+              <Text style={styles.modalTitle}>{activeExternalJob?.title}</Text>
               <View style={styles.modalCompanyRow}>
                 <ExternalCompanyMark name={activeExternalJob?.company || ''} logoUrl={activeExternalJob?.logo_url} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.modalTitle}>{activeExternalJob?.title}</Text>
-                  <Text style={styles.modalSub}>{activeExternalJob?.company}</Text>
-                </View>
+                <Text style={styles.modalSub}>{activeExternalJob?.company}</Text>
               </View>
 
               <View style={styles.modalDetailsCard}>
@@ -653,7 +661,7 @@ export default function JobsListScreen() {
                   </View>
                 ) : null}
                 {activeExternalJob?.source_platform || activeExternalJob?.source_url ? (
-                  <View style={styles.modalDetailRow}>
+                  <View style={styles.modalSourceRow}>
                     <Text style={styles.modalDetailLabel}>Source</Text>
                     {activeExternalJob.source_url ? (
                       <TouchableOpacity
@@ -663,13 +671,14 @@ export default function JobsListScreen() {
                         }}
                         accessibilityRole="link"
                         accessibilityLabel="View source"
+                        style={styles.modalSourceValue}
                       >
-                        <Text style={styles.modalContactLink}>
+                        <Text style={styles.modalSourceText}>
                           {activeExternalJob.source_platform?.trim() || 'View source'}
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <Text style={styles.modalDetailValue}>{activeExternalJob.source_platform}</Text>
+                      <Text style={styles.modalSourceText}>{activeExternalJob.source_platform}</Text>
                     )}
                   </View>
                 ) : null}
@@ -689,23 +698,31 @@ export default function JobsListScreen() {
                   <Text style={styles.modalContactMuted}>No email available</Text>
                 )}
                 {(() => {
+                  const applyUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
                   const linkedIn = linkedinUrl(activeExternalJob?.contact_linkedin ?? '')
                   const instagram = instagramUrl(activeExternalJob?.contact_instagram ?? '')
-                  if (!linkedIn && !instagram) return null
+                  const linkedInDiffers = Boolean(linkedIn && linkedIn !== applyUrl)
+                  if (!linkedInDiffers && !instagram) return null
                   return (
                     <View style={styles.modalContactLinksRow}>
-                      {linkedIn ? (
+                      {linkedInDiffers && linkedIn ? (
                         <TouchableOpacity
                           activeOpacity={0.85}
                           onPress={() => openExternalUrl(linkedIn, 'LinkedIn')}
+                          accessibilityRole="link"
+                          accessibilityLabel="LinkedIn"
+                          style={styles.modalIconLink}
                         >
-                          <Text style={styles.modalContactLink}>LinkedIn</Text>
+                          <Text style={styles.modalLinkedInMark}>in</Text>
                         </TouchableOpacity>
                       ) : null}
                       {instagram ? (
                         <TouchableOpacity
                           activeOpacity={0.85}
                           onPress={() => openExternalUrl(instagram, 'Instagram')}
+                          accessibilityRole="link"
+                          accessibilityLabel="Instagram"
+                          style={styles.modalIconLink}
                         >
                           <Text style={styles.modalContactLink}>Instagram</Text>
                         </TouchableOpacity>
@@ -714,22 +731,10 @@ export default function JobsListScreen() {
                   )
                 })()}
               </View>
-              {(() => {
-                const applyUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
-                if (!applyUrl) return null
-                return (
-                  <View style={styles.modalApplyCard}>
-                    <Text style={styles.modalApplyTitle}>Apply Via</Text>
-                    <TouchableOpacity activeOpacity={0.85} onPress={() => openExternalUrl(applyUrl, 'Apply Via')}>
-                      <Text style={styles.modalApplyUrl}>{applyUrl}</Text>
-                    </TouchableOpacity>
-                  </View>
-                )
-              })()}
               <View style={styles.modalIntelCard}>
-                <Text style={styles.modalContactLabel}>Intel brief</Text>
+                <Text style={styles.modalContactLabel}>About this role</Text>
                 <Text style={styles.modalIntel}>
-                  {(activeExternalJob?.intel_brief ?? '').trim() || 'No intel brief available yet.'}
+                  {(activeExternalJob?.intel_brief ?? '').trim() || 'No details for this role yet.'}
                 </Text>
               </View>
             </ScrollView>
@@ -770,19 +775,19 @@ export default function JobsListScreen() {
               <TouchableOpacity
                 style={styles.modalPrimary}
                 onPress={() => {
-                  const email = activeExternalJob?.contact_email?.trim()
-                  if (email) {
-                    openExternalUrl(`mailto:${email}`, 'Email')
+                  const generalUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
+                  if (generalUrl) {
+                    openExternalUrl(generalUrl, 'Apply via')
                     return
                   }
-                  const generalUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
-                  if (generalUrl) openExternalUrl(generalUrl, 'Apply Via')
+                  const email = activeExternalJob?.contact_email?.trim()
+                  if (email) openExternalUrl(`mailto:${email}`, 'Email')
                 }}
                 activeOpacity={0.85}
                 disabled={!activeExternalJob?.contact_email && !normalizeExternalUrl(activeExternalJob?.contact_url ?? '')}
               >
                 <Text style={styles.modalPrimaryText}>
-                  {activeExternalJob?.contact_email?.trim() ? 'Open email' : 'Apply via'}
+                  {normalizeExternalUrl(activeExternalJob?.contact_url ?? '') ? 'Apply via' : 'Open email'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1095,22 +1100,35 @@ const styles = StyleSheet.create({
   emptyText: { ...typeScale.caption, textAlign: 'center' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    justifyContent: 'center',
-    padding: space.section,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   modalCard: {
+    width: '100%',
     backgroundColor: color.ground,
-    borderRadius: radius.block,
-    padding: space.cardPad,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
     maxHeight: '88%',
+  },
+  modalFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  modalHandle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.gap,
+    marginBottom: space.group,
   },
   modalScroll: { flexGrow: 0, flexShrink: 1 },
   modalScrollContent: { paddingBottom: space.gap },
-  modalCompanyRow: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginBottom: space.group },
+  modalCompanyRow: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginTop: space.gap, marginBottom: space.group },
   modalKicker: { ...typeScale.label, marginBottom: space.gap },
   modalTitle: typeScale.subScreenTitle,
-  modalSub: { ...typeScale.caption, marginTop: space.gap },
+  modalSub: { ...typeScale.caption, flex: 1 },
   modalStoryBtn: {
     backgroundColor: color.accent,
     borderRadius: radius.pill,
@@ -1126,6 +1144,16 @@ const styles = StyleSheet.create({
   modalDetailLabel: typeScale.caption,
   modalDetailValue: { ...typeScale.rowMeta, color: color.text, flex: 1, textAlign: 'right' },
   modalDetailValueHighlight: { ...typeScale.rowTitle, flex: 1, textAlign: 'right' },
+  modalSourceRow: { gap: space.gap },
+  modalSourceValue: { alignSelf: 'stretch' },
+  modalSourceText: { ...typeScale.rowMeta, color: color.text },
+  modalIconLink: {
+    width: size.touch,
+    height: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalLinkedInMark: { ...typeScale.rowTitle, color: color.text },
   modalIntelCard: { marginBottom: space.group },
   modalIntel: { ...typeScale.body, color: color.textOnGlass },
   modalContactCard: { marginBottom: space.group },
