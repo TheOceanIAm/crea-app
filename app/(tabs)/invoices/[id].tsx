@@ -171,6 +171,7 @@ export default function InvoiceDetailScreen() {
   const [payBusy, setPayBusy] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [partyName, setPartyName] = useState<string | null>(null)
+  const [ceoClientName, setCeoClientName] = useState<string | null>(null)
   const [partyAvatar, setPartyAvatar] = useState<string | null>(null)
   const [dayRate, setDayRate] = useState<number | null>(null)
   const [shootStart, setShootStart] = useState<string | null>(null)
@@ -477,6 +478,7 @@ export default function InvoiceDetailScreen() {
     const jobId = str(invoice?.job_id)
     if (!otherId && !jobId) {
       setPartyName(null)
+      setCeoClientName(null)
       setPartyAvatar(null)
       setDayRate(null)
       setShootStart(null)
@@ -497,6 +499,24 @@ export default function InvoiceDetailScreen() {
           setPartyAvatar(/^https?:\/\//i.test(avatar) ? avatar : null)
           setDayRate(typeof data.day_rate_amount === 'number' ? data.day_rate_amount : null)
         })
+    }
+    if (viewerRole === 'ceo') {
+      const companyId = str(invoice?.company_id)
+      if (!companyId) {
+        setCeoClientName(null)
+      } else {
+        void supabase
+          .from('profiles')
+          .select('name')
+          .eq('id', companyId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (cancelled || !data) return
+            setCeoClientName((data.name || '').trim() || null)
+          })
+      }
+    } else {
+      setCeoClientName(null)
     }
     if (jobId) {
       void supabase
@@ -800,7 +820,7 @@ export default function InvoiceDetailScreen() {
               ? `Paid. ${money(grossAmount, str(invoice.currency))} received from ${who}.`
               : viewerRole === 'company'
                 ? `Paid. ${money(grossAmount, str(invoice.currency))} sent to ${who}.`
-                : `Paid. The ${money(grossAmount, str(invoice.currency))} went to ${who}.`}
+                : `Paid. ${money(grossAmount, str(invoice.currency))} from ${ceoClientName || 'Client'} to ${partyName || 'Freelancer'}.`}
           </Text>
         ) : null}
 
