@@ -10,7 +10,7 @@ import {
 import { canShowShadowMap, isShadowMapFeatureEnabled } from '@/lib/mapboxConfig'
 import { ProductionShadowMapSection } from '@/components/project/ProductionShadowMapSection'
 import { TimeScrubSlider } from '@/components/project/TimeScrubSlider'
-import { color, radius, space, type as typeScale } from '@/lib/theme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   initialLocation?: string | null
@@ -42,6 +42,16 @@ function parseDate(input: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null
   const d = new Date(`${t}T12:00:00`)
   return Number.isNaN(d.getTime()) ? null : t
+}
+
+function formatDisplayDate(iso: string): string {
+  const parsed = parseDate(iso)
+  if (!parsed) return iso
+  return new Date(`${parsed}T12:00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 function parseTime(input: string): string | null {
@@ -146,6 +156,7 @@ async function fetchSunDaily(lat: number, lon: number, dateIso: string): Promise
 export function ProductionSunPlannerSection({ initialLocation }: Props) {
   const [query, setQuery] = useState('')
   const [dateInput, setDateInput] = useState(todayIso())
+  const [dateFocused, setDateFocused] = useState(false)
   const [timeInput, setTimeInput] = useState(nowHHmm())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -301,12 +312,11 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.sectionHead}>SUN PLANNER</Text>
       <View style={styles.row}>
         <TextInput
           style={styles.input}
           placeholder="e.g. Berlin, DE"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           value={query}
           onChangeText={(v) => {
             setQuery(v)
@@ -340,15 +350,17 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
       <View style={styles.row2}>
         <TextInput
           style={[styles.input, styles.half]}
-          placeholder="YYYY-MM-DD"
-          placeholderTextColor="rgba(255,255,255,0.25)"
-          value={dateInput}
+          placeholder="Date"
+          placeholderTextColor={color.textDisabled}
+          value={dateFocused ? dateInput : formatDisplayDate(dateInput)}
+          onFocus={() => setDateFocused(true)}
+          onBlur={() => setDateFocused(false)}
           onChangeText={setDateInput}
         />
         <TextInput
           style={[styles.input, styles.half]}
           placeholder="HH:MM"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           value={timeInput}
           onChangeText={setTimeInput}
         />
@@ -390,17 +402,18 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
         <Text style={styles.btnText}>{loading ? 'Loading…' : 'Load sun data'}</Text>
       </TouchableOpacity>
 
-      <View style={styles.presetsRow}>
-        {sunFacts.map((fact) => {
+      <View style={styles.facts}>
+        {sunFacts.map((fact, index) => {
           const body = (
             <>
-              <Text style={styles.presetBtnLabel}>{fact.label}</Text>
-              <Text style={styles.presetBtnValue}>{fact.value}</Text>
+              <Text style={styles.factLabel}>{fact.label}</Text>
+              <Text style={styles.factValue}>{fact.value}</Text>
             </>
           )
+          const rowStyle = [styles.factRow, index === sunFacts.length - 1 && styles.factRowLast]
           if (!fact.jump || loading) {
             return (
-              <View key={fact.key} style={styles.presetBtn}>
+              <View key={fact.key} style={rowStyle}>
                 {body}
               </View>
             )
@@ -408,7 +421,7 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
           return (
             <TouchableOpacity
               key={fact.key}
-              style={styles.presetBtn}
+              style={rowStyle}
               onPress={() => {
                 if (fact.jump) setTimeInput(fact.jump)
               }}
@@ -423,7 +436,7 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
       {label ? <Text style={styles.location}>{label}</Text> : null}
 
       {mapReady && latLon && subjectLatLon && angleData ? (
-        <View style={styles.card}>
+        <View style={styles.mapBlock}>
           <View style={styles.shadowInputRow}>
             <Text style={styles.shadowInputLabel}>Subject height (m)</Text>
             <TextInput
@@ -432,7 +445,7 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
               onChangeText={setSubjectHeightM}
               keyboardType="decimal-pad"
               placeholder="2.0"
-              placeholderTextColor="rgba(255,255,255,0.35)"
+              placeholderTextColor={color.textDisabled}
             />
           </View>
           <ProductionShadowMapSection
@@ -456,7 +469,7 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
 
       {forecastError ? <Text style={styles.err}>{forecastError}</Text> : null}
       {forecast.length > 0 ? (
-        <View style={styles.card}>
+        <View style={styles.weatherBlock}>
           <TouchableOpacity
             style={[styles.forecastToggle, weatherOpen && styles.forecastToggleOpen]}
             onPress={() => setWeatherOpen((open) => !open)}
@@ -475,13 +488,7 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
               {forecast.map((day) => (
                 <View key={day.date} style={styles.forecastDayRow}>
                   <View style={styles.forecastDayLeft}>
-                    <Text style={styles.forecastDate}>
-                      {new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                      })}
-                    </Text>
+                    <Text style={styles.forecastDate}>{formatDisplayDate(day.date)}</Text>
                     <Text style={styles.forecastSummary} numberOfLines={2}>
                       {day.summary}
                     </Text>
@@ -504,125 +511,111 @@ export function ProductionSunPlannerSection({ initialLocation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 8 },
-  sectionHead: {
-    ...typeScale.subScreenTitle,
-    fontWeight: '900',
-    color: color.text,
-    marginBottom: space.group,
-  },
-  row: { marginBottom: 8 },
-  row2: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  timeStepRow: { flexDirection: 'row', gap: 8, marginBottom: 10, flexWrap: 'wrap' },
+  wrap: { marginBottom: space.section },
+  row: { marginBottom: space.gap },
+  row2: { flexDirection: 'row', gap: space.gap, marginBottom: space.group },
+  timeStepRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.group, flexWrap: 'wrap' },
   timeStepBtn: {
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.line,
-    paddingVertical: 7,
-    paddingHorizontal: 11,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
     backgroundColor: color.fieldFill,
   },
-  timeStepText: { ...typeScale.caption, fontWeight: '700' },
+  timeStepText: { ...typeScale.pillButton, color: color.textOnGlass },
   timeSliderWrap: {
-    borderWidth: 1,
-    borderColor: color.line,
-    borderRadius: radius.field,
-    backgroundColor: color.fieldFill,
-    paddingHorizontal: 10,
-    paddingTop: 9,
-    paddingBottom: 4,
-    marginBottom: 10,
+    marginBottom: space.group,
   },
-  timeSliderHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  timeSliderLabel: { ...typeScale.caption, fontWeight: '700' },
-  timeSliderValue: { ...typeScale.metric, color: color.text },
+  timeSliderHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.gap },
+  timeSliderLabel: typeScale.label,
+  timeSliderValue: { ...typeScale.rowTitle, color: color.text },
   input: {
     flex: 1,
     backgroundColor: color.fieldFill,
     borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
     color: color.text,
     ...typeScale.body,
   },
   half: { flex: 1 },
   btn: {
-    borderRadius: radius.field,
+    borderRadius: radius.pill,
     backgroundColor: color.accent,
     alignItems: 'center',
-    paddingVertical: 12,
-    marginBottom: 10,
+    justifyContent: 'center',
+    minHeight: size.button,
+    marginBottom: space.section,
   },
-  btnText: { ...typeScale.rowTitle, fontWeight: '800', color: color.onAccent },
+  btnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
-  presetsRow: { marginBottom: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  presetBtn: {
-    borderRadius: radius.tile,
-    borderWidth: 1,
-    borderColor: color.line,
-    backgroundColor: color.fieldFill,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    minWidth: 78,
+  facts: { marginBottom: space.section },
+  factRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    minHeight: size.touch,
   },
-  presetBtnLabel: { ...typeScale.caption, fontWeight: '700' },
-  presetBtnValue: { ...typeScale.caption, fontWeight: '800', marginTop: 1 },
-  err: { ...typeScale.rowMeta, marginBottom: 8 },
-  location: { ...typeScale.caption, marginBottom: 10 },
+  factRowLast: { borderBottomWidth: 0 },
+  factLabel: { ...typeScale.rowMeta, flex: 1 },
+  factValue: { ...typeScale.rowTitle, color: color.text },
+  err: { ...typeScale.rowMeta, marginBottom: space.gap },
+  location: { ...typeScale.caption, marginBottom: space.group },
   suggestWrap: {
     borderRadius: radius.tile,
-    borderWidth: 1,
-    borderColor: color.line,
     backgroundColor: color.fieldFill,
-    marginTop: -2,
-    marginBottom: 8,
+    marginBottom: space.gap,
     overflow: 'hidden',
   },
-  suggestInfo: { ...typeScale.caption, paddingHorizontal: 12, paddingVertical: 10 },
+  suggestInfo: { ...typeScale.caption, paddingHorizontal: space.rowY, paddingVertical: space.rowY },
   suggestItem: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderTopWidth: 1,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    minHeight: size.touch,
+    justifyContent: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.line,
   },
   suggestText: { ...typeScale.rowMeta },
-  card: {
-    backgroundColor: color.fieldFill,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    padding: 12,
-    marginBottom: 10,
+  mapBlock: { marginBottom: space.section },
+  weatherBlock: { marginBottom: space.section },
+  shadowInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: space.group,
+    gap: space.group,
   },
-  shadowInputRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 10 },
-  shadowInputLabel: { ...typeScale.caption, fontWeight: '700' },
+  shadowInputLabel: typeScale.label,
   shadowInput: {
     width: 90,
-    borderRadius: radius.tile,
-    borderWidth: 1,
-    borderColor: color.line,
+    minHeight: size.touch,
+    borderRadius: radius.field,
     backgroundColor: color.fieldFill,
     color: color.text,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    ...typeScale.rowMeta,
+    paddingHorizontal: space.rowY,
+    ...typeScale.body,
     textAlign: 'right',
   },
   forecastToggle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: size.touch,
   },
-  forecastToggleOpen: { marginBottom: 10 },
-  forecastHead: { ...typeScale.rowTitle, fontWeight: '800' },
-  forecastChevron: { ...typeScale.rowTitle, fontWeight: '800' },
+  forecastToggleOpen: { marginBottom: space.gap },
+  forecastHead: typeScale.rowTitle,
+  forecastChevron: typeScale.rowTitle,
   forecastHeadRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
-    gap: 8,
+    marginBottom: space.gap,
+    gap: space.gap,
   },
   forecastHint: { ...typeScale.caption },
   forecastColTag: { flex: 1 },
@@ -631,15 +624,16 @@ const styles = StyleSheet.create({
   forecastDayRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 8,
-    borderTopWidth: 1,
+    gap: space.gap,
+    paddingVertical: space.rowY,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.line,
+    minHeight: size.touch,
   },
   forecastDayLeft: { flex: 1, minWidth: 0 },
-  forecastDate: { ...typeScale.rowTitle, fontWeight: '700' },
-  forecastSummary: { ...typeScale.caption, marginTop: 2 },
-  forecastTemps: { ...typeScale.rowMeta, fontWeight: '600' },
-  forecastRain: { ...typeScale.caption },
-  forecastAttr: { ...typeScale.caption, marginTop: 8 },
+  forecastDate: typeScale.rowTitle,
+  forecastSummary: { ...typeScale.caption, marginTop: space.gap / 2 },
+  forecastTemps: typeScale.rowMeta,
+  forecastRain: typeScale.caption,
+  forecastAttr: { ...typeScale.caption, marginTop: space.gap },
 })

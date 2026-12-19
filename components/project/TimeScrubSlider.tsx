@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { PanResponder, StyleSheet, View } from 'react-native'
-import { color, radius } from '@/lib/theme'
+import { color, radius, size } from '@/lib/theme'
 
 type Props = {
   value: number
@@ -71,20 +71,20 @@ export function TimeScrubSlider({ value, minimumValue, maximumValue, onValueChan
 }
 
 const styles = StyleSheet.create({
-  hit: { height: 28, justifyContent: 'center' },
+  hit: { height: size.touch, justifyContent: 'center' },
   track: {
     height: 4,
     borderRadius: radius.pill,
     backgroundColor: color.lineOnGlass,
     overflow: 'hidden',
   },
-  fill: { height: 4, backgroundColor: color.accent },
+  fill: { height: 4, backgroundColor: color.textOnGlass },
   thumb: {
     position: 'absolute',
     width: 24,
     height: 24,
     marginLeft: -12,
     borderRadius: radius.pill,
-    backgroundColor: color.text,
+    backgroundColor: color.accent,
   },
 })

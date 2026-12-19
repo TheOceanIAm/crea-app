@@ -6,7 +6,7 @@ import { buildSunPlannerMapHtml } from '@/lib/sunPlannerMapHtml'
 import { TimeScrubSlider } from '@/components/project/TimeScrubSlider'
 import { buildSunPlannerMapPayload } from '@/lib/sunPlannerMapModel'
 import type { ProductionShadowMapSectionProps } from '@/components/project/productionShadowMapTypes'
-import { color, radius, space, type as typeScale } from '@/lib/theme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 export type { ProductionShadowMapSectionProps } from '@/components/project/productionShadowMapTypes'
 
@@ -224,14 +224,12 @@ export function ProductionShadowMapSection({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { marginTop: 6 },
+  wrapper: { marginTop: space.gap },
   hint: {
-    color: color.textOnGlass,
     ...typeScale.caption,
-    lineHeight: 15,
-    marginBottom: 8,
+    marginBottom: space.gap,
   },
-  mapErr: { ...typeScale.caption, color: color.warn, marginBottom: 6 },
+  mapErr: { ...typeScale.caption, color: color.warn, marginBottom: space.gap },
   mapShell: {
     position: 'relative',
     borderRadius: radius.block,
@@ -242,46 +240,32 @@ const styles = StyleSheet.create({
   },
   map: { width: '100%', backgroundColor: color.ground },
   timeOverlay: {
-    marginTop: 8,
-    borderRadius: radius.field,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    backgroundColor: color.fieldFill,
-    borderWidth: 1,
-    borderColor: color.line,
+    marginTop: space.gap,
   },
-  timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  timeLabel: { ...typeScale.caption, fontWeight: '700' },
-  timeValue: { ...typeScale.metric, color: color.text },
-  timeStepRow: { flexDirection: 'row', gap: 6, marginBottom: 4 },
+  timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.gap },
+  timeLabel: typeScale.label,
+  timeValue: { ...typeScale.rowTitle, color: color.text },
+  timeStepRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.gap },
   timeStepBtn: {
     flex: 1,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.line,
     backgroundColor: color.fieldFill,
-    paddingVertical: 5,
+    minHeight: size.touch,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  timeStepText: { ...typeScale.caption, fontWeight: '700' },
-  metaHint: { ...typeScale.caption, marginTop: 8 },
+  timeStepText: { ...typeScale.pillButton, color: color.textOnGlass },
+  metaHint: { ...typeScale.caption, marginTop: space.gap },
   resetBtn: {
-    marginTop: 10,
+    marginTop: space.group,
     alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.line,
+    minHeight: size.touch,
+    justifyContent: 'center',
   },
-  resetText: { ...typeScale.caption, fontWeight: '800' },
+  resetText: { ...typeScale.rowTitle, color: color.text },
   fallback: {
-    padding: 12,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    backgroundColor: color.fieldFill,
+    paddingVertical: space.group,
   },
-  fallbackTitle: { ...typeScale.rowTitle, fontWeight: '800', marginBottom: 6 },
-  fallbackText: { ...typeScale.caption, lineHeight: 17 },
+  fallbackTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  fallbackText: typeScale.caption,
 })
