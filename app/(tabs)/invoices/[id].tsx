@@ -36,6 +36,8 @@ import {
   formatDateTime,
   money,
   invoiceStatusLabel,
+  freelancerInvoiceStatusLabel,
+  freelancerInvoiceStatusTone,
 } from '@/lib/invoiceFormatting'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
@@ -716,8 +718,20 @@ export default function InvoiceDetailScreen() {
       : []),
   ].filter((row) => row.value !== '—' || ['Title', 'Description', 'Invoice no.'].includes(row.label))
 
-  const statusTone = status === 'paid' ? 'good' : status === 'overdue' ? 'warn' : 'neutral'
-  const statusLabel = status === 'pending' ? 'Due' : invoiceStatusLabel(status)
+  const freelancerStatus = viewerRole === 'freelancer'
+  const freelancerTone = freelancerInvoiceStatusTone(status)
+  const statusTone = freelancerStatus
+    ? freelancerTone.tone
+    : status === 'paid'
+      ? 'good'
+      : status === 'overdue'
+        ? 'warn'
+        : 'neutral'
+  const statusLabel = freelancerStatus
+    ? freelancerInvoiceStatusLabel(status, invoice.received_at)
+    : status === 'pending'
+      ? 'Due'
+      : invoiceStatusLabel(status)
 
   return (
     <ScreenBackground glow>

@@ -25,7 +25,14 @@ import { MetricRow } from '@/components/ui/MetricRow'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { Segmented } from '@/components/ui/Segmented'
 import { StatusTag } from '@/components/ui/StatusTag'
-import { formatDate, invoiceStatusLabel, money, statusVariant } from '@/lib/invoiceFormatting'
+import {
+  formatDate,
+  freelancerInvoiceStatusLabel,
+  freelancerInvoiceStatusTone,
+  invoiceStatusLabel,
+  money,
+  statusVariant,
+} from '@/lib/invoiceFormatting'
 import { color, space, type as typeScale } from '@/lib/theme'
 import {
   cacheInvoicesList,
@@ -553,7 +560,17 @@ export default function InvoicesListScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text} />
         }
         renderItem={({ item, index }) => {
-          const tone = invoiceStatusTone(item.status)
+          const freelancerView = perspective === 'freelancer'
+          const freelancerTone = freelancerInvoiceStatusTone(item.status)
+          const tone = freelancerView
+            ? {
+                tone: freelancerTone.tone,
+                dotColor: freelancerTone.tone === 'neutral' ? color.textOnGlass : undefined,
+              }
+            : invoiceStatusTone(item.status)
+          const statusLabel = freelancerView
+            ? freelancerInvoiceStatusLabel(item.status, item.received_at)
+            : invoiceStatusLabel(item.status)
           const partyId = perspective === 'company' ? item.freelancer_id : item.company_id
           const partyName = (partyId && parties[partyId]) || 'Invoice'
           const project = item.invoice_project_title || item.title || ''
@@ -567,7 +584,7 @@ export default function InvoicesListScreen() {
               trailing={
                 <View style={styles.rowTrail}>
                   <Text style={styles.amount}>{money(item.amount, item.currency)}</Text>
-                  <StatusTag label={invoiceStatusLabel(item.status)} tone={tone.tone} dotColor={tone.dotColor} />
+                  <StatusTag label={statusLabel} tone={tone.tone} dotColor={tone.dotColor} />
                 </View>
               }
             />
