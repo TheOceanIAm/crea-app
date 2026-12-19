@@ -1425,7 +1425,9 @@ export default function ProfileScreen() {
 
   const onMenuPress = (item: MenuItem) => {
     if (item.href) {
-      if (item.id === 'calendar') setScreenReturn('/(tabs)/profile')
+      if (item.id === 'calendar' || item.id === 'availability' || item.id === 'preview') {
+        setScreenReturn('/(tabs)/profile')
+      }
       router.navigate(item.href)
       return
     }

@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { router } from 'expo-router'
+import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { ChevronLeft, Share2 } from 'lucide-react-native'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { color, size, space, type as typeScale } from '@/lib/theme'
@@ -123,7 +124,7 @@ export default function ProfilePreviewScreen() {
     return (
       <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
+        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
           <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
@@ -145,7 +146,7 @@ export default function ProfilePreviewScreen() {
 
   const topBar = (
     <View style={topBarStyle}>
-      <TouchableOpacity style={styles.topBarSide} onPress={() => router.back()} hitSlop={12}>
+      <TouchableOpacity style={styles.topBarSide} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
         <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
       </TouchableOpacity>
       <Text style={styles.topBarTitle} numberOfLines={1}>

@@ -10,6 +10,7 @@ import {
   Platform,
 } from 'react-native'
 import { useRouter } from 'expo-router'
+import { setScreenReturn } from '@/lib/screenReturn'
 import {
   ChevronRight,
 } from 'lucide-react-native'
@@ -618,7 +619,10 @@ export function FreelancerPublicProfileContent({
       {isFreelancer && previewMode && authUserId && authUserId === userId ? (
         <TouchableOpacity
           style={styles.availabilityPreviewLink}
-          onPress={() => router.push('/(tabs)/availability')}
+          onPress={() => {
+            setScreenReturn('/(tabs)/profile-preview')
+            router.push('/(tabs)/availability')
+          }}
           activeOpacity={0.85}
           accessibilityRole="link"
           accessibilityLabel="Manage availability calendar"

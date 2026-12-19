@@ -248,7 +248,10 @@ function CeoDashboard({
           accessibilityRole="button"
           accessibilityLabel="Profile preview"
           style={styles.avatar}
-          onPress={() => router.push('/(tabs)/profile-preview' as Href)}
+          onPress={() => {
+            setScreenReturn('/(tabs)/dashboard')
+            router.push('/(tabs)/profile-preview' as Href)
+          }}
         >
           {avatarUrl ? (
             <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />

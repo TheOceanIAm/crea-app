@@ -13,8 +13,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView'
 import { useRouter } from 'expo-router'
-import { returnToPreviousScreen } from '@/lib/screenReturn'
+import { peekScreenReturn, returnToPreviousScreen, screenReturnLabel } from '@/lib/screenReturn'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -170,6 +171,13 @@ function MonthPage({
 export default function AvailabilityScreen() {
   const router = useRouter()
   const tabBarInset = useFloatingTabBarBottomInset()
+  const [backLabel, setBackLabel] = useState(() => screenReturnLabel(peekScreenReturn()))
+
+  useFocusEffect(
+    useCallback(() => {
+      setBackLabel(screenReturnLabel(peekScreenReturn()))
+    }, [])
+  )
 
   const boot = useRef(readInitialAvailability()).current
   const [loading, setLoading] = useState(boot.loading)
@@ -329,7 +337,7 @@ export default function AvailabilityScreen() {
             hitSlop={12}
           >
             <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Dashboard</Text>
+            <Text style={styles.backLabel}>{backLabel}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.blockedWrap}>
@@ -352,7 +360,7 @@ export default function AvailabilityScreen() {
             hitSlop={12}
           >
             <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Dashboard</Text>
+            <Text style={styles.backLabel}>{backLabel}</Text>
           </TouchableOpacity>
         </View>
 
