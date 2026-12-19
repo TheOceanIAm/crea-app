@@ -23,6 +23,27 @@ export function statusVariant(status: string): InvoiceStatusVariant {
   return 'pending'
 }
 
+function hasReceivedAt(receivedAt: unknown): boolean {
+  if (receivedAt == null) return false
+  return String(receivedAt).trim().length > 0
+}
+
+/** Freelancer-facing status. Pending splits into Sent and Received from received_at. */
+export function freelancerInvoiceStatusLabel(status: string, receivedAt: unknown): string {
+  const s = status?.toLowerCase() ?? ''
+  if (s === 'pending') return hasReceivedAt(receivedAt) ? 'Received' : 'Sent'
+  return invoiceStatusLabel(status)
+}
+
+export function freelancerInvoiceStatusTone(status: string): {
+  tone: 'good' | 'warn' | 'neutral'
+} {
+  const s = status?.toLowerCase() ?? ''
+  if (s === 'paid') return { tone: 'good' }
+  if (s === 'overdue') return { tone: 'warn' }
+  return { tone: 'neutral' }
+}
+
 /** Coerce Supabase `numeric` / JSON values for display (often strings at runtime). */
 export function toMoneyNumber(amount: unknown): number | null {
   if (amount == null) return null

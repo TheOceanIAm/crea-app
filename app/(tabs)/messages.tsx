@@ -31,6 +31,8 @@ import { invalidateDmBadge } from '@/lib/invalidateDmBadge'
 import { deleteCache } from '@/lib/appCache'
 import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { messagesKey } from '@/lib/queryKeys'
 import { prefetchConversation } from '@/lib/conversationCache'
 import { LIST_STALE_MS } from '@/lib/cachePolicy'
@@ -75,10 +77,10 @@ export default function MessagesScreen() {
   const tabBarInset = useFloatingTabBarBottomInset()
 
   const header = (
-    <>
+    <View style={styles.headerRow}>
       <PreviousScreenButton always />
       <Text style={styles.title}>Messages</Text>
-    </>
+    </View>
   )
   const [showArchived, setShowArchived] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -337,12 +339,16 @@ export default function MessagesScreen() {
                 <Text style={styles.avatarLetter}>{item.name.charAt(0).toUpperCase() || '?'}</Text>
               </View>
             )}
-            {!isArchived && item.unread ? <View style={styles.dot} /> : null}
           </View>
           <View style={styles.cardBody}>
             <View style={styles.cardTop}>
-              <Text style={[styles.name, !isArchived && item.unread && styles.nameUnread]}>{item.name}</Text>
-              <Text style={styles.time}>{item.time}</Text>
+              <Text style={[styles.name, !isArchived && item.unread && styles.nameUnread]} numberOfLines={1}>
+                {item.name}
+              </Text>
+              <View style={styles.trailing}>
+                <Text style={styles.time}>{item.time}</Text>
+                {!isArchived && item.unread ? <View style={styles.dot} /> : null}
+              </View>
             </View>
             <Text style={styles.preview} numberOfLines={1}>
               {item.lastMessage}
@@ -356,29 +362,34 @@ export default function MessagesScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe}>
-        {header}
-        <ScreenListSkeleton rows={6} />
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          {header}
+          <ScreenListSkeleton rows={6} />
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!signedIn) {
     return (
-      <SafeAreaView style={styles.safe}>
-        {header}
-        <View style={styles.center}>
-          <Text style={styles.emptyText}>Sign in to see your messages.</Text>
-          <TouchableOpacity style={styles.loginBtn} onPress={() => router.push('/login')} activeOpacity={0.85}>
-            <Text style={styles.loginBtnText}>Log in</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          {header}
+          <View style={styles.center}>
+            <Text style={styles.emptyText}>Sign in to see your messages.</Text>
+            <TouchableOpacity style={styles.loginBtn} onPress={() => router.push('/login')} activeOpacity={0.85}>
+              <Text style={styles.loginBtnText}>Log in</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       {header}
       <View style={styles.topActions}>
         <TouchableOpacity
@@ -402,7 +413,7 @@ export default function MessagesScreen() {
         removeClippedSubviews
         contentContainerStyle={[styles.list, { paddingBottom: tabBarInset + 24 }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFDC00" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text} />}
         renderItem={({ item }) => renderRow(item, false)}
         ListEmptyComponent={
           <View style={showArchived && archived.length > 0 ? styles.emptyInline : styles.center}>
@@ -426,119 +437,80 @@ export default function MessagesScreen() {
         }
       />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', marginTop: 24, paddingHorizontal: 24 },
-  title: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: '#ffffff',
-    letterSpacing: 1,
-    paddingHorizontal: 20,
-    paddingTop: 2,
-    paddingBottom: 16,
-  },
-  topActions: {
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-  },
-  archivedToggle: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#111',
-  },
-  archivedToggleText: { color: 'rgba(255,255,255,0.7)', fontSize: 11, fontWeight: '700' },
-  errorBanner: {
-    marginHorizontal: 20,
-    marginBottom: 8,
-    fontSize: 13,
-    color: 'rgba(255,180,180,0.9)',
-  },
-  list: { paddingHorizontal: 20, paddingBottom: 40, flexGrow: 1 },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  headerRow: { flexDirection: 'row', alignItems: 'center', paddingRight: space.screenX, minHeight: size.touch },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.screenX, gap: space.rowY },
+  title: { ...typeScale.subScreenTitle, flex: 1 },
+  topActions: { paddingHorizontal: space.screenX, paddingBottom: space.gap, alignItems: 'flex-end' },
+  archivedToggle: { minHeight: size.touch, justifyContent: 'center' },
+  archivedToggleText: { ...typeScale.pillButton, color: color.textOnGlass },
+  errorBanner: { ...typeScale.rowMeta, color: color.warn, marginHorizontal: space.screenX, marginBottom: space.gap },
+  list: { paddingHorizontal: space.screenX, flexGrow: 1 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
+    gap: space.rowY,
+    paddingVertical: space.rowY,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: color.line,
   },
-  cardUnread: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-  },
+  cardUnread: {},
   avatarWrap: { position: 'relative' },
-  avatar: { width: 48, height: 48, borderRadius: 24 },
+  avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   avatarFallback: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#222',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarLetter: { color: '#FFDC00', fontSize: 18, fontWeight: '700' },
-  dot: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#FFDC00',
-    borderWidth: 2,
-    borderColor: '#0a0a0a',
-  },
-  cardBody: { flex: 1 },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  name: { fontSize: 14, color: 'rgba(255,255,255,0.7)', fontWeight: '500' },
-  nameUnread: { color: '#ffffff', fontWeight: '700' },
-  time: { fontSize: 11, color: 'rgba(255,255,255,0.25)' },
-  preview: { fontSize: 13, color: 'rgba(255,255,255,0.3)' },
-  swipeActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 56,
-    marginTop: 10,
-    marginBottom: 10,
-  },
+  avatarLetter: typeScale.tag,
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.accent },
+  cardBody: { flex: 1, minWidth: 0, gap: 3 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY },
+  trailing: { alignItems: 'flex-end', gap: space.gap },
+  name: { ...typeScale.rowTitle, flex: 1 },
+  nameUnread: typeScale.rowTitle,
+  time: typeScale.caption,
+  preview: typeScale.rowMeta,
+  swipeActions: { flexDirection: 'row', alignItems: 'center', height: 56, marginVertical: space.rowY },
   archiveAction: {
-    backgroundColor: '#3a3a3a',
+    backgroundColor: color.selectedFill,
     justifyContent: 'center',
     alignItems: 'center',
     width: 78,
     height: '100%',
-    borderRadius: 10,
-    marginRight: 6,
+    borderRadius: radius.control,
+    marginRight: space.gap,
   },
   deleteAction: {
-    backgroundColor: '#b91c1c',
+    backgroundColor: color.warn,
     justifyContent: 'center',
     alignItems: 'center',
     width: 70,
     height: '100%',
-    borderRadius: 10,
+    borderRadius: radius.control,
   },
-  swipeActionText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  emptyInline: { alignItems: 'center', paddingTop: 48, paddingBottom: 28 },
-  archivedSection: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', paddingTop: 12, marginTop: 8 },
-  archivedTitle: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '800', paddingHorizontal: 20, marginBottom: 6 },
-  emptyText: { color: 'rgba(255,255,255,0.45)', fontSize: 15, textAlign: 'center' },
-  emptySub: { color: 'rgba(255,255,255,0.28)', fontSize: 13, marginTop: 8, textAlign: 'center' },
+  swipeActionText: { ...typeScale.caption, color: color.text },
+  emptyInline: { alignItems: 'center', paddingTop: space.section, paddingBottom: space.section, gap: space.gap },
+  archivedSection: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: space.rowY, marginTop: space.gap },
+  archivedTitle: { ...typeScale.label, marginBottom: space.gap },
+  emptyText: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
+  emptySub: { ...typeScale.caption, textAlign: 'center' },
   loginBtn: {
-    marginTop: 20,
-    backgroundColor: '#FFDC00',
-    paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 12,
+    marginTop: space.rowY,
+    backgroundColor: color.accent,
+    minHeight: size.button,
+    paddingHorizontal: space.section,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  loginBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
+  loginBtnText: { ...typeScale.button, color: color.onAccent },
 })

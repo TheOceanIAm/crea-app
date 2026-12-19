@@ -1,7 +1,9 @@
 import { useEffect, useState, type ComponentType } from 'react'
-import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { X } from 'lucide-react-native'
+import { IconButton } from '@/components/ui/IconButton'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { nativeBinaryHasWebView } from '@/lib/nativeWebView'
 import type { PortfolioVideoEmbed } from '@/lib/portfolioVideoEmbed'
 
@@ -36,35 +38,37 @@ function playerDocument(embedUrl: string): string {
 
 type Props = {
   title: string
+  client?: string
   embed: PortfolioVideoEmbed
   onClose: () => void
 }
 
-export function PortfolioVideoModal({ title, embed, onClose }: Props) {
+export function PortfolioVideoModal({ title, client, embed, onClose }: Props) {
+  const { width: windowWidth } = useWindowDimensions()
   const [showPlayer, setShowPlayer] = useState(false)
   const WebView = showPlayer ? loadNativeWebView() : null
   const html = showPlayer ? playerDocument(embed.embedUrl) : ''
+  const cardWidth = windowWidth - space.screenTop * 2
+  const clientLabel = client?.trim() ?? ''
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setShowPlayer(true))
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      setShowPlayer(false)
+    }
   }, [embed.embedUrl])
 
+  const close = () => {
+    setShowPlayer(false)
+    onClose()
+  }
+
   return (
-    <Modal visible animationType="fade" transparent onRequestClose={onClose}>
+    <Modal visible animationType="fade" transparent onRequestClose={close}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <Text style={styles.provider}>{embed.label}</Text>
-              <Text style={styles.title} numberOfLines={2}>
-                {title}
-              </Text>
-            </View>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close">
-              <X size={22} color="rgba(255,255,255,0.7)" strokeWidth={ICON_STROKE} />
-            </Pressable>
-          </View>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
+        <View style={[styles.card, { width: cardWidth }]}>
           <View style={styles.frame}>
             {WebView ? (
               <WebView
@@ -83,10 +87,27 @@ export function PortfolioVideoModal({ title, embed, onClose }: Props) {
                 <Text style={styles.fallbackText}>Open on {embed.label}</Text>
               </Pressable>
             ) : null}
+            <View style={styles.close} pointerEvents="box-none">
+              <IconButton
+                accessibilityLabel="Close"
+                onPress={close}
+                icon={<X size={20} color={color.text} strokeWidth={ICON_STROKE} />}
+              />
+            </View>
           </View>
-          <Pressable onPress={() => Linking.openURL(embed.watchUrl).catch(() => {})} style={styles.external}>
-            <Text style={styles.externalText}>Open on {embed.label}</Text>
-          </Pressable>
+          <View style={styles.meta}>
+            <Text style={styles.title} numberOfLines={2}>
+              {title}
+            </Text>
+            {clientLabel ? (
+              <Text style={styles.client} numberOfLines={1}>
+                {clientLabel}
+              </Text>
+            ) : null}
+            <Pressable onPress={() => Linking.openURL(embed.watchUrl).catch(() => {})} style={styles.external}>
+              <Text style={styles.externalText}>Open on {embed.label}</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>
@@ -96,49 +117,31 @@ export function PortfolioVideoModal({ title, embed, onClose }: Props) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.82)',
+    backgroundColor: 'rgba(0,0,0,0.7)',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    alignItems: 'center',
   },
-  sheet: {
-    backgroundColor: '#161616',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+  card: {
+    backgroundColor: color.ground,
+    borderRadius: radius.block,
     overflow: 'hidden',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 10,
+  close: {
+    position: 'absolute',
+    top: space.gap,
+    right: space.gap,
   },
-  headerText: { flex: 1, minWidth: 0 },
-  provider: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 2,
-    color: 'rgba(255,255,255,0.4)',
-    textTransform: 'uppercase',
-  },
-  title: { marginTop: 4, fontSize: 15, fontWeight: '600', color: '#fff' },
+  title: typeScale.rowTitle,
+  client: { ...typeScale.rowMeta, marginTop: space.gap },
   frame: {
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: '#000',
+    backgroundColor: color.ground,
   },
-  web: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
+  web: { ...StyleSheet.absoluteFillObject, backgroundColor: color.ground },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  fallbackText: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
-  external: { paddingVertical: 12, paddingHorizontal: 16, alignItems: 'flex-end' },
-  externalText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.45)',
-  },
+  fallbackText: { ...typeScale.button, color: color.text },
+  meta: { padding: space.screenTop },
+  external: { minHeight: size.touch, alignItems: 'flex-start', justifyContent: 'center' },
+  externalText: { ...typeScale.caption, color: color.text },
 })

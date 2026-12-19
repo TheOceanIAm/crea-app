@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Download, WifiOff } from 'lucide-react-native'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { formatOfflinePackStamp } from '@/lib/offlinePack'
 import { useOfflinePack } from '@/lib/useOfflinePack'
 
@@ -53,9 +54,9 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
       <View style={styles.head}>
         <View style={styles.iconWrap}>
           {meta ? (
-            <WifiOff size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <WifiOff size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
           ) : (
-            <Download size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Download size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
           )}
         </View>
         <View style={styles.headText}>
@@ -76,7 +77,7 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
               activeOpacity={0.88}
             >
               {busy ? (
-                <ActivityIndicator color={changeLabel ? '#0a0a0a' : '#FFDC00'} size="small" />
+                <ActivityIndicator color={changeLabel ? color.onAccent : color.text} size="small" />
               ) : (
                 <Text style={changeLabel ? styles.btnAccentText : styles.btnGhostText}>
                   {changeLabel ? 'Update now' : 'Update'}
@@ -104,7 +105,7 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
             activeOpacity={0.88}
           >
             {busy ? (
-              <ActivityIndicator color="#0a0a0a" size="small" />
+              <ActivityIndicator color={color.onAccent} size="small" />
             ) : (
               <Text style={styles.btnAccentText}>Download</Text>
             )}
@@ -116,45 +117,31 @@ export function OfflinePackCard({ projectId, projectTitle, jobId, shootDates, pr
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginBottom: 18,
-  },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
+  card: { gap: space.group },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group },
   iconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.tile,
+    backgroundColor: color.glassFill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
   },
-  headText: { flex: 1 },
-  title: { fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4 },
-  sub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  headText: { flex: 1, gap: 3 },
+  title: { ...typeScale.rowTitle },
+  sub: { ...typeScale.caption },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.group },
   btn: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    minWidth: 88,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnAccent: { backgroundColor: '#FFDC00' },
-  btnGhost: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-  },
-  btnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
-  btnGhostText: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
-  btnDangerText: { color: '#f87171', fontWeight: '700', fontSize: 13 },
+  btnAccent: { backgroundColor: color.accent },
+  btnGhost: { backgroundColor: color.fieldFill },
+  btnAccentText: { ...typeScale.pillButton, color: color.onAccent },
+  btnGhostText: { ...typeScale.pillButton, color: color.text },
+  btnDangerText: { ...typeScale.pillButton, color: color.warn },
   dim: { opacity: 0.55 },
 })

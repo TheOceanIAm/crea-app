@@ -18,6 +18,7 @@ import { useJobStoryShare } from '@/components/JobStoryExporter'
 import { supabase } from '@/lib/supabase'
 import { isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { getCreaWebBaseUrl, openCreaWebPath } from '@/lib/creaWeb'
 import { jobShareUrl } from '@/lib/shareLinks'
 import { formatBudgetDisplay } from '@/lib/budgetFormatting'
@@ -561,7 +562,7 @@ export default function JobDetailScreen() {
   if (loading || !detailReady) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -570,7 +571,7 @@ export default function JobDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -585,7 +586,7 @@ export default function JobDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -619,7 +620,7 @@ export default function JobDetailScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>{listingWordPlural}</Text>
         </TouchableOpacity>
         <View style={styles.topActions}>
@@ -631,9 +632,9 @@ export default function JobDetailScreen() {
             accessibilityLabel="Download story image"
           >
             {storyBusy ? (
-              <ActivityIndicator color="#FFDC00" size="small" />
+              <ActivityIndicator color={color.textOnGlass} size="small" />
             ) : (
-              <ImageDown size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ImageDown size={22} color={color.text} strokeWidth={ICON_STROKE} />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -642,7 +643,7 @@ export default function JobDetailScreen() {
             hitSlop={12}
             accessibilityLabel={`Share ${listingWord.toLowerCase()}`}
           >
-            <Share2 size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Share2 size={22} color={color.text} strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
         </View>
       </View>
@@ -687,7 +688,7 @@ export default function JobDetailScreen() {
                   }}
                 >
                   {applyBusy ? (
-                    <ActivityIndicator color="#0a0a0a" />
+                    <ActivityIndicator color={color.onAccent} />
                   ) : (
                     <Text style={styles.roleConfirmText}>Send application</Text>
                   )}
@@ -711,12 +712,12 @@ export default function JobDetailScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: 28 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: space.sectionBreak }]}
         showsVerticalScrollIndicator={false}
       >
         {bookingDeep.kind === 'loading' && freelancer && !isOwner && bookingMsgId && convIdParam ? (
           <View style={styles.bookingLoading}>
-            <ActivityIndicator color="#FFDC00" />
+            <ActivityIndicator color={color.textOnGlass} />
             <Text style={styles.bookingLoadingText}>Loading booking…</Text>
           </View>
         ) : null}
@@ -740,7 +741,12 @@ export default function JobDetailScreen() {
                     : styles.bookingResolvedNo,
                 ]}
               >
-                <Text style={styles.bookingResolvedText}>
+                <Text
+                  style={[
+                    styles.bookingResolvedText,
+                    { color: bookingDeep.replyStatus === 'accepted' ? color.good : color.warn },
+                  ]}
+                >
                   You {bookingDeep.replyStatus === 'accepted' ? 'accepted' : 'declined'} this request
                 </Text>
               </View>
@@ -759,7 +765,7 @@ export default function JobDetailScreen() {
                   disabled={bookingBusy}
                 >
                   {bookingBusy ? (
-                    <ActivityIndicator color="#0a0a0a" />
+                    <ActivityIndicator color={color.onAccent} />
                   ) : (
                     <Text style={styles.bookingAcceptText}>Accept</Text>
                   )}
@@ -859,7 +865,7 @@ export default function JobDetailScreen() {
       showUpgradeForApply ||
       (company && isOwner && openedFromBooking) ||
       showWorkspace ? (
-        <View style={[styles.actionDock, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
+        <View style={[styles.actionDock, { paddingBottom: Math.max(insets.bottom, space.group) + space.gap }]}>
           {canShowApply ? (
             <TouchableOpacity
               style={[styles.primaryBtn, styles.dockBtn, applyBusy && styles.btnDisabled]}
@@ -867,7 +873,7 @@ export default function JobDetailScreen() {
               disabled={applyBusy}
             >
               {applyBusy ? (
-                <ActivityIndicator color="#0a0a0a" />
+                <ActivityIndicator color={color.onAccent} />
               ) : (
                 <Text style={styles.primaryBtnText}>Apply now</Text>
               )}
@@ -883,7 +889,7 @@ export default function JobDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Apply now — Pro required"
               >
-                <Lock size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                <Lock size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
                 <Text style={styles.primaryBtnText}>Apply now</Text>
               </TouchableOpacity>
               <Text style={styles.lockedApplyHint}>
@@ -917,284 +923,200 @@ export default function JobDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  safe: { flex: 1, backgroundColor: color.ground },
+  center: {
+    flex: 1,
+    backgroundColor: color.ground,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: space.screenX,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingRight: 8,
+    paddingRight: space.gap,
   },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    gap: space.gap,
+    minHeight: size.touch,
+    paddingHorizontal: space.group,
     alignSelf: 'flex-start',
   },
   topActions: { flexDirection: 'row', alignItems: 'center' },
   shareIconBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    minWidth: size.touch,
+    minHeight: size.touch,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backLabel: typeScale.rowTitle,
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingBottom: 28 },
+  content: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak },
   actionDock: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#0a0a0a',
-    gap: 10,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.group,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+    backgroundColor: color.ground,
+    gap: space.group,
   },
-  dockBtn: {
-    marginTop: 0,
-  },
+  dockBtn: { marginTop: 0 },
   companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    gap: space.group,
+    marginBottom: space.section,
+    paddingBottom: space.section,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   companyLogo: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#1a1a1a',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
   },
   companyLogoPlaceholder: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  companyLogoLetter: typeScale.rowTitle,
   companyTextCol: { flex: 1 },
-  companyPosted: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  companyName: { fontSize: 17, fontWeight: '800', color: 'rgba(255,255,255,0.9)' },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
-  title: { flex: 1, fontSize: 24, fontWeight: '900', color: '#ffffff', lineHeight: 30 },
+  companyPosted: { ...typeScale.label, marginBottom: space.gap },
+  companyName: typeScale.rowTitle,
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.group },
+  title: { ...typeScale.subScreenTitle, flex: 1 },
   badge: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    borderRadius: 100,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginTop: 4,
-  },
-  badgeText: { color: '#FFDC00', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  budget: { fontSize: 20, fontWeight: '800', color: '#FFDC00', marginTop: 12 },
-  meta: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 8 },
-  body: {
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.75)',
-    lineHeight: 22,
-    marginTop: 20,
-  },
-  panel: {
-    marginTop: 24,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: '#111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  panelLabel: { fontSize: 10, color: 'rgba(255,255,255,0.35)', letterSpacing: 1.5, marginBottom: 6 },
-  panelValue: { fontSize: 28, fontWeight: '900', color: '#FFDC00' },
-  primaryBtn: {
-    marginTop: 24,
-    backgroundColor: '#FFDC00',
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  primaryBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
-  lockedApplyBtn: {
-    flexDirection: 'row',
+    backgroundColor: color.selectedFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.group,
+    minHeight: 34,
     justifyContent: 'center',
-    gap: 8,
+    marginTop: space.gap,
   },
-  lockedApplyHint: {
-    marginTop: 10,
-    marginBottom: 4,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-  upgradePanel: {
-    marginTop: 24,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
-  },
-  upgradePanelTitle: { fontSize: 14, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
-  upgradePanelText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 14 },
-  secondaryBtn: {
-    marginTop: 16,
-    borderRadius: 14,
-    paddingVertical: 16,
+  badgeText: typeScale.tag,
+  budget: { ...typeScale.subScreenTitle, marginTop: space.group },
+  meta: { ...typeScale.caption, marginTop: space.gap },
+  body: { ...typeScale.body, color: color.textOnGlass, marginTop: space.section },
+  panel: { marginTop: space.section },
+  panelLabel: { ...typeScale.label, marginBottom: space.gap },
+  panelValue: typeScale.screenTitle,
+  primaryBtn: {
+    marginTop: space.section,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    justifyContent: 'center',
   },
-  secondaryBtnText: { fontSize: 15, fontWeight: '700', color: '#FFDC00' },
-  linkBtn: { marginTop: 14, paddingVertical: 8 },
-  linkBtnText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,220,0,0.85)' },
-  hint: { marginTop: 12, fontSize: 12, color: 'rgba(255,255,255,0.3)', lineHeight: 18 },
+  primaryBtnText: { ...typeScale.button, color: color.onAccent },
+  lockedApplyBtn: { flexDirection: 'row', justifyContent: 'center', gap: space.gap },
+  lockedApplyHint: { ...typeScale.caption, marginTop: space.group, marginBottom: space.gap, textAlign: 'center' },
+  upgradePanel: { marginTop: space.section, gap: space.group },
+  upgradePanelTitle: typeScale.rowTitle,
+  upgradePanelText: typeScale.caption,
+  secondaryBtn: {
+    marginTop: space.section,
+    borderRadius: radius.pill,
+    minHeight: size.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
+  },
+  secondaryBtnText: { ...typeScale.button, color: color.text },
+  linkBtn: { marginTop: space.section, minHeight: size.touch, justifyContent: 'center' },
+  linkBtnText: typeScale.rowTitle,
+  hint: { ...typeScale.caption, marginTop: space.group },
   bookingLoading: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 18,
-    paddingVertical: 12,
+    gap: space.group,
+    marginBottom: space.section,
+    minHeight: size.touch,
   },
-  bookingLoadingText: { fontSize: 13, color: 'rgba(255,255,255,0.45)' },
-  bookingGate: {
-    marginBottom: 22,
-    padding: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: '#111',
-    gap: 10,
-  },
-  bookingGateKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,220,0,0.85)',
-    textTransform: 'uppercase',
-  },
-  bookingGateTitle: { fontSize: 20, fontWeight: '900', color: '#fff' },
-  bookingGateDates: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.55)' },
-  bookingGateHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 4 },
-  bookingCompanyExplainer: {
-    marginTop: 12,
-    marginBottom: 8,
-    fontSize: 13,
-    lineHeight: 19,
-    color: 'rgba(255,255,255,0.42)',
-    paddingHorizontal: 4,
-  },
-  bookingActions: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  bookingLoadingText: typeScale.rowMeta,
+  bookingGate: { marginBottom: space.section, gap: space.group },
+  bookingGateKicker: typeScale.label,
+  bookingGateTitle: typeScale.subScreenTitle,
+  bookingGateDates: { ...typeScale.rowMeta, color: color.text },
+  bookingGateHint: typeScale.caption,
+  bookingCompanyExplainer: { ...typeScale.caption, marginTop: space.group, marginBottom: space.gap },
+  bookingActions: { flexDirection: 'row', gap: space.group, marginTop: space.gap },
   bookingDeclineBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    minHeight: size.button,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
-  },
-  bookingDeclineText: { fontSize: 15, fontWeight: '800', color: 'rgba(255,255,255,0.9)' },
-  bookingAcceptBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: '#FFDC00',
-    alignItems: 'center',
-    minHeight: 48,
     justifyContent: 'center',
   },
-  bookingAcceptText: { fontSize: 15, fontWeight: '800', color: '#0a0a0a' },
-  bookingResolvedPill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
-  bookingResolvedYes: { backgroundColor: 'rgba(21,128,61,0.28)' },
-  bookingResolvedNo: { backgroundColor: 'rgba(180,83,9,0.25)' },
-  bookingResolvedText: { fontSize: 13, fontWeight: '800', color: 'rgba(255,255,255,0.9)' },
-  btnDisabled: { opacity: 0.55 },
-  applicationStatusPill: {
-    marginTop: 24,
-    borderRadius: 14,
-    paddingVertical: 16,
+  bookingDeclineText: { ...typeScale.button, color: color.text },
+  bookingAcceptBtn: {
+    flex: 1,
+    minHeight: size.button,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
   },
-  applicationStatusPillPending: {
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  applicationStatusPillDeclined: {
-    borderColor: 'rgba(255,255,255,0.15)',
-  },
-  applicationStatusPending: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: 'rgba(255,220,0,0.85)',
-  },
-  applicationStatusDeclined: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.4)',
-  },
-  missTitle: { color: '#ffffff', fontSize: 18, fontWeight: '700' },
-  missSub: {
-    marginTop: 10,
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 24,
-  },
+  bookingAcceptText: { ...typeScale.button, color: color.onAccent },
+  bookingResolvedPill: { alignSelf: 'flex-start', minHeight: size.touch, justifyContent: 'center' },
+  bookingResolvedYes: {},
+  bookingResolvedNo: {},
+  bookingResolvedText: typeScale.rowTitle,
+  btnDisabled: { opacity: 0.55 },
+  applicationStatusPill: { marginTop: space.section, minHeight: size.button, justifyContent: 'center' },
+  applicationStatusPillPending: {},
+  applicationStatusPillDeclined: {},
+  applicationStatusPending: { ...typeScale.button, color: color.textOnGlass },
+  applicationStatusDeclined: { ...typeScale.button, color: color.textOnGlass },
+  missTitle: typeScale.subScreenTitle,
+  missSub: { ...typeScale.caption, marginTop: space.group, textAlign: 'center', paddingHorizontal: space.screenX },
   roleBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.72)',
     justifyContent: 'center',
-    padding: 20,
+    padding: space.screenX,
   },
   roleScroll: { flexGrow: 1, justifyContent: 'center' },
-  roleCard: {
-    backgroundColor: '#161616',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 20,
-  },
-  roleTitle: { fontSize: 22, fontWeight: '900', color: '#fff', marginBottom: 8 },
-  roleHint: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 19, marginBottom: 16 },
-  roleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
+  roleCard: { backgroundColor: color.ground, borderRadius: radius.block, padding: space.cardPad },
+  roleTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  roleHint: { ...typeScale.caption, marginBottom: space.section },
+  roleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginBottom: space.section },
   roleChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    paddingHorizontal: space.rowY,
+    minHeight: 34,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  roleChipOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
-  roleChipText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
-  roleChipTextOn: { color: '#0a0a0a' },
-  roleActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  roleChipOn: { backgroundColor: color.selectedFill },
+  roleChipText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  roleChipTextOn: { color: color.text },
+  roleActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.group },
   roleCancel: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  roleCancelText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.55)' },
+  roleCancelText: { ...typeScale.pillButton, color: color.text },
   roleConfirm: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     minWidth: 140,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  roleConfirmText: { fontSize: 14, fontWeight: '800', color: '#0a0a0a' },
+  roleConfirmText: { ...typeScale.pillButton, color: color.onAccent },
 })

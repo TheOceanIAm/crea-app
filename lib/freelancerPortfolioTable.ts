@@ -240,6 +240,7 @@ function portfolioTitleRoleKey(title: string, role: string): string {
 
 /**
  * Mirror app portfolio edits to `freelancer_portfolio_projects` (same as web settings save).
+ * Insert and update only. A sync never deletes rows or storage objects.
  * Projects without a link stay in `profiles.portfolio_projects` JSON only.
  */
 export async function syncFreelancerPortfolioProjectsTable(
@@ -264,7 +265,6 @@ export async function syncFreelancerPortfolioProjectsTable(
     photo_paths?: unknown
   }[]
 
-  const keptIds = new Set<string>()
   let sortOrder = 0
 
   for (const item of projects) {
@@ -289,7 +289,6 @@ export async function syncFreelancerPortfolioProjectsTable(
     const existing = existingById ?? existingByUrl ?? existingByTitle
 
     if (existing) {
-      keptIds.add(existing.id)
       const photoPaths = Array.isArray(existing.photo_paths)
         ? existing.photo_paths.filter((p): p is string => typeof p === 'string')
         : []
@@ -312,7 +311,7 @@ export async function syncFreelancerPortfolioProjectsTable(
 
     if (!urlNorm) continue
 
-    const { data: inserted, error: insErr } = await supabase
+    const { error: insErr } = await supabase
       .from('freelancer_portfolio_projects')
       .insert({
         freelancer_id: uid,
@@ -326,28 +325,49 @@ export async function syncFreelancerPortfolioProjectsTable(
       .single()
 
     if (insErr) return { error: insErr.message }
-    if (inserted?.id) keptIds.add(String(inserted.id))
     sortOrder++
   }
 
-  for (const row of existingRows) {
-    if (keptIds.has(row.id)) continue
-    const { error: delErr } = await supabase
-      .from('freelancer_portfolio_projects')
-      .delete()
-      .eq('id', row.id)
-      .eq('freelancer_id', uid)
-    if (delErr) return { error: delErr.message }
+  return { error: null }
+}
 
-    const paths = Array.isArray(row.photo_paths)
-      ? row.photo_paths.filter((p): p is string => typeof p === 'string')
-      : []
-    if (paths.length > 0) {
-      await supabase.storage.from(FREELANCER_PORTFOLIO_BUCKET).remove(paths)
-    }
+/**
+ * Delete one saved portfolio row and its photos.
+ * Only the row with this id and freelancer id is removed.
+ */
+export async function deleteFreelancerPortfolioProject(
+  userId: string,
+  projectId: string
+): Promise<{ error: string | null; rowDeleted: boolean }> {
+  const uid = userId.trim()
+  const id = projectId.trim()
+  if (!uid || !id) return { error: 'Missing portfolio entry', rowDeleted: false }
+
+  const { data, error: selectErr } = await supabase
+    .from('freelancer_portfolio_projects')
+    .select('id, photo_paths')
+    .eq('id', id)
+    .eq('freelancer_id', uid)
+    .maybeSingle()
+  if (selectErr) return { error: selectErr.message, rowDeleted: false }
+  if (!data) return { error: null, rowDeleted: true }
+
+  const { error: delErr } = await supabase
+    .from('freelancer_portfolio_projects')
+    .delete()
+    .eq('id', id)
+    .eq('freelancer_id', uid)
+  if (delErr) return { error: delErr.message, rowDeleted: false }
+
+  const paths = Array.isArray(data.photo_paths)
+    ? data.photo_paths.filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+    : []
+  if (paths.length > 0) {
+    const { error: storageErr } = await supabase.storage.from(FREELANCER_PORTFOLIO_BUCKET).remove(paths)
+    if (storageErr) return { error: storageErr.message, rowDeleted: true }
   }
 
-  return { error: null }
+  return { error: null, rowDeleted: true }
 }
 
 /** Load portfolio for app settings: table rows (web) merged with legacy JSON on `profiles`. */

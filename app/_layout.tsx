@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '@/lib/queryClient'
+import { color } from '@/lib/theme'
 import { AppBootstrapOverlayProvider } from '@/contexts/AppBootstrapOverlayContext'
 import { RevenueCatProvider } from '@/contexts/RevenueCatContext'
 import {
@@ -153,10 +154,10 @@ export default function RootLayout() {
           <SubscriptionPaywallGate />
           {Platform.OS !== 'web' ? <PushNotificationRouter /> : null}
           {Platform.OS !== 'web' ? <InAppNotificationBridge /> : null}
-          <StatusBar style="light" backgroundColor="#0a0a0a" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0a0a0a' } }}>
+          <StatusBar style="light" backgroundColor={color.ground} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }}>
           {/* Native splash is solid black until JS shows AppBootstrapLoading */}
-          <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: '#0a0a0a' } }} />
+          <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: color.ground } }} />
           <Stack.Screen
             name="login"
             options={{
@@ -205,6 +206,6 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   /** CREA black — prevents white flash behind Stack/Tabs before screens paint */
-  root: { flex: 1, backgroundColor: '#0a0a0a' },
-  authGate: { flex: 1, backgroundColor: '#0a0a0a' },
+  root: { flex: 1, backgroundColor: color.ground },
+  authGate: { flex: 1, backgroundColor: color.ground },
 })

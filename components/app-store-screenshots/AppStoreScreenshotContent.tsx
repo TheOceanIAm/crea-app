@@ -69,7 +69,7 @@ function ProfileScreen() {
         <Text style={styles.dayRate}>€1,400.00</Text>
         <Text style={styles.dayRateSub}>DAY RATE</Text>
         <View style={styles.shareRow}>
-          <Share2 size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <Share2 size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
           <Text style={styles.shareText}>Share profile</Text>
         </View>
       </View>
@@ -141,7 +141,7 @@ function PostProjectScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad} showsVerticalScrollIndicator={false}>
       <View style={styles.backRow}>
-        <ChevronLeft size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backYellow}>New Project</Text>
       </View>
       <SectionLabel>ROLES NEEDED</SectionLabel>
@@ -208,7 +208,7 @@ function ProjectOverviewScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad} showsVerticalScrollIndicator={false}>
       <View style={styles.backRow}>
-        <ChevronLeft size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backYellow}>Back</Text>
         <Text style={styles.projectTitle} numberOfLines={1}>
           {PROJECT_TITLE}
@@ -271,7 +271,7 @@ function ProductionScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad} showsVerticalScrollIndicator={false}>
       <View style={styles.backRow}>
-        <ChevronLeft size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backYellow}>Back</Text>
         <Text style={styles.projectTitle} numberOfLines={1}>
           {PROJECT_TITLE}
@@ -287,7 +287,7 @@ function ProductionScreen() {
             <Text style={styles.listCardTitle}>{title}</Text>
             <Text style={styles.listCardSub}>{sub}</Text>
           </View>
-          <ChevronRight size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
         </View>
       ))}
     </ScrollView>
@@ -449,7 +449,7 @@ function MessagesScreen() {
   return (
     <View style={styles.flex}>
       <View style={styles.backRow}>
-        <ChevronLeft size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={18} color="#ffd45c" strokeWidth={ICON_STROKE} />
         <Text style={styles.backYellow}>Back</Text>
         <Text style={styles.projectTitle} numberOfLines={1}>
           {PROJECT_TITLE}
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   screenTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: '#ffd45c',
     letterSpacing: 1,
     marginBottom: 14,
   },
@@ -606,13 +606,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#FFDC00',
+    borderColor: '#ffd45c',
   },
-  rolePillText: { color: '#FFDC00', fontSize: 12, fontWeight: '700' },
-  dayRate: { fontSize: 32, fontWeight: '800', color: '#FFDC00', marginTop: 14 },
+  rolePillText: { color: '#ffd45c', fontSize: 12, fontWeight: '700' },
+  dayRate: { fontSize: 32, fontWeight: '800', color: '#ffd45c', marginTop: 14 },
   dayRateSub: { fontSize: 11, color: 'rgba(255,255,255,0.45)', letterSpacing: 1, marginTop: 2 },
   shareRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  shareText: { color: '#FFDC00', fontSize: 13, fontWeight: '600' },
+  shareText: { color: '#ffd45c', fontSize: 13, fontWeight: '600' },
   bodyCopy: { fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.78)' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -623,20 +623,20 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.14)',
     backgroundColor: '#141414',
   },
-  chipActive: { borderColor: '#FFDC00', backgroundColor: 'rgba(255,220,0,0.08)' },
+  chipActive: { borderColor: '#ffd45c', backgroundColor: 'rgba(255,212,92,0.08)' },
   chipText: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '600' },
-  chipTextActive: { color: '#FFDC00' },
+  chipTextActive: { color: '#ffd45c' },
   chipAdd: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
   chipAddText: { color: '#0a0a0a', fontSize: 20, fontWeight: '700' },
   primaryBtnSm: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
@@ -655,8 +655,8 @@ const styles = StyleSheet.create({
   cardTitle: { color: '#fff', fontSize: 16, fontWeight: '700' },
   cardMeta: { color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 2 },
   cardDetail: { color: 'rgba(255,255,255,0.55)', fontSize: 12, marginTop: 6 },
-  amount: { color: '#FFDC00', fontSize: 18, fontWeight: '800' },
-  amountSm: { color: '#FFDC00', fontSize: 14, fontWeight: '800', marginVertical: 4 },
+  amount: { color: '#ffd45c', fontSize: 18, fontWeight: '800' },
+  amountSm: { color: '#ffd45c', fontSize: 14, fontWeight: '800', marginVertical: 4 },
   logoMark: {
     width: 36,
     height: 36,
@@ -674,11 +674,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   pillGreen: { backgroundColor: 'rgba(52,199,89,0.15)' },
-  pillYellow: { backgroundColor: 'rgba(255,220,0,0.12)' },
+  pillYellow: { backgroundColor: 'rgba(255,212,92,0.12)' },
   pillRed: { backgroundColor: 'rgba(255,59,48,0.15)' },
   statusPillText: { fontSize: 11, fontWeight: '700', color: '#fff' },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 },
-  backYellow: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  backYellow: { color: '#ffd45c', fontSize: 16, fontWeight: '600' },
   projectTitle: { color: '#fff', fontSize: 17, fontWeight: '700', marginLeft: 8, flex: 1 },
   dateRow: { flexDirection: 'row', gap: 10 },
   dateField: {
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
   placeholder: { color: 'rgba(255,255,255,0.28)', fontSize: 14 },
   primaryBtn: {
     marginTop: 16,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',
@@ -716,9 +716,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: '#141414',
   },
-  tabActive: { backgroundColor: 'rgba(255,220,0,0.12)', borderWidth: 1, borderColor: '#FFDC00' },
+  tabActive: { backgroundColor: 'rgba(255,212,92,0.12)', borderWidth: 1, borderColor: '#ffd45c' },
   tabText: { color: 'rgba(255,255,255,0.55)', fontSize: 12, fontWeight: '600' },
-  tabTextActive: { color: '#FFDC00' },
+  tabTextActive: { color: '#ffd45c' },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
   statCard: {
     width: '47%',
@@ -735,12 +735,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 4,
   },
-  statValue: { color: '#FFDC00', fontSize: 18, fontWeight: '800' },
-  statValueBudget: { color: '#FFDC00', fontSize: 13, fontWeight: '800', lineHeight: 18 },
+  statValue: { color: '#ffd45c', fontSize: 18, fontWeight: '800' },
+  statValueBudget: { color: '#ffd45c', fontSize: 13, fontWeight: '800', lineHeight: 18 },
   statLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 11, marginTop: 4 },
   blockTitle: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.8, marginTop: 8, marginBottom: 8 },
   banner: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 12,
     padding: 12,
     marginVertical: 10,
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
   portfolioTitle: { color: '#fff', fontSize: 12, fontWeight: '700', padding: 8, paddingBottom: 2 },
   portfolioSub: { color: 'rgba(255,255,255,0.45)', fontSize: 11, paddingHorizontal: 8, paddingBottom: 8 },
   availHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  availFree: { color: '#FFDC00', fontSize: 12, fontWeight: '700' },
+  availFree: { color: '#ffd45c', fontSize: 12, fontWeight: '700' },
   monthTitle: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '700', marginVertical: 8 },
   calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   calDay: {
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
   calDayText: { color: 'rgba(255,255,255,0.55)', fontSize: 12, fontWeight: '600' },
   calDayTextAvail: { color: '#34C759' },
   legend: { color: 'rgba(255,255,255,0.4)', fontSize: 10, marginTop: 10 },
-  linkYellow: { color: '#FFDC00', fontSize: 13, fontWeight: '600', marginTop: 12 },
+  linkYellow: { color: '#ffd45c', fontSize: 13, fontWeight: '600', marginTop: 12 },
   search: {
     backgroundColor: '#141414',
     borderRadius: 12,
@@ -811,13 +811,13 @@ const styles = StyleSheet.create({
   availDotRow: { alignItems: 'flex-end', justifyContent: 'flex-end' },
   dot: { width: 8, height: 8, borderRadius: 4, marginBottom: 4 },
   dotGreen: { backgroundColor: '#34C759' },
-  dotYellow: { backgroundColor: '#FFDC00' },
+  dotYellow: { backgroundColor: '#ffd45c' },
   availLabel: { color: 'rgba(255,255,255,0.55)', fontSize: 10, fontWeight: '600' },
   msgMine: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginBottom: 14 },
   msgTheirs: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   msgBubbleMine: {
     maxWidth: '78%',
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 16,
     padding: 12,
     borderTopRightRadius: 4,
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -874,10 +874,10 @@ const styles = StyleSheet.create({
   },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   modalHeaderText: { flex: 1 },
-  modalTitle: { color: '#FFDC00', fontSize: 16, fontWeight: '800' },
+  modalTitle: { color: '#ffd45c', fontSize: 16, fontWeight: '800' },
   dateRange: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 16 },
   dateValue: { color: '#fff', fontSize: 14, fontWeight: '700', marginTop: 4 },
-  dateArrow: { color: '#FFDC00', fontSize: 18, fontWeight: '800' },
+  dateArrow: { color: '#ffd45c', fontSize: 18, fontWeight: '800' },
   selectField: {
     backgroundColor: '#111',
     borderRadius: 12,

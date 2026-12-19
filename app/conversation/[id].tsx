@@ -18,7 +18,9 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { queryClient } from '@/lib/queryClient'
 import { authUserIdKey, conversationKey } from '@/lib/queryKeys'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { requestNotifyRecipientPush } from '@/lib/notifyMessagePush'
 import { invalidateDmBadge } from '@/lib/invalidateDmBadge'
 import { replyToBookingMessage } from '@/lib/replyToBookingMessage'
@@ -342,10 +344,11 @@ export default function ConversationThreadScreen() {
 
   if (loading) {
     return (
+      <ScreenBackground>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -357,25 +360,29 @@ export default function ConversationThreadScreen() {
           <ScreenListSkeleton rows={8} />
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!me) {
     return (
+      <ScreenBackground>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <Text style={styles.hint}>Sign in to use messages.</Text>
         <TouchableOpacity onPress={() => router.replace('/login')} style={styles.primaryBtn}>
           <Text style={styles.primaryBtnText}>Log in</Text>
         </TouchableOpacity>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
+    <ScreenBackground>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
@@ -419,7 +426,7 @@ export default function ConversationThreadScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Delete message"
                         >
-                          <Trash2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
+                          <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                           <Text style={styles.swipeDeleteLabel}>Delete</Text>
                         </TouchableOpacity>
                       </View>
@@ -462,7 +469,7 @@ export default function ConversationThreadScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Delete message"
                         >
-                          <Trash2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
+                          <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                           <Text style={styles.swipeDeleteLabel}>Delete</Text>
                         </TouchableOpacity>
                       </View>
@@ -505,7 +512,7 @@ export default function ConversationThreadScreen() {
                         accessibilityRole="button"
                         accessibilityLabel="Delete message"
                       >
-                        <Trash2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
+                        <Trash2 size={20} color={color.textOnGlass} strokeWidth={ICON_STROKE_LARGE} />
                         <Text style={styles.swipeDeleteLabel}>Delete</Text>
                       </TouchableOpacity>
                     </View>
@@ -536,7 +543,7 @@ export default function ConversationThreadScreen() {
           <TextInput
             style={styles.input}
             placeholder="Message…"
-            placeholderTextColor="rgba(255,255,255,0.35)"
+            placeholderTextColor={color.textMuted}
             value={draft}
             onChangeText={setDraft}
             multiline
@@ -548,7 +555,7 @@ export default function ConversationThreadScreen() {
             disabled={!draft.trim() || sending}
           >
             {sending ? (
-              <ActivityIndicator color="#0a0a0a" size="small" />
+              <ActivityIndicator color={color.onAccent} size="small" />
             ) : (
               <Text style={styles.sendBtnText}>Send</Text>
             )}
@@ -556,120 +563,104 @@ export default function ConversationThreadScreen() {
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   flex: { flex: 1 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingHorizontal: space.screenX,
+    minHeight: size.touch,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, width: 100 },
-  backText: { fontSize: 16, fontWeight: '600', color: '#FFDC00' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: '#fff', textAlign: 'center' },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, width: 100, minHeight: size.touch },
+  backText: { ...typeScale.rowMeta, color: color.text },
+  headerTitle: { ...typeScale.subScreenTitle, flex: 1, textAlign: 'center' },
   headerSpacer: { width: 100 },
   thread: { flex: 1 },
-  threadContent: { padding: 16, paddingBottom: 24 },
-  empty: { color: 'rgba(255,255,255,0.35)', textAlign: 'center', marginTop: 40 },
-  bubbleWrap: { alignItems: 'flex-start', marginBottom: 10 },
+  threadContent: { padding: space.screenX, paddingBottom: space.section },
+  empty: { ...typeScale.caption, textAlign: 'center', marginTop: space.section },
+  bubbleWrap: { alignItems: 'flex-start', marginBottom: space.rowY },
   bubbleWrapMine: { alignItems: 'flex-end' },
-  swipeDeleteOuter: {
-    width: 84,
-    marginBottom: 10,
-    justifyContent: 'center',
-  },
+  swipeDeleteOuter: { width: 84, marginBottom: space.rowY, justifyContent: 'center' },
   swipeDeleteBtn: {
     flex: 1,
-    backgroundColor: '#b91c1c',
-    borderRadius: 14,
-    marginLeft: 8,
-    minHeight: 44,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.control,
+    marginLeft: space.gap,
+    minHeight: size.touch,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
+    gap: space.gap,
+    paddingHorizontal: space.gap,
   },
-  swipeDeleteLabel: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  swipeDeleteLabel: { ...typeScale.caption, color: color.textOnGlass },
   bubble: {
     maxWidth: '85%',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 16,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    borderRadius: radius.control,
   },
-  bubbleMine: { backgroundColor: '#FFDC00' },
-  bubbleTheirs: { backgroundColor: '#222', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  bubbleText: { fontSize: 15, lineHeight: 20 },
-  bubbleTextMine: { color: '#0a0a0a' },
-  bubbleTextTheirs: { color: 'rgba(255,255,255,0.9)' },
+  bubbleMine: { backgroundColor: color.bubbleMine },
+  bubbleTheirs: { backgroundColor: color.bubbleTheirs },
+  bubbleText: typeScale.body,
+  bubbleTextMine: { color: color.bubbleMineText },
+  bubbleTextTheirs: { color: color.text },
   replyBanner: {
     maxWidth: '85%',
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 14,
-    borderWidth: 1,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    borderRadius: radius.control,
   },
-  replyBannerMine: {
-    alignSelf: 'flex-end',
-    backgroundColor: 'rgba(255,220,0,0.14)',
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  replyBannerTheirs: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#161616',
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  replyBannerText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.88)',
-  },
+  replyBannerMine: { alignSelf: 'flex-end', backgroundColor: color.bubbleTheirs },
+  replyBannerTheirs: { alignSelf: 'flex-start', backgroundColor: color.bubbleTheirs },
+  replyBannerText: { ...typeScale.body, color: color.text },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    gap: space.gap,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    borderTopColor: color.line,
+    paddingBottom: Platform.OS === 'ios' ? space.section : space.rowY,
   },
   input: {
     flex: 1,
-    minHeight: 44,
+    minHeight: size.touch,
     maxHeight: 120,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 15,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    color: color.text,
+    backgroundColor: color.fieldFill,
+    ...typeScale.body,
   },
   sendBtn: {
-    backgroundColor: '#FFDC00',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 12,
+    backgroundColor: color.accent,
+    paddingHorizontal: space.section,
+    minHeight: size.button,
+    borderRadius: radius.control,
     minWidth: 72,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   sendBtnOff: { opacity: 0.4 },
-  sendBtnText: { fontWeight: '800', color: '#0a0a0a' },
-  hint: { color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginBottom: 16 },
+  sendBtnText: { ...typeScale.button, color: color.onAccent },
+  hint: { ...typeScale.caption, textAlign: 'center', marginBottom: space.section },
   primaryBtn: {
     alignSelf: 'center',
-    backgroundColor: '#FFDC00',
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 12,
+    backgroundColor: color.accent,
+    paddingHorizontal: space.section,
+    minHeight: size.button,
+    borderRadius: radius.control,
+    justifyContent: 'center',
   },
-  primaryBtnText: { fontWeight: '800', color: '#0a0a0a' },
+  primaryBtnText: { ...typeScale.button, color: color.onAccent },
 })

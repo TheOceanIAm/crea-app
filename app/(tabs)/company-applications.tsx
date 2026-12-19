@@ -3,9 +3,8 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  ActivityIndicator,
   Image,
   Alert,
 } from 'react-native'
@@ -15,7 +14,12 @@ import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { getAuthUser } from '@/lib/getAuthUser'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { Button } from '@/components/ui/Button'
+import { Segmented } from '@/components/ui/Segmented'
+import { StatusTag } from '@/components/ui/StatusTag'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   readCachedCompanyApplications,
   hydrateCompanyApplicationsFromDisk,
@@ -37,10 +41,10 @@ type Row = CompanyApplicationRow
 type StatusFilter = 'all' | 'pending' | 'accepted' | 'declined'
 
 const FILTERS: { id: StatusFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
   { id: 'pending', label: 'Pending' },
   { id: 'accepted', label: 'Accepted' },
   { id: 'declined', label: 'Declined' },
-  { id: 'all', label: 'All' },
 ]
 
 function statusKey(status: string): StatusFilter {
@@ -231,83 +235,93 @@ export default function CompanyApplicationsScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-          <ScreenListSkeleton rows={6} />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={styles.loading}>
+            <ScreenListSkeleton rows={6} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!allowed) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.blockTitle}>Companies only</Text>
-          <Text style={styles.blockSub}>Only company accounts can review job applications.</Text>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <Pressable
+            style={styles.backRow}
+            onPress={() => returnToPreviousScreen(router)}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backText}>Back</Text>
+          </Pressable>
+          <View style={styles.center}>
+            <Text style={styles.blockTitle}>Companies only</Text>
+            <Text style={styles.blockSub}>Only company accounts can review job applications.</Text>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (proRequired) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backText}>Tools</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.blockTitle}>Unlock with Pro</Text>
-          <Text style={styles.blockSub}>
-            Free includes one job listing per month. Review applicants, accept crew, and manage hiring on Pro.
-          </Text>
-          <TouchableOpacity style={styles.upgradeBtn} onPress={() => router.push('/paywall')} activeOpacity={0.9}>
-            <Text style={styles.upgradeBtnText}>View Pro plans</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <Pressable
+            style={styles.backRow}
+            onPress={() => returnToPreviousScreen(router)}
+            accessibilityRole="button"
+            accessibilityLabel="Tools"
+          >
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backText}>Tools</Text>
+          </Pressable>
+          <View style={styles.center}>
+            <Text style={styles.blockTitle}>Unlock with Pro</Text>
+            <Text style={styles.blockSub}>Free includes one listing a month. Reviewing applicants needs Pro.</Text>
+            <Button label="View Pro plans" onPress={() => router.push('/paywall')} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-        <Text style={styles.backText}>Tools</Text>
-      </TouchableOpacity>
-
       <View style={styles.header}>
-        <Text style={styles.title}>Applications</Text>
-        <Text style={styles.count}>{rows.length} total</Text>
+        <Pressable
+          style={styles.backRow}
+          onPress={() => returnToPreviousScreen(router)}
+          accessibilityRole="button"
+          accessibilityLabel="Tools"
+        >
+          <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+          <Text style={styles.backText}>Tools</Text>
+        </Pressable>
+        <View style={styles.headerText}>
+          <Text style={typeScale.subScreenTitle}>Applications</Text>
+          <Text style={styles.count}>{rows.length} total</Text>
+        </View>
       </View>
 
       <View style={styles.filterRow}>
-        {FILTERS.map((f) => {
-          const active = filter === f.id
-          const n = counts[f.id]
-          return (
-            <TouchableOpacity
-              key={f.id}
-              style={[styles.filterChip, active && styles.filterChipActive]}
-              onPress={() => setFilter(f.id)}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
-                {f.label}
-                {n > 0 ? ` ${n}` : ''}
-              </Text>
-            </TouchableOpacity>
-          )
-        })}
+        <Segmented
+          options={FILTERS.map((f) => ({
+            value: f.id,
+            label: counts[f.id] > 0 ? `${f.label} ${counts[f.id]}` : f.label,
+          }))}
+          value={filter}
+          onChange={(value) => setFilter(value as StatusFilter)}
+        />
       </View>
 
       <FlatList
-        style={{ flex: 1, marginBottom: tabBarInset + 12 }}
+        style={{ flex: 1, marginBottom: tabBarInset }}
         data={visibleRows}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
@@ -324,11 +338,14 @@ export default function CompanyApplicationsScreen() {
         renderItem={({ item }) => {
           const sk = statusKey(item.status)
           const isBusy = busyId === item.id
+          const tone = sk === 'accepted' ? 'good' : sk === 'pending' ? 'accent' : 'neutral'
+          const statusLabel = sk === 'accepted' ? 'Accepted' : sk === 'declined' ? 'Declined' : 'Pending'
           return (
-            <View style={styles.card}>
-              <TouchableOpacity
+            <View style={styles.item}>
+              <Pressable
                 style={styles.row}
-                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={item.freelancerName}
                 onPress={() => router.push(`/profile/${item.freelancerId}` as Href)}
               >
                 {item.avatarUrl ? (
@@ -339,171 +356,83 @@ export default function CompanyApplicationsScreen() {
                   </View>
                 )}
                 <View style={styles.body}>
-                  <Text style={styles.name} numberOfLines={1}>
+                  <Text style={typeScale.rowTitle} numberOfLines={1}>
                     {item.freelancerName}
                   </Text>
-                  <Text style={styles.jobLine} numberOfLines={2}>
+                  <Text style={typeScale.rowMeta} numberOfLines={2}>
                     {item.appliedRole ? `${item.appliedRole} · ` : ''}
                     {item.jobTitle}
                   </Text>
-                  <View style={styles.footer}>
-                    <View
-                      style={[
-                        styles.statusPill,
-                        sk === 'accepted'
-                          ? styles.statusPillAccepted
-                          : sk === 'declined'
-                            ? styles.statusPillDeclined
-                            : styles.statusPillPending,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.statusPillText,
-                          sk === 'accepted'
-                            ? styles.statusPillTextAccepted
-                            : sk === 'declined'
-                              ? styles.statusPillTextDeclined
-                              : styles.statusPillTextPending,
-                        ]}
-                      >
-                        {sk === 'accepted' ? 'Accepted' : sk === 'declined' ? 'Declined' : 'Pending'}
-                      </Text>
-                    </View>
-                  </View>
                 </View>
-                <ChevronRight size={18} color="rgba(255,255,255,0.25)" strokeWidth={ICON_STROKE} />
-              </TouchableOpacity>
+                <StatusTag label={statusLabel} tone={tone} />
+                <ChevronRight size={16} color={color.textDisabled} strokeWidth={ICON_STROKE_LARGE} />
+              </Pressable>
 
               {sk === 'pending' ? (
                 <View style={styles.actions}>
-                  <TouchableOpacity
-                    style={[styles.actionBtn, styles.declineBtn, isBusy && styles.actionDisabled]}
-                    onPress={() => onDecline(item)}
-                    disabled={isBusy}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.declineBtnText}>Decline</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.actionBtn, styles.acceptBtn, isBusy && styles.actionDisabled]}
+                  <Button
+                    label={isBusy ? 'Accepting…' : 'Accept'}
                     onPress={() => onAccept(item)}
                     disabled={isBusy}
-                    activeOpacity={0.85}
-                  >
-                    {isBusy ? (
-                      <ActivityIndicator color="#0a0a0a" size="small" />
-                    ) : (
-                      <Text style={styles.acceptBtnText}>Accept</Text>
-                    )}
-                  </TouchableOpacity>
+                    style={styles.actionBtn}
+                  />
+                  <Button
+                    label="Decline"
+                    variant="secondary"
+                    onPress={() => onDecline(item)}
+                    disabled={isBusy}
+                    style={styles.actionBtn}
+                  />
                 </View>
               ) : sk === 'accepted' ? (
-                <View style={styles.actions}>
-                  <TouchableOpacity
-                    style={[styles.actionBtn, styles.workspaceBtn]}
-                    onPress={() => openWorkspace(item)}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.workspaceBtnText}>Open workspace</Text>
-                  </TouchableOpacity>
-                </View>
+                <Button label="Open workspace" variant="secondary" onPress={() => openWorkspace(item)} />
               ) : null}
             </View>
           )
         }}
       />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 10 },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  header: { paddingHorizontal: 20, paddingBottom: 12 },
-  title: { fontSize: 26, fontWeight: '900', color: '#fff' },
-  count: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 6 },
-  filterRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 14 },
-  filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#111',
-  },
-  filterChipActive: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
-  filterChipText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
-  filterChipTextActive: { color: '#0a0a0a', fontWeight: '800' },
-  list: { paddingHorizontal: 20, paddingBottom: 40, gap: 10 },
-  card: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#222' },
-  avatarPh: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
-  body: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 4 },
-  jobLine: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  footer: { marginTop: 8, flexDirection: 'row' },
-  statusPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  statusPillPending: { backgroundColor: 'rgba(255,220,0,0.1)', borderColor: 'rgba(255,220,0,0.3)' },
-  statusPillAccepted: { backgroundColor: 'rgba(40,205,65,0.12)', borderColor: 'rgba(40,205,65,0.3)' },
-  statusPillDeclined: { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.16)' },
-  statusPillText: { fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
-  statusPillTextPending: { color: '#FFDC00' },
-  statusPillTextAccepted: { color: '#5fe07a' },
-  statusPillTextDeclined: { color: 'rgba(255,255,255,0.5)' },
-  actions: {
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX, gap: space.section },
+  loading: { paddingHorizontal: space.screenX, paddingTop: space.rowY },
+  backRow: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.gap, paddingHorizontal: space.rowY },
+  backText: { ...typeScale.rowMeta, color: color.text },
+  header: {
     flexDirection: 'row',
-    gap: 10,
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    gap: space.gap,
+    paddingRight: space.screenX,
   },
-  actionBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: 999,
+  headerText: { flex: 1, minWidth: 0 },
+  count: typeScale.caption,
+  filterRow: { paddingHorizontal: space.screenX, paddingBottom: space.section },
+  list: { paddingHorizontal: space.screenX, paddingBottom: space.section, flexGrow: 1 },
+  item: {
+    gap: space.rowY,
+    paddingVertical: space.rowY,
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.rowY, minHeight: size.touch },
+  avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.avatarFill },
+  avatarPh: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionDisabled: { opacity: 0.6 },
-  acceptBtn: { backgroundColor: '#FFDC00' },
-  acceptBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
-  declineBtn: { borderWidth: 1, borderColor: 'rgba(255,120,120,0.4)', backgroundColor: 'rgba(255,80,80,0.06)' },
-  declineBtnText: { color: '#ff8e8e', fontWeight: '800', fontSize: 14 },
-  workspaceBtn: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
-  workspaceBtnText: { color: 'rgba(255,255,255,0.85)', fontWeight: '700', fontSize: 14 },
-  emptyText: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center', paddingVertical: 32 },
-  blockTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 8 },
-  blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center', lineHeight: 20, paddingHorizontal: 12 },
-  upgradeBtn: {
-    marginTop: 20,
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-  },
-  upgradeBtnText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },
+  avatarLetter: typeScale.tag,
+  body: { flex: 1, minWidth: 0, gap: 3 },
+  actions: { flexDirection: 'row', gap: space.gap },
+  actionBtn: { flex: 1 },
+  emptyText: { ...typeScale.rowMeta, textAlign: 'center', paddingVertical: space.section },
+  blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center' },
+  blockSub: { ...typeScale.caption, textAlign: 'center' },
 })

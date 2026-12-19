@@ -13,9 +13,11 @@ import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView'
 import { useRouter } from 'expo-router'
 import * as Clipboard from 'expo-clipboard'
 import { ChevronLeft } from 'lucide-react-native'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type FeedResponse = {
   connected?: boolean
@@ -78,22 +80,22 @@ export default function ProjectCalendarScreen() {
   const connected = Boolean(feed?.connected && feed.httpsUrl && feed.webcalUrl && feed.googleUrl)
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => returnToPreviousScreen(router, '/(tabs)/profile')} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backLabel}>Profile</Text>
         </TouchableOpacity>
       </View>
       <KeyboardAwareScrollView style={styles.scroll} contentContainerStyle={styles.content} extraBottomPadding={32}>
-        <Text style={styles.kicker}>CALENDAR</Text>
-        <Text style={styles.title}>Booked days,</Text>
-        <Text style={styles.titleAccent}>in your calendar.</Text>
+        <Text style={styles.kicker}>Calendar</Text>
+        <Text style={styles.title}>Booked days, in your calendar.</Text>
         <Text style={styles.subtitle}>
           When you are booked, those days show as the project title with a link to the project. If you own the job, the production window shows up the same way.
         </Text>
 
-        {loading ? <ActivityIndicator color="#FFDC00" style={{ marginTop: 24 }} /> : null}
+        {loading ? <ActivityIndicator color={color.text} style={styles.spinner} /> : null}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -105,7 +107,7 @@ export default function ProjectCalendarScreen() {
 
         {!loading && connected ? (
           <View style={styles.card}>
-            <Text style={styles.linkLabel}>CALENDAR LINK</Text>
+            <Text style={styles.linkLabel}>Calendar link</Text>
             <Text style={styles.link} selectable>
               {feed?.httpsUrl}
             </Text>
@@ -139,51 +141,61 @@ export default function ProjectCalendarScreen() {
         ) : null}
       </KeyboardAwareScrollView>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  topBar: { paddingHorizontal: 12, paddingBottom: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  topBar: { paddingHorizontal: space.group, paddingBottom: space.gap },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    alignSelf: 'flex-start',
+    minHeight: size.touch,
+    paddingHorizontal: space.gap,
+  },
+  backLabel: typeScale.rowTitle,
   scroll: { flex: 1 },
-  content: { paddingBottom: 40 },
-  kicker: { fontSize: 11, fontWeight: '700', color: '#FFDC00', letterSpacing: 2, marginBottom: 10, paddingHorizontal: 20 },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', paddingHorizontal: 20 },
-  titleAccent: { fontSize: 26, fontWeight: '900', color: '#FFDC00', marginBottom: 12, paddingHorizontal: 20 },
-  subtitle: { fontSize: 14, color: 'rgba(255,255,255,0.38)', lineHeight: 20, marginBottom: 20, paddingHorizontal: 20 },
-  error: { color: '#f87171', fontSize: 13, lineHeight: 18, paddingHorizontal: 20, marginBottom: 12 },
-  card: { marginHorizontal: 20, gap: 12 },
-  linkLabel: { fontSize: 10, letterSpacing: 2, color: 'rgba(255,255,255,0.28)', fontWeight: '700' },
-  link: { color: 'rgba(255,255,255,0.7)', fontSize: 12, lineHeight: 18 },
+  content: { paddingBottom: space.sectionBreak },
+  spinner: { marginTop: space.section },
+  kicker: { ...typeScale.label, marginBottom: space.group, paddingHorizontal: space.screenX },
+  title: { ...typeScale.screenTitle, marginBottom: space.group, paddingHorizontal: space.screenX },
+  subtitle: { ...typeScale.caption, marginBottom: space.section, paddingHorizontal: space.screenX },
+  error: { ...typeScale.rowMeta, color: color.warn, paddingHorizontal: space.screenX, marginBottom: space.group },
+  card: { marginHorizontal: space.screenX, gap: space.group },
+  linkLabel: typeScale.label,
+  link: typeScale.caption,
   primary: {
     alignSelf: 'flex-start',
-    marginHorizontal: 20,
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    marginHorizontal: space.screenX,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
   primaryInCard: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
-  primaryText: { color: '#0a0a0a', fontWeight: '800', fontSize: 13 },
+  primaryText: { ...typeScale.button, color: color.onAccent },
   secondary: {
     alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    borderRadius: radius.pill,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  secondaryText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 13 },
-  hint: { color: 'rgba(255,255,255,0.28)', fontSize: 12, lineHeight: 17 },
-  row: { flexDirection: 'row', gap: 18, marginTop: 4 },
-  quiet: { color: 'rgba(255,255,255,0.45)', fontSize: 13, fontWeight: '600' },
-  danger: { color: '#fca5a5', fontSize: 13, fontWeight: '600' },
+  secondaryText: { ...typeScale.button, color: color.text },
+  hint: typeScale.caption,
+  row: { flexDirection: 'row', gap: space.section, marginTop: space.gap },
+  quiet: typeScale.rowTitle,
+  danger: { ...typeScale.rowTitle, color: color.warn },
 })

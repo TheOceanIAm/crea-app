@@ -1,11 +1,18 @@
-import { useCallback, useState } from 'react'
-import { Linking, Text, TouchableOpacity, StyleSheet, View } from 'react-native'
+import { useCallback, useState, type ReactNode } from 'react'
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
+import { ArrowUpRight } from 'lucide-react-native'
 
 import { SetUpNextShootCard } from '@/components/SetUpNextShootCard'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import type { MetricItem } from '@/components/ui/MetricRow'
+import { MetricRow } from '@/components/ui/MetricRow'
 import { getCreaWebBaseUrl } from '@/lib/creaWeb'
 import { getAuthUser } from '@/lib/getAuthUser'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { prefetchProjectShell } from '@/lib/projectShellCache'
+import { color, space, type as typeScale } from '@/lib/theme'
 import {
   cacheWorkspaceProjects,
   hydrateWorkspaceProjectsFromDisk,
@@ -30,16 +37,37 @@ function openListing(router: ReturnType<typeof useRouter>, item: ProjectListing)
   router.push(`/(tabs)/jobs/${item.id}` as Href)
 }
 
-function statusLine(item: ProjectListing): string {
-  const status = item.statusLabel.charAt(0) + item.statusLabel.slice(1).toLowerCase()
-  const bits = [status]
-  if (item.subtitle) bits.push(item.subtitle)
-  if (item.budgetLine) bits.push(item.budgetLine)
-  return bits.join(' · ')
+function sentenceStatus(label: string): string {
+  const text = label.trim().toLowerCase()
+  if (!text) return ''
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-/** One in-progress project under the income block. Same card for freelancers and companies. */
-export function OwnProjectsSection() {
+function PaidLine({ amount, budget }: { amount: string; budget?: string | null }) {
+  return (
+    <View style={styles.paidRow}>
+      <Text style={styles.paidMeta}>
+        <Text style={styles.paidStrong}>{amount}</Text>
+        {' paid'}
+      </Text>
+      {budget && showBudget(budget) ? <Text style={styles.paidMeta}>{budget}</Text> : null}
+    </View>
+  )
+}
+
+function showBudget(line: string): boolean {
+  const text = line.trim()
+  return text.length > 0 && text !== '—'
+}
+
+type Props = {
+  paidAmount?: string | null
+  leadMetric?: MetricItem | null
+  metrics?: readonly MetricItem[] | null
+}
+
+/** One in-progress project. Same card for freelancers and companies. */
+export function OwnProjectsSection({ paidAmount, leadMetric, metrics }: Props) {
   const router = useRouter()
   const [hidden, setHidden] = useState(false)
   const [ready, setReady] = useState(false)
@@ -89,7 +117,23 @@ export function OwnProjectsSection() {
     }, [load])
   )
 
-  if (!ready || hidden) return null
+  const metricBlock = (topline: boolean) =>
+    metrics && metrics.length > 0 ? <MetricRow items={metrics} topline={topline} /> : null
+  const leadBlock = leadMetric ? <MetricRow items={[leadMetric]} topline /> : null
+  const hasMoney = Boolean(paidAmount || leadMetric || (metrics && metrics.length > 0))
+
+  if (!ready || hidden) {
+    if (!hasMoney) return null
+    return (
+      <GlassCard>
+        <View style={styles.stack}>
+          {paidAmount ? <PaidLine amount={paidAmount} /> : null}
+          {leadBlock}
+          {metricBlock(Boolean(paidAmount) && !leadMetric)}
+        </View>
+      </GlassCard>
+    )
+  }
 
   const openDemo = () => {
     const base = getCreaWebBaseUrl() || 'https://www.creaservices.de'
@@ -113,62 +157,76 @@ export function OwnProjectsSection() {
             : undefined
         }
         secondaryLabel={browseJobs ? 'Browse jobs' : 'Explore demo project'}
-        onSecondary={
-          browseJobs ? () => router.push('/(tabs)/jobs' as Href) : openDemo
+        onSecondary={browseJobs ? () => router.push('/(tabs)/jobs' as Href) : openDemo}
+        footer={
+          hasMoney ? (
+            <View style={styles.stack}>
+              {leadBlock}
+              {metricBlock(!leadMetric)}
+            </View>
+          ) : null
         }
       />
     )
   }
 
+  const status = sentenceStatus(current.statusLabel)
+  const kicker = status ? `Current project · ${status}` : 'Current project'
+
   return (
-    <View style={styles.wrap}>
-      <View style={styles.head}>
-        <Text style={styles.heading}>Current project</Text>
-        <TouchableOpacity onPress={() => router.push('/(tabs)/workspace-projects' as Href)}>
-          <Text style={styles.all}>All</Text>
-        </TouchableOpacity>
+    <GlassCard>
+      <View style={styles.stack}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={current.title}
+          onPress={() => openListing(router, current)}
+        >
+          <CardHero
+            kicker={
+              <View style={styles.kickerRow}>
+                <Text style={styles.kicker}>{kicker}</Text>
+                <ArrowUpRight size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+              </View>
+            }
+            hero={current.title}
+            supportLabel={current.subtitle || undefined}
+          />
+        </Pressable>
+        {paidAmount ? <PaidLine amount={paidAmount} budget={current.budgetLine} /> : null}
+        {leadBlock}
+        {metricBlock(!leadMetric)}
       </View>
-      <TouchableOpacity
-        style={styles.row}
-        onPress={() => openListing(router, current)}
-        accessibilityRole="button"
-      >
-        <Text style={styles.title} numberOfLines={2}>
-          {current.title}
-        </Text>
-        <Text style={styles.sub} numberOfLines={2}>
-          {statusLine(current)}
-        </Text>
-      </TouchableOpacity>
-    </View>
+    </GlassCard>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 20 },
-  head: {
+  stack: {
+    gap: space.section,
+  },
+  kickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    gap: space.rowY,
   },
-  heading: {
-    color: 'rgba(255,255,255,0.4)',
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+  kicker: {
+    ...typeScale.label,
+    flex: 1,
   },
-  all: { color: '#FFDC00', fontSize: 13, fontWeight: '700' },
-  row: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 8,
+  paidRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space.rowY,
   },
-  title: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  sub: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 4 },
+  paidMeta: {
+    ...typeScale.rowMeta,
+    color: color.textOnGlass,
+  },
+  paidStrong: {
+    ...typeScale.label,
+    fontWeight: '600',
+    color: color.text,
+  },
 })

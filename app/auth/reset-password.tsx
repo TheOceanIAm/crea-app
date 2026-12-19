@@ -13,6 +13,7 @@ import { router } from 'expo-router'
 import { PasswordField } from '@/components/PasswordField'
 import { supabase } from '@/lib/supabase'
 import { userFacingErrorMessage } from '@/lib/userFacingError'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 export default function ResetPasswordScreen() {
   const [ready, setReady] = useState(false)
@@ -64,7 +65,7 @@ export default function ResetPasswordScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -103,7 +104,7 @@ export default function ResetPasswordScreen() {
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color="#0a0a0a" />
+            <ActivityIndicator color={color.onAccent} />
           ) : (
             <Text style={styles.buttonText}>Save password</Text>
           )}
@@ -114,43 +115,28 @@ export default function ResetPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
-  container: { flex: 1, backgroundColor: '#0a0a0a' },
-  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  logo: {
-    fontSize: 40,
-    color: '#FFDC00',
-    fontWeight: '900',
-    letterSpacing: 4,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  title: { fontSize: 22, fontWeight: '800', color: '#fff', textAlign: 'center', marginBottom: 12 },
-  sub: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 20,
-    textAlign: 'center',
-    marginBottom: 32,
-  },
-  fieldGap: { marginBottom: 12 },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: color.ground },
+  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX },
+  logo: { ...typeScale.screenTitle, textAlign: 'center', marginBottom: space.gap },
+  title: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.group },
+  sub: { ...typeScale.caption, textAlign: 'center', marginBottom: space.sectionBreak },
+  fieldGap: { marginBottom: space.group },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#ffffff',
-    fontSize: 15,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
   },
   button: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 100,
-    paddingVertical: 15,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
     alignItems: 'center',
-    marginTop: 12,
+    justifyContent: 'center',
+    marginTop: space.group,
   },
-  buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#0a0a0a', fontSize: 15, fontWeight: '700' },
+  buttonDisabled: { opacity: 0.45 },
+  buttonText: { ...typeScale.button, color: color.onAccent },
 })

@@ -1,5 +1,6 @@
 import { FontAwesome5 } from '@expo/vector-icons'
 import type { ComponentProps } from 'react'
+import { color as themeColor } from '@/lib/theme'
 
 export type SocialPlatformId = 'website' | 'instagram' | 'linkedin' | 'vimeo' | 'behance'
 
@@ -19,7 +20,7 @@ type Props = {
 }
 
 /** Recognizable platform icons for public profile social links. */
-export function SocialPlatformIcon({ platform, size = 18, color = '#FFDC00' }: Props) {
+export function SocialPlatformIcon({ platform, size = 18, color = themeColor.text }: Props) {
   if (platform === 'website') {
     return <FontAwesome5 name="globe" size={size} color={color} />
   }

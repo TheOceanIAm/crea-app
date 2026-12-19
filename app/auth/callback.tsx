@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
 import { consumeInitialSupabaseAuthUrlForBootstrap } from '@/lib/authDeepLink'
+import { color, space, type as typeScale } from '@/lib/theme'
 
 /**
  * Fallback route when the app opens via crea://auth/callback (e.g. email confirmation).
@@ -37,7 +38,7 @@ export default function AuthCallbackScreen() {
 
   return (
     <View style={styles.wrap}>
-      <ActivityIndicator color="#FFDC00" size="large" />
+      <ActivityIndicator color={color.textOnGlass} size="large" />
       <Text style={styles.text}>{status}</Text>
     </View>
   )
@@ -46,16 +47,10 @@ export default function AuthCallbackScreen() {
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: color.ground,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: space.screenX,
   },
-  text: {
-    marginTop: 20,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
+  text: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center', marginTop: space.section },
 })

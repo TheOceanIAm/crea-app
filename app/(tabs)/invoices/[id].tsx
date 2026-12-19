@@ -8,24 +8,41 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  Image,
+  Linking,
+  Modal,
+  RefreshControl,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { WebView } from 'react-native-webview'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
-import { ChevronLeft } from 'lucide-react-native'
+import { ChevronLeft, FileText, Share2, X } from 'lucide-react-native'
+import { IconButton } from '@/components/ui/IconButton'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { StatusTag } from '@/components/ui/StatusTag'
+import * as Print from 'expo-print'
+import * as Sharing from 'expo-sharing'
+import * as FileSystem from 'expo-file-system'
 import { supabase } from '@/lib/supabase'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { fetchCreaApi } from '@/lib/creaApiFetch'
+import { fetchInvoicePdfUrl, invoicePdfShareFileName } from '@/lib/invoicePdfApi'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { isCeoProfile, resolveAppRole } from '@/lib/profileRole'
-import { getCreaWebBaseUrl, openInvoicePayOnWeb } from '@/lib/creaWeb'
+import { getCreaWebBaseUrl } from '@/lib/creaWeb'
 import {
   formatDate,
   formatDateTime,
   money,
   invoiceStatusLabel,
-  statusVariant,
+  freelancerInvoiceStatusLabel,
+  freelancerInvoiceStatusTone,
 } from '@/lib/invoiceFormatting'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
-import { invoiceBadgeStyles, statusBadgeFor } from '@/lib/invoiceStyles'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type InvoiceRecord = Record<string, unknown> & { id: string; status?: string }
 
@@ -54,6 +71,31 @@ function invoiceIdFallbackSegment(row: InvoiceRecord | null): string {
   const id = row.id
   const s = typeof id === 'string' ? id : typeof id === 'number' ? String(id) : ''
   return s.replace(/-/g, '').toUpperCase().slice(0, 8)
+}
+
+function formatShootRange(start: string | null, end: string | null): string | null {
+  if (!start) return null
+  const a = new Date(start)
+  if (Number.isNaN(a.getTime())) return null
+  const b = end ? new Date(end) : null
+  const day = (d: Date) => d.getDate()
+  const mon = (d: Date) => d.toLocaleDateString('en-US', { month: 'short' })
+  if (!b || Number.isNaN(b.getTime()) || a.toDateString() === b.toDateString()) {
+    return a.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+  }
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
+    return `${day(a)}-${day(b)} ${mon(a)} ${a.getFullYear()}`
+  }
+  return `${day(a)} ${mon(a)} – ${day(b)} ${mon(b)} ${b.getFullYear()}`
+}
+
+function inclusiveDays(start: string | null, end: string | null): number | null {
+  if (!start || !end) return null
+  const a = new Date(start)
+  const b = new Date(end)
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return null
+  const days = Math.round((b.getTime() - a.getTime()) / 86_400_000) + 1
+  return days > 0 && days < 400 ? days : null
 }
 
 function summarizeRoleLines(raw: unknown): string | null {
@@ -123,13 +165,31 @@ export default function InvoiceDetailScreen() {
         ? params.id[0]
         : undefined
   const router = useRouter()
+  const tabBarInset = useFloatingTabBarBottomInset()
+  const insets = useSafeAreaInsets()
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null)
   const [forbidden, setForbidden] = useState(false)
   const [viewerRole, setViewerRole] = useState<'company' | 'freelancer' | 'ceo' | null>(null)
   const [statusBusy, setStatusBusy] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [payBusy, setPayBusy] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [partyName, setPartyName] = useState<string | null>(null)
+  const [ceoClientName, setCeoClientName] = useState<string | null>(null)
+  const [partyAvatar, setPartyAvatar] = useState<string | null>(null)
+  const [dayRate, setDayRate] = useState<number | null>(null)
+  const [shootStart, setShootStart] = useState<string | null>(null)
+  const [shootEnd, setShootEnd] = useState<string | null>(null)
+  const [pdfBusy, setPdfBusy] = useState<'open' | 'download' | null>(null)
+  const [pdfOpen, setPdfOpen] = useState(false)
+  const [pdfRowError, setPdfRowError] = useState<string | null>(null)
+  const [storedPdfOpen, setStoredPdfOpen] = useState(false)
+  const [storedPdfUrl, setStoredPdfUrl] = useState<string | null>(null)
+  const [storedPdfLoading, setStoredPdfLoading] = useState(false)
+  const [storedPdfError, setStoredPdfError] = useState<string | null>(null)
+  const [storedPdfViewKey, setStoredPdfViewKey] = useState(0)
   const [receivedBusy, setReceivedBusy] = useState(false)
   const [paymentSyncPending, setPaymentSyncPending] = useState(false)
   const [paymentSyncTimedOut, setPaymentSyncTimedOut] = useState(false)
@@ -140,12 +200,14 @@ export default function InvoiceDetailScreen() {
   const load = useCallback(async () => {
     if (!id || typeof id !== 'string') {
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -173,6 +235,7 @@ export default function InvoiceDetailScreen() {
         setForbidden(false)
       }
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -185,6 +248,7 @@ export default function InvoiceDetailScreen() {
       setInvoice(null)
       setForbidden(false)
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -203,6 +267,7 @@ export default function InvoiceDetailScreen() {
       setForbidden(false)
     }
     setLoading(false)
+    setRefreshing(false)
   }, [id])
 
   useEffect(() => {
@@ -348,22 +413,32 @@ export default function InvoiceDetailScreen() {
     })()
   }
 
-  const payOnWeb = () => {
+  const payWithStripe = () => {
     if (!id || typeof id !== 'string') return
     void (async () => {
       setPayBusy(true)
       try {
-        const ok = await openInvoicePayOnWeb(id)
-        if (!ok) {
-          Alert.alert(
-            'Pay on web',
-            'Set EXPO_PUBLIC_CREA_WEB_URL (e.g. https://www.creaservices.de), or open this invoice on creaservices.de in your browser.'
-          )
+        const { data, error } = await fetchCreaApi<{ url?: string; clientSecret?: string }>(
+          '/api/stripe/crea-pay/checkout',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ invoiceId: id, hosted: true }),
+          }
+        )
+        const hostedUrl = data?.url?.trim()
+        const base = getCreaWebBaseUrl()
+        const payUrl = hostedUrl || (base ? `${base}/invoices?view=pay&invoice=${encodeURIComponent(id)}` : '')
+        if (!payUrl) {
+          Alert.alert('Payment', error || 'Stripe Checkout is not available right now.')
           return
         }
+        await Linking.openURL(payUrl)
         setPaymentSyncPending(true)
         setPaymentSyncTimedOut(false)
         pollAttemptsRef.current = 0
+      } catch (e) {
+        Alert.alert('Payment', e instanceof Error ? e.message : 'Could not open Stripe.')
       } finally {
         setPayBusy(false)
       }
@@ -415,6 +490,84 @@ export default function InvoiceDetailScreen() {
     }
   }, [invoice?.status, paymentSyncPending, paymentSyncTimedOut])
 
+  useEffect(() => {
+    const otherId = viewerRole === 'freelancer' ? str(invoice?.company_id) : str(invoice?.freelancer_id)
+    const jobId = str(invoice?.job_id)
+    if (!otherId && !jobId) {
+      setPartyName(null)
+      setCeoClientName(null)
+      setPartyAvatar(null)
+      setDayRate(null)
+      setShootStart(null)
+      setShootEnd(null)
+      return
+    }
+    let cancelled = false
+    if (otherId) {
+      void supabase
+        .from('profiles')
+        .select('name, avatar_url, day_rate_amount')
+        .eq('id', otherId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (cancelled || !data) return
+          setPartyName((data.name || '').trim() || null)
+          const avatar = typeof data.avatar_url === 'string' ? data.avatar_url.trim() : ''
+          setPartyAvatar(/^https?:\/\//i.test(avatar) ? avatar : null)
+          setDayRate(typeof data.day_rate_amount === 'number' ? data.day_rate_amount : null)
+        })
+    }
+    if (viewerRole === 'ceo') {
+      const companyId = str(invoice?.company_id)
+      if (!companyId) {
+        setCeoClientName(null)
+      } else {
+        void supabase
+          .from('profiles')
+          .select('name')
+          .eq('id', companyId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (cancelled || !data) return
+            setCeoClientName((data.name || '').trim() || null)
+          })
+      }
+    } else {
+      setCeoClientName(null)
+    }
+    if (jobId) {
+      void supabase
+        .from('projects')
+        .select('scheduling_start_date, scheduling_end_date')
+        .eq('job_id', jobId)
+        .limit(1)
+        .then(({ data }) => {
+          if (cancelled) return
+          const row = data?.[0]
+          const start = typeof row?.scheduling_start_date === 'string' ? row.scheduling_start_date : null
+          const end = typeof row?.scheduling_end_date === 'string' ? row.scheduling_end_date : null
+          if (start || end) {
+            setShootStart(start)
+            setShootEnd(end)
+            return
+          }
+          void supabase
+            .from('jobs')
+            .select('start_date')
+            .eq('id', jobId)
+            .maybeSingle()
+            .then(({ data: job }) => {
+              if (cancelled) return
+              setShootStart(typeof job?.start_date === 'string' ? job.start_date : null)
+              setShootEnd(null)
+            })
+        })
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [invoice, viewerRole])
+
   const manualRefreshPaymentStatus = async () => {
     const next = await refreshInvoiceStatusOnce()
     if (next === 'paid') {
@@ -427,20 +580,39 @@ export default function InvoiceDetailScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={styles.topBar}>
+            <IconButton
+              accessibilityLabel="Back"
+              onPress={goBack}
+              icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Invoice
+            </Text>
+          </View>
+          <View style={styles.center}>
+            <ActivityIndicator color={color.text} size="large" />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (forbidden || !invoice) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Back</Text>
-          </TouchableOpacity>
+          <IconButton
+            accessibilityLabel="Back"
+            onPress={goBack}
+            icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+          />
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            Invoice
+          </Text>
         </View>
         <View style={styles.missingWrap}>
           <Text style={styles.missingTitle}>
@@ -453,17 +625,177 @@ export default function InvoiceDetailScreen() {
           </Text>
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   const status = String(invoice.status ?? '').toLowerCase()
-  const sb = statusBadgeFor(statusVariant(status))
   const invoiceNumber = derivedInvoiceNumber(invoice)
   const invoiceTitle = derivedInvoiceTitle(invoice)
   const versionNo = num(invoice.version_no) ?? 1
   const isLatest = invoice.is_latest !== false
   const receiptConfirmed = hasConfirmedReceipt(invoice)
   const canPayOnWeb = isLatest && receiptConfirmed
+  const roleDisplay =
+    str(invoice.invoice_role_label)?.trim() ||
+    summarizeRoleLines(invoice.invoice_role_lines) ||
+    str(invoice.description)?.trim() ||
+    'Invoice'
+  const counterpartyId = viewerRole === 'freelancer' ? str(invoice.company_id) : str(invoice.freelancer_id)
+  const shootLabel = formatShootRange(shootStart, shootEnd)
+  const scheduledDays = inclusiveDays(shootStart, shootEnd)
+  const grossAmount = num(invoice.amount)
+  const daysFromRate =
+    dayRate != null && dayRate > 0 && grossAmount != null
+      ? (() => {
+          const count = grossAmount / dayRate
+          return Number.isInteger(count) && count > 0 && count < 400 ? count : null
+        })()
+      : null
+  const shootDays = scheduledDays ?? daysFromRate
+  const rateMatches = shootDays != null && dayRate != null && grossAmount != null && Math.abs(shootDays * dayRate - grossAmount) < 1
+  const rateLine =
+    shootDays != null && dayRate != null && rateMatches
+      ? `${shootDays} ${shootDays === 1 ? 'day' : 'days'} · ${money(dayRate, str(invoice.currency))} / day`
+      : null
+  const lineAmount =
+    rateMatches && dayRate != null && shootDays != null
+      ? `${shootDays} × ${money(dayRate, str(invoice.currency))}`
+      : money(grossAmount, str(invoice.currency))
+  const who = partyName || (viewerRole === 'company' ? 'Freelancer' : 'Client')
+  const backTitle = invoiceTitle !== '—' ? invoiceTitle : 'Finance'
+  const pdfShareName = invoicePdfShareFileName(invoiceNumber, invoice.id)
+  const hasStoredPdf = Boolean(str(invoice.pdf_storage_path)?.trim())
+
+  const invoicePdfHtml = () => {
+    const who = partyName || (viewerRole === 'company' ? 'Freelancer' : 'Client')
+    const amountLabel = money(num(invoice.amount), str(invoice.currency))
+    const due = formatDate(str(invoice.due_date))
+    return `<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body style="font-family:-apple-system,Helvetica,sans-serif;background:#0a0a0a;color:#fff;padding:32px;">
+      <p style="letter-spacing:2px;font-size:12px;color:#999;">INVOICE</p>
+      <h1 style="color:#ffd45c;font-size:40px;margin:8px 0 16px;">${amountLabel}</h1>
+      <p style="font-size:18px;margin:0 0 8px;">${who}</p>
+      <p style="color:#bbb;margin:0 0 20px;">${roleDisplay}</p>
+      <p style="margin:0 0 6px;">Project: ${invoiceTitle}</p>
+      <p style="margin:0 0 6px;">Due: ${due}</p>
+      <p style="margin:0;">Invoice no. ${invoiceNumber}</p>
+    </body></html>`
+  }
+
+  const downloadInvoicePdf = () => {
+    void (async () => {
+      setPdfBusy('download')
+      try {
+        const file = await Print.printToFileAsync({ html: invoicePdfHtml() })
+        const dest = `${FileSystem.cacheDirectory ?? ''}${pdfShareName}`
+        await FileSystem.copyAsync({ from: file.uri, to: dest })
+        const canShare = await Sharing.isAvailableAsync()
+        if (!canShare) {
+          Alert.alert('PDF', 'Saving to Files is not available on this device.')
+          return
+        }
+        await Sharing.shareAsync(dest, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: pdfShareName,
+        })
+      } catch (e) {
+        Alert.alert('PDF', e instanceof Error ? e.message : 'Could not save the invoice PDF.')
+      } finally {
+        setPdfBusy(null)
+      }
+    })()
+  }
+
+  const closeStoredPdf = () => {
+    setStoredPdfOpen(false)
+    setStoredPdfUrl(null)
+    setStoredPdfError(null)
+    setStoredPdfLoading(false)
+  }
+
+  const openStoredPdf = () => {
+    if (!id || typeof id !== 'string' || pdfBusy) return
+    void (async () => {
+      setPdfBusy('open')
+      setPdfRowError(null)
+      const result = await fetchInvoicePdfUrl(id)
+      setPdfBusy(null)
+      if (!result.ok || !result.url) {
+        setPdfRowError(result.error || 'Could not open the invoice PDF.')
+        return
+      }
+      setStoredPdfUrl(result.url)
+      setStoredPdfError(null)
+      setStoredPdfLoading(true)
+      setStoredPdfViewKey((key) => key + 1)
+      setStoredPdfOpen(true)
+    })()
+  }
+
+  const retryStoredPdf = () => {
+    if (!id || typeof id !== 'string') return
+    void (async () => {
+      setStoredPdfLoading(true)
+      setStoredPdfError(null)
+      const result = await fetchInvoicePdfUrl(id)
+      if (!result.ok || !result.url) {
+        setStoredPdfLoading(false)
+        setStoredPdfError(result.error || 'Could not open the invoice PDF.')
+        return
+      }
+      setStoredPdfUrl(result.url)
+      setStoredPdfViewKey((key) => key + 1)
+    })()
+  }
+
+  const shareStoredPdf = () => {
+    if (!id || typeof id !== 'string' || pdfBusy === 'download') return
+    void (async () => {
+      setPdfBusy('download')
+      try {
+        let url = storedPdfUrl
+        if (!url) {
+          const result = await fetchInvoicePdfUrl(id)
+          if (!result.ok || !result.url) {
+            setStoredPdfError(result.error || 'Could not share the invoice PDF.')
+            return
+          }
+          url = result.url
+          setStoredPdfUrl(url)
+        }
+        const dest = `${FileSystem.cacheDirectory ?? ''}${pdfShareName}`
+        let downloaded = await FileSystem.downloadAsync(url, dest)
+        if (downloaded.status !== 200) {
+          const fresh = await fetchInvoicePdfUrl(id)
+          if (!fresh.ok || !fresh.url) {
+            setStoredPdfError(fresh.error || 'Could not share the invoice PDF.')
+            return
+          }
+          url = fresh.url
+          setStoredPdfUrl(url)
+          downloaded = await FileSystem.downloadAsync(url, dest)
+        }
+        if (downloaded.status !== 200) {
+          setStoredPdfError('Could not share the invoice PDF.')
+          return
+        }
+        if (!(await Sharing.isAvailableAsync())) {
+          setStoredPdfError('Saving to Files is not available on this device.')
+          return
+        }
+        await Sharing.shareAsync(dest, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: pdfShareName,
+        })
+      } catch {
+        setStoredPdfError('Could not share the invoice PDF.')
+      } finally {
+        setPdfBusy(null)
+      }
+    })()
+  }
 
   const descriptionDisplay =
     str(invoice.description)?.trim() ||
@@ -485,42 +817,179 @@ export default function InvoiceDetailScreen() {
       : []),
   ].filter((row) => row.value !== '—' || ['Title', 'Description', 'Invoice no.'].includes(row.label))
 
+  const freelancerStatus = viewerRole === 'freelancer'
+  const freelancerTone = freelancerInvoiceStatusTone(status)
+  const statusTone = freelancerStatus
+    ? freelancerTone.tone
+    : status === 'paid'
+      ? 'good'
+      : status === 'overdue'
+        ? 'warn'
+        : 'neutral'
+  const statusLabel = freelancerStatus
+    ? freelancerInvoiceStatusLabel(status, invoice.received_at)
+    : status === 'pending'
+      ? 'Due'
+      : invoiceStatusLabel(status)
+
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Invoices</Text>
-        </TouchableOpacity>
+        <IconButton
+          accessibilityLabel="Back"
+          onPress={goBack}
+          icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+        />
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {backTitle}
+        </Text>
       </View>
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: tabBarInset + space.section }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true)
+              void load()
+            }}
+            tintColor={color.text}
+          />
+        }
       >
-        <View style={styles.titleRow}>
-          <Text style={styles.headline} numberOfLines={3}>
-            {invoiceTitle !== '—' ? invoiceTitle : invoiceNumber !== '—' ? invoiceNumber : 'Invoice'}
-          </Text>
-          <View style={[styles.statusBadge, sb.wrap]}>
-            <Text style={[invoiceBadgeStyles.statusText, sb.text]}>{invoiceStatusLabel(status)}</Text>
+        <GlassCard>
+          <CardHero
+            kicker={
+              <View style={styles.amountMeta}>
+                <Text style={typeScale.label}>
+                  {invoiceNumber}
+                  {str(invoice.due_date) ? ` · Due ${formatDate(str(invoice.due_date))}` : ''}
+                </Text>
+                <StatusTag
+                  label={statusLabel}
+                  tone={statusTone}
+                  dotColor={statusTone === 'neutral' ? color.textOnGlass : undefined}
+                />
+              </View>
+            }
+            hero={money(num(invoice.amount), str(invoice.currency))}
+            heroLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            supportLabel={[who, roleDisplay].filter(Boolean).join(' · ') || undefined}
+          />
+        </GlassCard>
+        {rateLine ? <Text style={styles.roleLine}>{rateLine}</Text> : null}
+
+        <View style={styles.personCard}>
+          {partyAvatar ? (
+            <Image source={{ uri: partyAvatar }} style={styles.personPhoto} />
+          ) : (
+            <View style={styles.personAvatar}>
+              <Text style={styles.personInitial}>{who.slice(0, 1).toUpperCase()}</Text>
+            </View>
+          )}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.personName} numberOfLines={1}>
+              {who}
+            </Text>
+            <Text style={styles.personRole} numberOfLines={1}>
+              {roleDisplay}
+              {invoiceTitle !== '—' ? ` · ${invoiceTitle}` : ''}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.bigAmount}>{money(num(invoice.amount), str(invoice.currency))}</Text>
+        <View style={styles.summaryCard}>
+          <View style={styles.lineItem}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.lineTitle}>{roleDisplay}</Text>
+              {shootLabel ? <Text style={styles.lineSub}>{shootLabel}</Text> : null}
+            </View>
+            <Text style={styles.lineAmount}>{lineAmount}</Text>
+          </View>
+          <View style={styles.summaryLine}>
+            <Text style={styles.summaryLabel}>Due</Text>
+            <Text style={styles.summaryValue}>{formatDate(str(invoice.due_date))}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.pdfInner}
+            activeOpacity={0.75}
+            disabled={pdfBusy === 'open'}
+            onPress={() => {
+              if (hasStoredPdf) openStoredPdf()
+              else setPdfOpen(true)
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={hasStoredPdf ? 'Invoice PDF' : 'Invoice summary'}
+          >
+            <View style={styles.pdfFile}>
+              <FileText size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+              <Text style={styles.pdfName} numberOfLines={1}>
+                {hasStoredPdf ? 'Invoice PDF' : 'Invoice summary'}
+              </Text>
+            </View>
+            {pdfBusy === 'open' ? (
+              <ActivityIndicator color={color.text} />
+            ) : hasStoredPdf ? (
+              <Text style={styles.pdfMeta}>Open or share</Text>
+            ) : null}
+          </TouchableOpacity>
+          {pdfRowError ? <Text style={styles.pdfError}>{pdfRowError}</Text> : null}
+        </View>
+
+        {viewerRole === 'company' && canPayOnWeb ? (
+          <>
+            <TouchableOpacity
+              style={[styles.payButton, (payBusy || statusBusy) && styles.dim]}
+              disabled={payBusy || statusBusy}
+              onPress={payWithStripe}
+            >
+              {payBusy ? (
+                <ActivityIndicator color={color.onAccent} />
+              ) : (
+                <Text style={styles.payButtonText}>Pay {money(grossAmount, str(invoice.currency))}</Text>
+              )}
+            </TouchableOpacity>
+            <Text style={styles.payNote}>
+              No platform cut. The {money(grossAmount, str(invoice.currency))} goes to {who}.
+            </Text>
+          </>
+        ) : status === 'paid' ? (
+          <Text style={styles.payNote}>
+            {viewerRole === 'freelancer'
+              ? `Paid. ${money(grossAmount, str(invoice.currency))} received from ${who}.`
+              : viewerRole === 'company'
+                ? `Paid. ${money(grossAmount, str(invoice.currency))} sent to ${who}.`
+                : `Paid. ${money(grossAmount, str(invoice.currency))} from ${ceoClientName || 'Client'} to ${partyName || 'Freelancer'}.`}
+          </Text>
+        ) : null}
+
         {!isLatest ? (
           <Text style={styles.versionNotice}>
             This is an older invoice revision. A newer version exists and is used for payment.
           </Text>
         ) : null}
 
-        {detailRows.map((row) => (
-          <View key={row.label} style={styles.row}>
-            <Text style={styles.rowLabel}>{row.label}</Text>
-            <Text style={styles.rowValue}>{row.value}</Text>
-          </View>
-        ))}
+        <TouchableOpacity
+          style={styles.detailsToggle}
+          activeOpacity={0.75}
+          onPress={() => setDetailsOpen((open) => !open)}
+        >
+          <Text style={styles.detailsToggleText}>{detailsOpen ? 'Hide details' : 'Details'}</Text>
+        </TouchableOpacity>
+        {detailsOpen
+          ? detailRows.map((row) => (
+              <View key={row.label} style={styles.row}>
+                <Text style={styles.rowLabel}>{row.label}</Text>
+                <Text style={styles.rowValue}>{row.value}</Text>
+              </View>
+            ))
+          : null}
 
         {viewerRole === 'ceo' ? (
           <Text style={styles.ceoReadOnly}>CEO view — read only. Status changes stay with the company account.</Text>
@@ -547,42 +1016,21 @@ export default function InvoiceDetailScreen() {
                       onPress={markInvoiceReceived}
                     >
                       {receivedBusy ? (
-                        <ActivityIndicator color="#0a0a0a" />
+                        <ActivityIndicator color={color.onAccent} />
                       ) : (
                         <Text style={styles.actionBtnPrimaryText}>Confirm receipt</Text>
                       )}
                     </TouchableOpacity>
                     <Text style={styles.receiptHint}>
-                      Confirm that you received this invoice. Payment on creaservices.de unlocks after this step.
+                      Confirm that you received this invoice. Then you can pay it with Stripe.
                     </Text>
                   </>
-                ) : null}
-                {isLatest && receiptConfirmed ? (
-                  <Text style={styles.receiptOkHint}>Receipt confirmed — pay on the website below.</Text>
                 ) : null}
                 {!isLatest ? (
                   <Text style={styles.receiptHint}>
                     This is not the latest invoice version. Open the current version to confirm receipt and pay.
                   </Text>
                 ) : null}
-                <TouchableOpacity
-                  style={[
-                    styles.actionBtnPrimary,
-                    (payBusy || statusBusy || !canPayOnWeb) && styles.dim,
-                  ]}
-                  disabled={payBusy || statusBusy || !canPayOnWeb}
-                  onPress={payOnWeb}
-                >
-                  {payBusy ? (
-                    <ActivityIndicator color="#0a0a0a" />
-                  ) : (
-                    <Text style={styles.actionBtnPrimaryText}>Pay on website</Text>
-                  )}
-                </TouchableOpacity>
-                <Text style={styles.flowHint}>
-                  Opens creaservices.de in your browser (sign in if needed). Return here and tap refresh if status does
-                  not update automatically.
-                </Text>
                 {paymentSyncPending ? (
                   <Text style={styles.syncHint}>Waiting for payment confirmation on the website…</Text>
                 ) : null}
@@ -615,9 +1063,6 @@ export default function InvoiceDetailScreen() {
                 </TouchableOpacity>
               </>
             )}
-            {status === 'paid' ? (
-              <Text style={styles.paidHint}>Paid on the website or marked manually.</Text>
-            ) : null}
             <TouchableOpacity
               style={[styles.deleteBtn, deleteBusy && styles.dim]}
               disabled={deleteBusy}
@@ -639,107 +1084,293 @@ export default function InvoiceDetailScreen() {
           </View>
         ) : null}
       </ScrollView>
+      <Modal visible={pdfOpen} animationType="slide" transparent onRequestClose={() => setPdfOpen(false)}>
+        <View style={styles.pdfModalBackdrop}>
+          <View style={styles.pdfModalCard}>
+            <View style={styles.pdfModalBar}>
+              <Text style={styles.pdfModalTitle} numberOfLines={1}>
+                Invoice summary
+              </Text>
+              <TouchableOpacity onPress={() => setPdfOpen(false)} hitSlop={8}>
+                <Text style={styles.pdfModalClose}>Close</Text>
+              </TouchableOpacity>
+            </View>
+            <WebView
+              originWhitelist={['*']}
+              source={{ html: invoicePdfHtml() }}
+              style={styles.pdfWeb}
+            />
+            <TouchableOpacity
+              style={[styles.pdfSaveBtn, pdfBusy === 'download' && styles.dim]}
+              disabled={pdfBusy === 'download'}
+              onPress={downloadInvoicePdf}
+            >
+              {pdfBusy === 'download' ? (
+                <ActivityIndicator color={color.onAccent} />
+              ) : (
+                <Text style={styles.payButtonText}>Save to Files</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={storedPdfOpen}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={closeStoredPdf}
+      >
+        <View style={[styles.storedPdfSafe, { paddingBottom: insets.bottom }]}>
+          <View style={[styles.storedPdfBar, { paddingTop: insets.top }]}>
+            <IconButton
+              accessibilityLabel="Close"
+              onPress={closeStoredPdf}
+              icon={<X size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
+            <Text style={styles.storedPdfTitle} numberOfLines={1}>
+              Invoice PDF
+            </Text>
+            <IconButton
+              accessibilityLabel="Share"
+              onPress={shareStoredPdf}
+              disabled={pdfBusy === 'download' || Boolean(storedPdfError && !storedPdfUrl)}
+              icon={
+                pdfBusy === 'download' ? (
+                  <ActivityIndicator color={color.text} />
+                ) : (
+                  <Share2 size={20} color={color.text} strokeWidth={ICON_STROKE} />
+                )
+              }
+            />
+          </View>
+          {storedPdfError ? (
+            <View style={styles.storedPdfErrorWrap}>
+              <Text style={styles.pdfError}>{storedPdfError}</Text>
+              <TouchableOpacity
+                style={styles.storedPdfRetry}
+                onPress={retryStoredPdf}
+                accessibilityRole="button"
+                accessibilityLabel="Try again"
+              >
+                <Text style={styles.storedPdfRetryText}>Try again</Text>
+              </TouchableOpacity>
+            </View>
+          ) : storedPdfUrl ? (
+            <View style={styles.storedPdfBody}>
+              <WebView
+                key={storedPdfViewKey}
+                originWhitelist={['*']}
+                source={{ uri: storedPdfUrl }}
+                style={styles.pdfWeb}
+                onLoadStart={() => {
+                  setStoredPdfLoading(true)
+                }}
+                onLoadEnd={() => {
+                  setStoredPdfLoading(false)
+                }}
+                onError={() => {
+                  setStoredPdfLoading(false)
+                  setStoredPdfError('Could not open the invoice PDF.')
+                }}
+                onHttpError={() => {
+                  setStoredPdfLoading(false)
+                  setStoredPdfError('Could not open the invoice PDF.')
+                }}
+              />
+              {storedPdfLoading ? (
+                <View style={styles.storedPdfSpinner} pointerEvents="none">
+                  <ActivityIndicator color={color.text} size="large" />
+                </View>
+              ) : null}
+            </View>
+          ) : (
+            <View style={styles.center}>
+              <ActivityIndicator color={color.text} size="large" />
+            </View>
+          )}
+        </View>
+      </Modal>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
-  topBar: { paddingHorizontal: 12, paddingBottom: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
+  },
+  headerTitle: { ...typeScale.subScreenTitle, flex: 1 },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 },
-  headline: { flex: 1, fontSize: 22, fontWeight: '800', color: '#ffffff', lineHeight: 28 },
-  statusBadge: { borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4, marginTop: 2 },
-  bigAmount: { fontSize: 32, fontWeight: '900', color: '#FFDC00', marginBottom: 28 },
-  versionNotice: {
-    marginTop: -12,
-    marginBottom: 16,
-    fontSize: 12,
-    color: 'rgba(255,220,0,0.8)',
-    lineHeight: 18,
+  scrollContent: { paddingHorizontal: space.screenX, gap: space.section },
+  amountMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
   },
+  roleLine: { ...typeScale.caption },
+  personCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+  },
+  personPhoto: { width: 44, height: 44, borderRadius: radius.pill },
+  lineItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+  },
+  lineTitle: { ...typeScale.rowTitle, fontWeight: '600' },
+  lineSub: { ...typeScale.caption, marginTop: 3 },
+  lineAmount: { ...typeScale.button, color: color.text },
+  pdfInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
+    paddingVertical: space.rowY,
+    minHeight: size.touch,
+  },
+  pdfError: { ...typeScale.caption, color: color.warn },
+  pdfFile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  payButton: {
+    minHeight: 50,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
+  },
+  payButtonText: { ...typeScale.button, color: color.onAccent },
+  payNote: { ...typeScale.caption, textAlign: 'center' },
+  pdfModalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: color.ground },
+  pdfModalCard: {
+    height: '88%',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.block,
+    borderTopRightRadius: radius.block,
+    overflow: 'hidden',
+  },
+  pdfModalBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.screenX,
+    paddingBottom: space.group,
+  },
+  pdfModalTitle: { ...typeScale.rowTitle, flex: 1 },
+  pdfModalClose: { ...typeScale.button, color: color.text },
+  pdfWeb: { flex: 1, backgroundColor: color.ground },
+  storedPdfSafe: { flex: 1, backgroundColor: color.ground },
+  storedPdfBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
+  },
+  storedPdfTitle: { ...typeScale.subScreenTitle, flex: 1, textAlign: 'center' },
+  storedPdfBody: { flex: 1 },
+  storedPdfSpinner: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.ground,
+  },
+  storedPdfErrorWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: space.screenX,
+    gap: space.group,
+  },
+  storedPdfRetry: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
+  storedPdfRetryText: { ...typeScale.button, color: color.text },
+  pdfSaveBtn: {
+    marginHorizontal: space.screenX,
+    marginBottom: space.sectionBreak,
+    marginTop: space.group,
+    minHeight: 50,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
+  },
+  personAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  personInitial: { ...typeScale.rowTitle, fontWeight: '600', color: color.text },
+  personName: { ...typeScale.rowTitle, fontWeight: '600' },
+  personRole: { ...typeScale.rowMeta, marginTop: 2 },
+  pdfName: { ...typeScale.rowMeta, flex: 1, color: color.text, fontWeight: '600' },
+  pdfMeta: { ...typeScale.caption },
+  summaryCard: { gap: 0 },
+  summaryLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+  },
+  summaryLabel: { ...typeScale.rowMeta },
+  summaryValue: { ...typeScale.button, flex: 1, textAlign: 'right', color: color.text },
+  detailsToggle: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  detailsToggleText: { ...typeScale.button, color: color.text },
+  versionNotice: { ...typeScale.caption },
   row: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.gap,
   },
-  rowLabel: { fontSize: 11, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
-  rowValue: { fontSize: 15, color: 'rgba(255,255,255,0.88)', lineHeight: 22 },
-  missingWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  missingTitle: { fontSize: 20, fontWeight: '800', color: '#ffffff', marginBottom: 10 },
-  missingSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 20 },
-  actions: { marginTop: 24, gap: 12 },
+  rowLabel: { ...typeScale.label },
+  rowValue: { ...typeScale.body },
+  missingWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX, gap: space.group },
+  missingTitle: { ...typeScale.subScreenTitle },
+  missingSub: { ...typeScale.caption },
+  actions: { gap: space.group },
   actionBtn: {
-    borderRadius: 14,
-    paddingVertical: 16,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  actionBtnText: { color: '#FFDC00', fontWeight: '700', fontSize: 15 },
+  actionBtnText: { ...typeScale.button, color: color.text },
   actionBtnPrimary: {
-    borderRadius: 14,
-    paddingVertical: 16,
+    minHeight: 50,
+    borderRadius: radius.control,
     alignItems: 'center',
-    backgroundColor: '#FFDC00',
+    justifyContent: 'center',
+    backgroundColor: color.accent,
   },
-  actionBtnPrimaryText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
-  deleteBtn: {
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,110,110,0.45)',
-    backgroundColor: 'rgba(255,80,80,0.06)',
-  },
-  deleteBtnText: { color: '#ff8e8e', fontWeight: '800', fontSize: 14 },
+  actionBtnPrimaryText: { ...typeScale.button, color: color.onAccent },
+  deleteBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  deleteBtnText: { ...typeScale.button, color: color.warn },
   dim: { opacity: 0.55 },
-  ceoReadOnly: {
-    marginTop: 20,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    lineHeight: 18,
-    fontStyle: 'italic',
-  },
-  paidHint: {
-    marginTop: 2,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    lineHeight: 18,
-  },
-  syncHint: {
-    marginTop: -2,
-    fontSize: 12,
-    color: 'rgba(255,220,0,0.7)',
-    lineHeight: 18,
-  },
-  syncCard: {
-    marginTop: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
-    padding: 12,
-  },
-  syncWarnTitle: { color: '#FFDC00', fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  syncWarnText: { color: 'rgba(255,255,255,0.65)', fontSize: 12, lineHeight: 17, marginBottom: 10 },
-  syncRefreshBtn: { alignSelf: 'flex-start', width: '100%' },
-  syncMeta: { marginTop: 2, fontSize: 11, color: 'rgba(255,255,255,0.35)' },
-  flowHint: { marginTop: -2, fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 18 },
-  receiptHint: {
-    marginTop: -4,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.55)',
-    lineHeight: 18,
-  },
-  receiptOkHint: {
-    fontSize: 12,
-    color: 'rgba(255,220,0,0.85)',
-    lineHeight: 18,
-    fontWeight: '600',
-  },
+  ceoReadOnly: { ...typeScale.caption },
+  syncHint: { ...typeScale.caption },
+  syncCard: { gap: space.gap },
+  syncWarnTitle: { ...typeScale.rowTitle, color: color.warn },
+  syncWarnText: { ...typeScale.caption },
+  syncRefreshBtn: { alignSelf: 'stretch' },
+  syncMeta: { ...typeScale.caption },
+  receiptHint: { ...typeScale.caption },
 })

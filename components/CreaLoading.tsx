@@ -1,20 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { color, radius, size, space } from '@/lib/theme'
 
-/** Shared loading palette — matches app shell (#0a0a0a / #FFDC00). */
+/** Shared loading palette. Spinners and skeletons stay on the glass text colour. */
 export const CREA_LOAD = {
-  black: '#0a0a0a',
-  yellow: '#FFDC00',
-  card: '#111',
-  bone: 'rgba(255,255,255,0.065)',
-  boneHi: 'rgba(255,255,255,0.11)',
-  accent: 'rgba(255,220,0,0.22)',
-  accentSoft: 'rgba(255,220,0,0.08)',
+  black: color.ground,
+  yellow: color.textOnGlass,
+  card: color.fieldFill,
+  bone: color.fieldFill,
+  boneHi: color.avatarFill,
+  accent: color.textOnGlass,
+  accentSoft: color.fieldFill,
 } as const
 
 const SHIMMER_MS = 1100
 
-/** Placeholder block with a soft yellow-tinted pulse (native driver, no extra deps). */
+/** Placeholder block with a soft pulse (native driver, no extra deps). */
 export function CreaShimmerBox({ style }: { style?: StyleProp<ViewStyle> }) {
   const pulse = useRef(new Animated.Value(0)).current
 
@@ -98,7 +99,7 @@ export function CreaInlineLoader({ size = 'md' }: { size?: 'sm' | 'md' }) {
             width: dotSize,
             height: dotSize,
             borderRadius: dotSize / 2,
-            backgroundColor: CREA_LOAD.yellow,
+            backgroundColor: color.textOnGlass,
             opacity,
           }}
         />
@@ -141,8 +142,8 @@ export function CreaProfileTabSkeleton() {
       </View>
       <View style={styles.profileCard}>
         <CreaShimmerBox style={styles.lineLg} />
-        <CreaShimmerBox style={[styles.lineSm, { marginTop: 10 }]} />
-        <CreaShimmerBox style={[styles.lineMd, { marginTop: 8 }]} />
+        <CreaShimmerBox style={[styles.lineSm, { marginTop: space.gap }]} />
+        <CreaShimmerBox style={[styles.lineMd, { marginTop: space.gap }]} />
       </View>
     </View>
   )
@@ -150,7 +151,7 @@ export function CreaProfileTabSkeleton() {
 
 const styles = StyleSheet.create({
   shimmerShell: {
-    borderRadius: 8,
+    borderRadius: radius.tile,
     overflow: 'hidden',
     backgroundColor: CREA_LOAD.bone,
   },
@@ -167,45 +168,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  feedShell: { gap: 10 },
+  feedShell: { gap: space.group },
   feedCard: {
     flexDirection: 'row',
-    gap: 12,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: CREA_LOAD.card,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    borderLeftWidth: 2,
-    borderLeftColor: CREA_LOAD.accent,
+    gap: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
-  feedAvatar: { width: 44, height: 44, borderRadius: 22 },
-  feedCol: { flex: 1, gap: 8 },
-  lineMeta: { height: 10, width: '42%', borderRadius: 4 },
-  lineTitle: { height: 12, width: '58%', borderRadius: 5 },
-  lineBody: { height: 14, width: '92%', borderRadius: 6 },
-  lineBodyShort: { height: 14, width: '70%', borderRadius: 6 },
-  profileShell: { flex: 1, backgroundColor: CREA_LOAD.black, paddingHorizontal: 16, paddingTop: 8 },
+  feedAvatar: { width: size.touch, height: size.touch, borderRadius: radius.pill },
+  feedCol: { flex: 1, gap: space.gap },
+  lineMeta: { height: 10, width: '42%', borderRadius: radius.pill },
+  lineTitle: { height: 12, width: '58%', borderRadius: radius.pill },
+  lineBody: { height: 14, width: '92%', borderRadius: radius.pill },
+  lineBodyShort: { height: 14, width: '70%', borderRadius: radius.pill },
+  profileShell: { flex: 1, backgroundColor: CREA_LOAD.black, paddingHorizontal: space.screenX, paddingTop: space.gap },
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: space.section,
   },
-  profileBrand: { height: 22, width: 72, borderRadius: 6 },
-  profileIcon: { width: 28, height: 28, borderRadius: 8 },
-  profileMenu: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  profileChip: { height: 34, width: 88, borderRadius: 999 },
-  profileCard: {
-    backgroundColor: CREA_LOAD.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    borderLeftWidth: 2,
-    borderLeftColor: CREA_LOAD.accent,
-    padding: 16,
-  },
-  lineLg: { height: 16, width: '48%', borderRadius: 6 },
-  lineSm: { height: 12, width: '80%', borderRadius: 5 },
-  lineMd: { height: 12, width: '55%', borderRadius: 5 },
+  profileBrand: { height: 22, width: 72, borderRadius: radius.pill },
+  profileIcon: { width: 28, height: 28, borderRadius: radius.pill },
+  profileMenu: { flexDirection: 'row', gap: space.gap, marginBottom: space.section },
+  profileChip: { height: 34, width: 88, borderRadius: radius.pill },
+  profileCard: { gap: space.gap, paddingVertical: space.rowY },
+  lineLg: { height: 16, width: '48%', borderRadius: radius.pill },
+  lineSm: { height: 12, width: '80%', borderRadius: radius.pill },
+  lineMd: { height: 12, width: '55%', borderRadius: radius.pill },
 })

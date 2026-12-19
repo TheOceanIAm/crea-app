@@ -1,23 +1,32 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { router } from 'expo-router'
+import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { ChevronLeft, Share2 } from 'lucide-react-native'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { CreaShimmerBox } from '@/components/CreaLoading'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { CeoPublicProfileView } from '@/components/CeoPublicProfileView'
 import { FreelancerPublicProfileContent } from '@/components/profile/FreelancerPublicProfileContent'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { supabase } from '@/lib/supabase'
 import { loadPublicProfile } from '@/lib/loadPublicProfile'
+import {
+  hydrateSettingsProfileFromDisk,
+  readCachedSettingsProfile,
+  type SettingsProfileCache,
+} from '@/lib/settingsProfileCache'
+import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { postSyncFreelancerProfileToWeb } from '@/lib/syncFreelancerProfileApi'
 import { mirrorProfilesToFreelancerProfiles } from '@/lib/syncFreelancerProfileToWeb'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
@@ -31,13 +40,64 @@ import { profileShareUrl } from '@/lib/shareLinks'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
 
+function rateFromCache(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const value = Number(trimmed)
+  return Number.isFinite(value) ? value : null
+}
+
+function payloadFromSettingsCache(
+  userId: string,
+  cache: SettingsProfileCache
+): FreelancerPublicProfilePayload {
+  return {
+    id: userId,
+    name: cache.editName.trim() || null,
+    role: cache.role.trim() || null,
+    headline: cache.headline.trim() || null,
+    location: cache.location.trim() || null,
+    bio: cache.bio.trim() || null,
+    avatar_url: cache.avatarUrl.trim() || null,
+    skills: cache.skillsList,
+    equipment: cache.equipmentList,
+    portfolio_website: cache.portfolioWebsite.trim() || null,
+    portfolio_instagram: cache.portfolioInstagram.trim() || null,
+    portfolio_linkedin: cache.portfolioLinkedin.trim() || null,
+    portfolio_vimeo: cache.portfolioVimeo.trim() || null,
+    portfolio_behance: cache.portfolioBehance.trim() || null,
+    portfolio_projects: cache.portfolioProjects,
+    day_rate_amount: rateFromCache(cache.dayRate),
+    half_day_rate_amount: rateFromCache(cache.halfDayRate),
+    rates_currency: cache.ratesCurrency.trim() || null,
+    plan_tier: cache.subscriptionTier,
+    subscription_tier: cache.subscriptionTier,
+    portfolio_items_count: cache.portfolioProjects.length,
+  }
+}
+
+function readBootPreview(): {
+  userId: string | null
+  payload: FreelancerPublicProfilePayload | null
+} {
+  const userId = peekWarmedOverview()?.userId ?? null
+  if (!userId) return { userId: null, payload: null }
+  const cache = readCachedSettingsProfile(userId)
+  if (!cache) return { userId, payload: null }
+  return { userId, payload: payloadFromSettingsCache(userId, cache) }
+}
+
 export default function ProfilePreviewScreen() {
   const tabBarInset = useFloatingTabBarBottomInset()
-  const [loading, setLoading] = useState(true)
-  const [payload, setPayload] = useState<FreelancerPublicProfilePayload | null>(null)
-  const [authUserId, setAuthUserId] = useState<string | null>(null)
+  const boot = useMemo(() => readBootPreview(), [])
+  const [loading, setLoading] = useState(!boot.payload)
+  const [payload, setPayload] = useState<FreelancerPublicProfilePayload | null>(boot.payload)
+  const [authUserId, setAuthUserId] = useState<string | null>(boot.userId)
   const [shareOpen, setShareOpen] = useState(false)
   const [liveWidgets, setLiveWidgets] = useState<PublicProfileWidgets | null>(null)
+  const [publicFieldsPending, setPublicFieldsPending] = useState(true)
+  const paintedFromCacheRef = useRef(Boolean(boot.payload))
+  const publicReadyRef = useRef(false)
 
   const load = useCallback(async () => {
     const user = await getAuthUser()
@@ -49,6 +109,21 @@ export default function ProfilePreviewScreen() {
     }
     setAuthUserId(user.id)
 
+    let cache = readCachedSettingsProfile(user.id)
+    if (!cache) {
+      await hydrateSettingsProfileFromDisk(user.id)
+      cache = readCachedSettingsProfile(user.id)
+    }
+    if (cache && !publicReadyRef.current) {
+      setPayload((current) => {
+        if (current) return current
+        paintedFromCacheRef.current = true
+        return payloadFromSettingsCache(user.id, cache)
+      })
+      setPublicFieldsPending(true)
+      setLoading(false)
+    }
+
     const sync = await postSyncFreelancerProfileToWeb()
     if (!sync.ok) {
       await mirrorProfilesToFreelancerProfiles(user.id)
@@ -57,12 +132,16 @@ export default function ProfilePreviewScreen() {
     const { profile, error } = await loadPublicProfile(user.id)
 
     if (error || !profile) {
-      setPayload(null)
+      if (!paintedFromCacheRef.current) setPayload(null)
+      setPublicFieldsPending(false)
       setLoading(false)
       return
     }
 
+    paintedFromCacheRef.current = false
+    publicReadyRef.current = true
     setPayload(profile)
+    setPublicFieldsPending(false)
     setLoading(false)
   }, [])
 
@@ -109,17 +188,53 @@ export default function ProfilePreviewScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={topBarStyle}>
+            <TouchableOpacity
+              style={styles.topBarSide}
+              onPress={() => returnToPreviousScreen(router)}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+            >
+              <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
+            </TouchableOpacity>
+            <View style={styles.topBarTitle} />
+            <View style={[styles.topBarSide, styles.topBarSideRight]} />
+          </View>
+          <View style={styles.previewSkeleton} accessibilityLabel="Loading profile">
+            <CreaShimmerBox style={styles.skelKicker} />
+            <CreaShimmerBox style={styles.skelBanner} />
+            <View style={styles.skelHero}>
+              <CreaShimmerBox style={styles.skelAvatar} />
+              <View style={styles.skelHeroCopy}>
+                <CreaShimmerBox style={styles.skelMeta} />
+                <CreaShimmerBox style={styles.skelRate} />
+                <CreaShimmerBox style={styles.skelMeta} />
+              </View>
+            </View>
+            <CreaShimmerBox style={styles.skelName} />
+            <CreaShimmerBox style={styles.skelHeadline} />
+            <CreaShimmerBox style={styles.skelBio} />
+            <CreaShimmerBox style={styles.skelBioShort} />
+            <View style={styles.skelChips}>
+              <CreaShimmerBox style={styles.skelChip} />
+              <CreaShimmerBox style={styles.skelChip} />
+              <CreaShimmerBox style={styles.skelChip} />
+            </View>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!payload || !authUserId) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backRow} onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -129,6 +244,7 @@ export default function ProfilePreviewScreen() {
           </Text>
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -139,8 +255,8 @@ export default function ProfilePreviewScreen() {
 
   const topBar = (
     <View style={topBarStyle}>
-      <TouchableOpacity style={styles.topBarSide} onPress={() => router.back()} hitSlop={12}>
-        <ChevronLeft size={22} color="#fff" strokeWidth={ICON_STROKE} />
+      <TouchableOpacity style={styles.topBarSide} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
       </TouchableOpacity>
       <Text style={styles.topBarTitle} numberOfLines={1}>
         {name}
@@ -152,13 +268,14 @@ export default function ProfilePreviewScreen() {
           hitSlop={12}
           accessibilityLabel="Share profile"
         >
-          <Share2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
+          <Share2 size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
     </View>
   )
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       {ceo ? (
         <>
@@ -190,8 +307,14 @@ export default function ProfilePreviewScreen() {
               location={payload.location}
               bio={payload.bio}
               avatarUrl={avatarUri}
-              widgets={widgets}
+              widgets={publicFieldsPending ? { sports: null, goodNews: null } : widgets}
             />
+            {publicFieldsPending ? (
+              <View style={styles.previewSkeleton} accessibilityLabel="Loading profile widgets">
+                <CreaShimmerBox style={styles.skelBanner} />
+                <CreaShimmerBox style={styles.skelBio} />
+              </View>
+            ) : null}
           </ScrollView>
         </>
       ) : (
@@ -209,6 +332,7 @@ export default function ProfilePreviewScreen() {
             authUserId={authUserId}
             roleKind={freelancer ? 'freelancer' : 'company'}
             previewMode
+            publicFieldsPending={publicFieldsPending}
             contentBottomPad={0}
             shareModalOpen={shareOpen}
             onShareModalOpenChange={setShareOpen}
@@ -217,35 +341,47 @@ export default function ProfilePreviewScreen() {
         </ScrollView>
       )}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#000000' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   flex: { flex: 1 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.section },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
   },
-  topBarSide: { width: 40, alignItems: 'flex-start', justifyContent: 'center' },
+  topBarSide: { width: size.touch, minHeight: size.touch, alignItems: 'flex-start', justifyContent: 'center' },
   topBarSideRight: { alignItems: 'flex-end' },
-  topBarTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    paddingHorizontal: 8,
+  topBarTitle: { ...typeScale.rowTitle, flex: 1, textAlign: 'center', paddingHorizontal: space.gap },
+  shareIconBtn: { minWidth: size.touch, minHeight: size.touch, alignItems: 'flex-end', justifyContent: 'center' },
+  banner: { marginBottom: space.section },
+  bannerTitle: { ...typeScale.label, marginBottom: space.gap },
+  bannerSub: typeScale.caption,
+  ceoScrollContent: { paddingHorizontal: space.screenX },
+  emptyTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  emptySub: { ...typeScale.caption, textAlign: 'center' },
+  mono: { ...typeScale.caption, fontFamily: 'monospace' },
+  previewSkeleton: { paddingHorizontal: space.screenX, paddingTop: space.gap, gap: space.group },
+  skelKicker: { height: space.group, width: '28%', borderRadius: radius.pill },
+  skelBanner: { height: space.group, width: '78%', borderRadius: radius.pill },
+  skelHero: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginTop: space.gap },
+  skelAvatar: {
+    width: size.touch + size.avatar,
+    height: size.touch + size.avatar,
+    borderRadius: radius.pill,
   },
-  shareIconBtn: { paddingVertical: 6, paddingHorizontal: 4 },
-  banner: { marginBottom: 20, paddingHorizontal: 20 },
-  bannerTitle: { fontSize: 11, fontWeight: '800', color: '#FFDC00', letterSpacing: 2, marginBottom: 6 },
-  bannerSub: { fontSize: 13, color: 'rgba(255,255,255,0.38)', lineHeight: 19 },
-  ceoScrollContent: { paddingHorizontal: 20 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
-  emptySub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  mono: { fontFamily: 'monospace', fontSize: 12, color: '#FFDC00' },
+  skelHeroCopy: { flex: 1, gap: space.gap },
+  skelMeta: { height: space.group, width: '42%', borderRadius: radius.pill },
+  skelRate: { height: space.section, width: '56%', borderRadius: radius.pill },
+  skelName: { height: space.sectionBreak, width: '62%', borderRadius: radius.pill },
+  skelHeadline: { height: space.group, width: '36%', borderRadius: radius.pill },
+  skelBio: { height: space.group, width: '92%', borderRadius: radius.pill },
+  skelBioShort: { height: space.group, width: '70%', borderRadius: radius.pill },
+  skelChips: { flexDirection: 'row', gap: space.gap, marginTop: space.gap },
+  skelChip: { height: size.touch, width: size.touch + size.avatar, borderRadius: radius.pill },
 })

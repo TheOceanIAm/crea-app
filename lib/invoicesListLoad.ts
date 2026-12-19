@@ -22,10 +22,14 @@ export type InvoiceListRow = {
   description?: string | null
   invoice_number?: string | null
   invoice_project_title?: string | null
+  invoice_role_label?: string | null
+  invoice_role_lines?: unknown
   payment_reference?: string | null
   version_no?: number | null
   version_group_id?: string | null
   is_latest?: boolean | null
+  received_at?: string | null
+  pdf_storage_path?: string | null
 }
 
 type ProjectBudgetRow = {

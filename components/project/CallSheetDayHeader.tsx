@@ -1,7 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { ChevronDown, Clock, Cloud, MapPin, Shield } from 'lucide-react-native'
+import { Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { ChevronDown, Cloud, MapPin } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { SafetyBlock } from '@/components/ui/SafetyBlock'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 import { CallSheetShootLocations, shootLocationsPreview } from '@/components/project/CallSheetShootLocations'
 import {
   CALL_SHEET_PLACE_ORDER,
@@ -15,7 +19,7 @@ import {
   type CallSheetPlaces,
   type CallSheetSceneRow,
 } from '@/lib/callSheet'
-import { callSheetShootLocationsEnabled } from '@/lib/callSheetLocations'
+import { callSheetMapsUrl, callSheetShootLocationsEnabled } from '@/lib/callSheetLocations'
 import { fetchCallSheetAtmosphere, type CallSheetAtmosphere } from '@/lib/openMeteoWeather'
 
 type Props = {
@@ -81,7 +85,7 @@ function Fold({
         </View>
         <ChevronDown
           size={18}
-          color={warn ? 'rgba(255,180,80,0.9)' : 'rgba(255,255,255,0.4)'}
+          color={warn ? color.warn : color.textOnGlass}
           strokeWidth={ICON_STROKE}
           style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
         />
@@ -113,7 +117,7 @@ function Field({
         style={[styles.input, multiline && styles.inputTall]}
         value={value}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.25)"
+        placeholderTextColor={color.textDisabled}
         editable={editable}
         onChangeText={onChange}
         multiline={multiline}
@@ -192,7 +196,6 @@ export function CallSheetDayHeader({
   const weatherPreview = weather
     ? `${weather.high}° / ${weather.low}° · ${weather.summary}`
     : weatherError ?? 'Forecast'
-  const safetyPreview = firstLine(day.safety_meeting || day.safety_note, 'Safety notes')
   const notesPreview = firstLine(notes, 'Day notes')
   const medicSet = Boolean(contacts.medic_name?.trim() || contacts.medic_phone?.trim())
   const placesPreview = hospitalEmpty
@@ -208,61 +211,58 @@ export function CallSheetDayHeader({
       .filter(Boolean)
       .join(' · ') || 'None'
 
+  const openHospital = () => {
+    const url = callSheetMapsUrl(places.hospital, Platform.OS === 'android' ? 'android' : 'ios')
+    if (url) void Linking.openURL(url)
+  }
+
   return (
     <View style={styles.wrap}>
-      <View style={styles.callCard}>
-        <View style={styles.callTop}>
-          <View style={styles.callTopText}>
-            <Text style={styles.kicker}>General crew call</Text>
-            <Text style={styles.project} numberOfLines={2}>
-              {projectTitle}
-            </Text>
-            <Text style={styles.dateLine}>{formatCallSheetDate(shootDay)}</Text>
-            {dayLabel ? <Text style={styles.dayOf}>{dayLabel}</Text> : null}
-          </View>
-          <View style={styles.callTimeBox}>
+      <GlassCard>
+        <CardHero
+          kicker={['Call sheet', dayLabel, formatCallSheetDate(shootDay)].filter(Boolean).join(' · ')}
+          hero={you?.call.trim() || 'No call time yet'}
+          heroQuiet={!you?.call.trim()}
+          heroScale="heroTime"
+          supportLabel="Your call"
+          aside={
+          <View style={styles.generalCall}>
             <TextInput
-              style={styles.callTimeInput}
+              style={styles.generalCallInput}
               value={day.general_call}
               placeholder="—"
-              placeholderTextColor="rgba(10,10,10,0.35)"
+              placeholderTextColor={color.textDisabled}
               editable={editable}
               onChangeText={(v) => onChangeDay({ general_call: v })}
-              textAlign="center"
+              textAlign="right"
             />
+            <Text style={styles.generalCallLabel}>General crew call</Text>
           </View>
-        </View>
-        <View style={styles.chipRow}>
-          <Chip label="Breakfast" value={day.breakfast} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ breakfast: v })} />
-          <Chip label="Shoot" value={day.shoot_call} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ shoot_call: v })} />
-          <Chip label="Lunch" value={day.lunch} placeholder="—" editable={editable} onChange={(v) => onChangeDay({ lunch: v })} />
-          <Chip label="Wrap" value={wrapTime} placeholder="—" editable={editable} onChange={onChangeWrap} />
-        </View>
-      </View>
-
-      {you ? (
-        <View style={styles.youCard}>
-          <Text style={styles.youKicker}>Your call</Text>
-          <View style={styles.youRow}>
-            <View style={styles.youTimeBox}>
-              <Clock size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
-              <Text style={styles.youTime}>{you.call.trim() || '—'}</Text>
-            </View>
-            <View style={styles.youMeta}>
+          }
+        >
+          {you ? (
+            <>
               <Text style={styles.youName} numberOfLines={1}>
                 {you.name || 'You'}
                 {you.roleLabel ? ` · ${you.roleLabel}` : ''}
               </Text>
-              <View style={styles.youLocRow}>
-                <MapPin size={14} color="rgba(255,220,0,0.85)" strokeWidth={ICON_STROKE} />
-                <Text style={styles.youLoc} numberOfLines={2}>
-                  {you.location.trim() || 'Location still open'}
-                </Text>
-              </View>
-            </View>
-          </View>
+              <Text style={styles.youLoc} numberOfLines={2}>
+                {you.location.trim() || 'Location still open'}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.project} numberOfLines={1}>
+              {projectTitle}
+            </Text>
+          )}
+        </CardHero>
+        <View style={styles.chipRow}>
+          <Chip label="Breakfast" value={day.breakfast} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ breakfast: v })} />
+          <Chip label="Shoot" value={day.shoot_call} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ shoot_call: v })} />
+          <Chip label="Lunch" value={day.lunch} placeholder="–" editable={editable} onChange={(v) => onChangeDay({ lunch: v })} />
+          <Chip label="Wrap" value={wrapTime} placeholder="–" editable={editable} onChange={onChangeWrap} />
         </View>
-      ) : null}
+      </GlassCard>
 
       {children}
 
@@ -271,7 +271,7 @@ export function CallSheetDayHeader({
           style={[styles.input, styles.notesInput]}
           value={notes}
           placeholder="Schedule, travel, what happened, what's next…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           editable={editable}
           onChangeText={onChangeNotes}
           multiline
@@ -293,52 +293,32 @@ export function CallSheetDayHeader({
 
       <Fold title="Key locations" preview={placesPreview} warn={hospitalEmpty} defaultOpen={hospitalEmpty}>
         <View style={styles.placesHead}>
-          <MapPin size={16} color="rgba(255,255,255,0.45)" strokeWidth={ICON_STROKE} />
+          <MapPin size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
           <Text style={styles.placesTitle}>Parking, basecamp, HMU, wardrobe, hospital</Text>
         </View>
         <View style={styles.placesGrid}>
-          {CALL_SHEET_PLACE_ORDER.map((place) => {
-            const warn = place.key === 'hospital' && hospitalEmpty
-            return (
-              <View key={place.key} style={[styles.placeCard, warn && styles.placeCardWarn]}>
-                <Text style={[styles.placeLabel, warn && styles.placeLabelWarn]}>{place.label}</Text>
-                <TextInput
-                  style={styles.placeInput}
-                  value={places[place.key]}
-                  placeholder={place.key === 'hospital' ? 'Nearest ER — required' : 'Address / stage'}
-                  placeholderTextColor={warn ? 'rgba(255,180,80,0.55)' : 'rgba(255,255,255,0.25)'}
-                  editable={editable}
-                  onChangeText={(v) => onChangePlaces({ [place.key]: v })}
-                  multiline
-                  textAlignVertical="top"
-                />
-              </View>
-            )
-          })}
+          {CALL_SHEET_PLACE_ORDER.filter((place) => place.key !== 'hospital').map((place) => (
+            <View key={place.key} style={styles.placeCard}>
+              <Text style={styles.placeLabel}>{place.label}</Text>
+              <TextInput
+                style={styles.placeInput}
+                value={places[place.key]}
+                placeholder="Address / stage"
+                placeholderTextColor={color.textDisabled}
+                editable={editable}
+                onChangeText={(v) => onChangePlaces({ [place.key]: v })}
+                multiline
+                textAlignVertical="top"
+              />
+            </View>
+          ))}
         </View>
-        {hospitalEmpty ? (
-          <Text style={styles.hospitalHint}>Add the nearest hospital — this is the first thing crew look for.</Text>
-        ) : null}
-        <Field
-          label="Set medic"
-          value={contacts.medic_name ?? ''}
-          placeholder="Name"
-          editable={editable}
-          onChange={(v) => onChangeContacts({ medic_name: v })}
-        />
-        <Field
-          label="Medic phone"
-          value={contacts.medic_phone ?? ''}
-          placeholder="Phone"
-          editable={editable}
-          onChange={(v) => onChangeContacts({ medic_phone: v })}
-        />
       </Fold>
 
       {weatherEnabled ? (
         <Fold title="Weather" preview={weatherPreview}>
           <View style={styles.sideHead}>
-            <Cloud size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+            <Cloud size={16} color={color.text} strokeWidth={ICON_STROKE} />
             <Text style={styles.sideKicker}>Live forecast</Text>
           </View>
           {weather ? (
@@ -362,30 +342,58 @@ export function CallSheetDayHeader({
         </Fold>
       ) : null}
 
-      <Fold title="Safety first" preview={safetyPreview}>
-        <View style={styles.sideHead}>
-          <Shield size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.sideKicker}>On-set safety</Text>
-        </View>
+      <SafetyBlock>
         <TextInput
           style={styles.input}
           value={day.safety_meeting}
           placeholder="Meeting 6:45 · Basecamp"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           editable={editable}
           onChangeText={(v) => onChangeDay({ safety_meeting: v })}
         />
         <TextInput
-          style={[styles.input, styles.inputTall, { marginTop: 8 }]}
+          style={[styles.input, styles.inputTall]}
           value={day.safety_note}
           placeholder={DEFAULT_CALL_SHEET_SAFETY}
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textDisabled}
           editable={editable}
           onChangeText={(v) => onChangeDay({ safety_note: v })}
           multiline
           textAlignVertical="top"
         />
-      </Fold>
+        <Field
+          label="Set medic"
+          value={contacts.medic_name ?? ''}
+          placeholder="Name"
+          editable={editable}
+          onChange={(v) => onChangeContacts({ medic_name: v })}
+        />
+        <Field
+          label="Medic phone"
+          value={contacts.medic_phone ?? ''}
+          placeholder="Phone"
+          editable={editable}
+          onChange={(v) => onChangeContacts({ medic_phone: v })}
+        />
+        <Text style={styles.placeLabel}>Nearest ER</Text>
+        <TextInput
+          style={styles.placeInput}
+          value={places.hospital}
+          placeholder="Nearest ER — required"
+          placeholderTextColor={color.textDisabled}
+          editable={editable}
+          onChangeText={(v) => onChangePlaces({ hospital: v })}
+          multiline
+          textAlignVertical="top"
+        />
+        {places.hospital.trim() ? (
+          <TouchableOpacity onPress={openHospital} accessibilityRole="link">
+            <Text style={styles.mapsLink}>Apple Maps</Text>
+          </TouchableOpacity>
+        ) : hospitalEmpty ? (
+          <Text style={styles.hospitalHint}>Add the nearest hospital — this is the first thing crew look for.</Text>
+        ) : null}
+      </SafetyBlock>
 
       <Fold title="Special instructions" preview={specialPreview}>
         <Field
@@ -460,10 +468,10 @@ function Chip({
     <View style={styles.chip}>
       <Text style={styles.chipLabel}>{label}</Text>
       <TextInput
-        style={styles.chipInput}
+        style={[styles.chipInput, value.trim() ? null : styles.chipInputEmpty]}
         value={value}
         placeholder={placeholder}
-        placeholderTextColor="rgba(255,255,255,0.28)"
+        placeholderTextColor={color.textDisabled}
         editable={editable}
         onChangeText={onChange}
       />
@@ -472,72 +480,71 @@ function Chip({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 8 },
+  wrap: { marginBottom: space.section },
   callCard: {
-    borderRadius: 16,
+    borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
-    backgroundColor: '#121212',
+    borderColor: color.line,
+    backgroundColor: color.fieldFill,
     padding: 16,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
-  callTop: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 14 },
-  callTopText: { flex: 1, minWidth: 0 },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,220,0,0.85)',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
-  project: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 4 },
-  dateLine: { fontSize: 12, color: 'rgba(255,255,255,0.55)', fontWeight: '600' },
+  generalCall: { alignItems: 'flex-end', maxWidth: '46%' },
+  generalCallInput: { ...typeScale.metric, textAlign: 'right', minWidth: 72, padding: 0 },
+  generalCallLabel: { ...typeScale.caption, color: color.textOnGlass, textAlign: 'right' },
+  mapsLink: { ...typeScale.rowTitle, color: color.text, marginTop: space.gap },
+
+  project: { ...typeScale.metric, fontWeight: '800', marginBottom: 4 },
+  dateLine: { ...typeScale.caption, fontWeight: '600' },
   dayOf: {
     marginTop: 6,
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    color: color.text,
   },
   callTimeBox: {
     minWidth: 118,
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     paddingHorizontal: 8,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   callTimeInput: {
-    color: '#0a0a0a',
-    fontSize: 22,
+    color: color.ground,
+    ...typeScale.metric,
     fontWeight: '900',
     minWidth: 96,
     padding: 0,
   },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.gap,
+    marginTop: space.section,
+    paddingTop: space.section,
+    borderTopWidth: 1,
+    borderTopColor: color.lineOnGlass,
+  },
   youCard: {
-    borderRadius: 16,
+    borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.55)',
-    backgroundColor: '#16140a',
+    borderColor: color.line,
+    backgroundColor: color.fieldFill,
     padding: 16,
-    marginBottom: 12,
+    marginBottom: space.group,
   },
   youKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '900',
-    color: '#FFDC00',
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
+    color: color.text,
     marginBottom: 10,
   },
-  youRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  youRow: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   youTimeBox: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     paddingHorizontal: 12,
     paddingVertical: 10,
     flexDirection: 'row',
@@ -545,42 +552,22 @@ const styles = StyleSheet.create({
     gap: 6,
     minWidth: 118,
   },
-  youTime: { color: '#0a0a0a', fontSize: 20, fontWeight: '900' },
+  youTime: { ...typeScale.subScreenTitle, fontWeight: '900' },
   youMeta: { flex: 1, minWidth: 0 },
-  youName: { fontSize: 15, fontWeight: '800', color: '#fff', marginBottom: 4 },
+  youName: { ...typeScale.body, fontWeight: '800', marginBottom: 4 },
   youLocRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  youLoc: { flex: 1, fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.72)', lineHeight: 18 },
-  chip: {
-    flexGrow: 1,
-    minWidth: '45%',
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
+  youLoc: { ...typeScale.rowMeta, flex: 1, fontWeight: '600', lineHeight: 18 },
+  chip: { flexGrow: 1, flexBasis: '22%' },
   chipLabel: {
-    fontSize: 9,
+    ...typeScale.caption,
     fontWeight: '800',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 2,
   },
-  chipInput: { color: '#fff', fontSize: 14, fontWeight: '700', padding: 0 },
-  fold: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 10,
-    overflow: 'hidden',
-  },
-  foldWarn: {
-    borderColor: 'rgba(255,180,80,0.55)',
-    backgroundColor: 'rgba(255,180,80,0.06)',
-  },
+  chipInput: { ...typeScale.rowTitle, fontWeight: '700', padding: 0 },
+  chipInputEmpty: { ...typeScale.caption, fontWeight: '400', color: color.textDisabled },
+  fold: { marginBottom: space.section },
+  foldWarn: {},
   foldHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -590,94 +577,86 @@ const styles = StyleSheet.create({
   },
   foldHeadText: { flex: 1, minWidth: 0 },
   foldTitle: {
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '800',
-    color: 'rgba(255,255,255,0.5)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
   },
-  foldTitleWarn: { color: 'rgba(255,180,80,0.95)' },
+  foldTitleWarn: { color: color.text },
   foldPreview: {
     marginTop: 4,
-    fontSize: 13,
+    ...typeScale.rowMeta,
     fontWeight: '600',
-    color: 'rgba(255,255,255,0.72)',
+    color: color.textOnGlass,
   },
   foldBody: { paddingHorizontal: 14, paddingBottom: 14 },
   sideHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   sideKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
   },
-  weatherTemp: { fontSize: 20, fontWeight: '900', color: '#fff', marginBottom: 4 },
-  weatherSummary: { fontSize: 13, color: 'rgba(255,255,255,0.7)', marginBottom: 6 },
-  weatherSun: { fontSize: 11, color: 'rgba(255,255,255,0.45)', lineHeight: 16 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 17 },
+  weatherTemp: { ...typeScale.subScreenTitle, fontWeight: '900', marginBottom: 4 },
+  weatherSummary: { ...typeScale.rowMeta, marginBottom: 6 },
+  weatherSun: { ...typeScale.caption, lineHeight: 16 },
+  muted: { ...typeScale.caption, lineHeight: 17 },
   placesHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   placesTitle: {
-    fontSize: 11,
+    ...typeScale.caption,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.4)',
+    color: color.textOnGlass,
     flex: 1,
   },
   placesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   placeCard: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
+    backgroundColor: color.ground,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     padding: 10,
     minHeight: 88,
   },
   placeCardWarn: {
-    borderColor: 'rgba(255,180,80,0.55)',
-    backgroundColor: 'rgba(255,180,80,0.06)',
+    borderColor: color.line,
+    backgroundColor: color.fieldFill,
   },
   placeLabel: {
-    fontSize: 9,
+    ...typeScale.caption,
     fontWeight: '800',
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 6,
   },
-  placeLabelWarn: { color: 'rgba(255,180,80,0.9)' },
+  placeLabelWarn: { color: color.text },
   placeInput: {
-    color: '#fff',
-    fontSize: 13,
+    color: color.text,
+    ...typeScale.rowMeta,
     fontWeight: '600',
     minHeight: 44,
     padding: 0,
   },
   hospitalHint: {
-    fontSize: 12,
-    color: 'rgba(255,180,80,0.85)',
+    ...typeScale.caption,
+    color: color.text,
     marginTop: 4,
     lineHeight: 17,
   },
-  field: { marginBottom: 12, flex: 1, minWidth: 0 },
+  field: { marginBottom: space.group, flex: 1, minWidth: 0 },
   fieldLabel: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
+    backgroundColor: color.ground,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: color.line,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     fontWeight: '600',
   },
   inputTall: { minHeight: 72, paddingTop: 11 },

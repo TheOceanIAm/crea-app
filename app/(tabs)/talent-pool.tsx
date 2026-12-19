@@ -3,9 +3,8 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
-  ActivityIndicator,
   Image,
   ScrollView,
   Alert,
@@ -14,9 +13,9 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
-import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
-import { ChevronLeft, MapPin, Plus, Star } from 'lucide-react-native'
+import { setScreenReturn } from '@/lib/screenReturn'
+import { Search, Star } from 'lucide-react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { formatProfileLocationEnglish } from '@/lib/formatProfileLocationEnglish'
@@ -27,7 +26,11 @@ import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { isCeoProfile, isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { isFreelancerTalentPoolPlan } from '@/lib/freelancerPlan'
 import { loadProToolsPlan } from '@/lib/proEntitlement'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { Chip } from '@/components/ui/Chip'
+import { Segmented } from '@/components/ui/Segmented'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { ResponsiveScreen } from '@/components/ResponsiveScreen'
 import { resolveProfileDisplayName } from '@/lib/resolveProfileDisplayName'
 import { isFreelancerProPlanTier } from '@/lib/freelancerPlan'
@@ -687,170 +690,140 @@ export default function TalentPoolScreen() {
 
   if (allowed === null || loading) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-          <ScreenListSkeleton rows={6} />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={styles.loading}>
+            <ScreenListSkeleton rows={6} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!allowed) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <ResponsiveScreen>
-        <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backText}>Back</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.blockTitle}>Talent pool</Text>
-          <Text style={styles.blockSub}>
-            Only available for Pro users. Upgrade to browse freelancers, save favorites, and search by name, location, or skill.
-          </Text>
-        </View>
-        </ResponsiveScreen>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <ResponsiveScreen>
+            <View style={styles.center}>
+              <Text style={styles.blockTitle}>Talent pool</Text>
+              <Text style={styles.blockSub}>
+                Only available for Pro users. Upgrade to browse freelancers, save favorites, and search by name, location, or skill.
+              </Text>
+            </View>
+          </ResponsiveScreen>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
+  const filterOptions = showFavoriteUi
+    ? [
+        { value: 'all', label: 'All' },
+        { value: 'favorites', label: 'Favorites' },
+      ]
+    : [{ value: 'all', label: 'All' }]
+
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ResponsiveScreen>
-      <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-        <Text style={styles.backText}>Dashboard</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.title}>Talent pool</Text>
-      <Text style={styles.subtitle}>Freelancers on Crea — open a public profile to learn more.</Text>
+      <View style={styles.header}>
+        <Text style={typeScale.screenTitle}>Talent pool</Text>
+      </View>
 
       {rows.length > 0 ? (
         <View style={styles.filterBlock}>
-          <Text style={styles.filterLabel}>Show</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            <TouchableOpacity
-              style={[styles.chip, listFilter === 'all' && styles.chipOn]}
-              onPress={() => setListFilter('all')}
-            >
-              <Text style={[styles.chipText, listFilter === 'all' && styles.chipTextOn]}>All</Text>
-            </TouchableOpacity>
-            {showFavoriteUi ? (
-              <TouchableOpacity
-                style={[styles.chip, listFilter === 'favorites' && styles.chipOn]}
-                onPress={() => setListFilter('favorites')}
-              >
-                <Text style={[styles.chipText, listFilter === 'favorites' && styles.chipTextOn]}>Favorites</Text>
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity
-              style={[styles.chip, proOnly && styles.chipOn]}
-              onPress={() => setProOnly((v) => !v)}
-            >
-              <Text style={[styles.chipText, proOnly && styles.chipTextOn]}>Pro</Text>
-            </TouchableOpacity>
-          </ScrollView>
-          <Text style={[styles.filterLabel, { marginTop: 10 }]}>Search</Text>
-          <TextInput
-            style={styles.searchInput}
-            value={skillsQuery}
-            onChangeText={setSkillsQuery}
-            placeholder="Name, location, or skill"
-            placeholderTextColor="rgba(255,255,255,0.28)"
-            autoCapitalize="none"
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-          />
+          <View style={styles.search}>
+            <Search size={18} color={color.textMuted} strokeWidth={ICON_STROKE_LARGE} />
+            <TextInput
+              style={[styles.searchInput, typeScale.body]}
+              value={skillsQuery}
+              onChangeText={setSkillsQuery}
+              placeholder="Name, location, or skill"
+              placeholderTextColor={color.textMuted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              accessibilityLabel="Search talent"
+            />
+          </View>
+          <View style={styles.filterTools}>
+            <View style={styles.segmentGrow}>
+              <Segmented
+                options={filterOptions}
+                value={showFavoriteUi ? listFilter : 'all'}
+                onChange={(value) => setListFilter(value as 'all' | 'favorites')}
+              />
+            </View>
+            <Chip label="Pro" selected={proOnly} onPress={() => setProOnly((v) => !v)} />
+          </View>
           {showFavoriteUi ? (
-            <View style={{ marginTop: 10 }}>
-              <Text style={styles.filterLabel}>Folders</Text>
+            <View style={styles.folderBlock}>
+              <Text style={typeScale.label}>Folders</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                <TouchableOpacity
-                  style={[styles.chip, activeFolderId === null && styles.chipOn]}
-                  onPress={() => setActiveFolderId(null)}
-                >
-                  <Text style={[styles.chipText, activeFolderId === null && styles.chipTextOn]}>All folders</Text>
-                </TouchableOpacity>
+                <Chip label="All folders" selected={activeFolderId === null} onPress={() => setActiveFolderId(null)} />
                 {folders.map((f) => (
-                  <TouchableOpacity
+                  <Chip
                     key={f.id}
-                    style={[styles.chip, activeFolderId === f.id && styles.chipOn]}
+                    label={`${f.name} (${f.profileIds.length})`}
+                    selected={activeFolderId === f.id}
                     onPress={() => setActiveFolderId(f.id)}
-                  >
-                    <Text style={[styles.chipText, activeFolderId === f.id && styles.chipTextOn]}>
-                      {f.name} ({f.profileIds.length})
-                    </Text>
-                  </TouchableOpacity>
+                  />
                 ))}
-                <TouchableOpacity style={styles.chip} onPress={() => setShowNewFolderInput((v) => !v)}>
-                  <Text style={styles.chipText}>+ New folder</Text>
-                </TouchableOpacity>
+                <Chip label="New folder" onPress={() => setShowNewFolderInput((v) => !v)} />
               </ScrollView>
               {showNewFolderInput ? (
-                <View style={{ marginTop: 8, flexDirection: 'row', gap: 8 }}>
+                <View style={styles.inline}>
                   <TextInput
-                    style={[styles.searchInput, { flex: 1 }]}
+                    style={[styles.searchInput, styles.inlineInput, typeScale.body]}
                     value={newFolderName}
                     onChangeText={setNewFolderName}
                     placeholder="Folder name"
-                    placeholderTextColor="rgba(255,255,255,0.28)"
+                    placeholderTextColor={color.textMuted}
+                    accessibilityLabel="Folder name"
                   />
-                  <TouchableOpacity
-                    style={[styles.chipOn, { paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'center', alignItems: 'center' }]}
-                    onPress={() => void createFolder()}
-                    accessibilityLabel="Create folder"
-                  >
-                    <Plus size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
-                  </TouchableOpacity>
+                  <Chip label="Create" accessibilityLabel="Create folder" onPress={() => void createFolder()} />
                 </View>
               ) : null}
               {folders.length > 0 ? (
-                <View style={{ marginTop: 8, gap: 6 }}>
+                <View style={styles.manage}>
                   {folders.map((f, i) => (
-                    <View key={`manage:${f.id}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <View key={`manage:${f.id}`} style={styles.manageRow}>
                       {renamingFolderId === f.id ? (
                         <>
                           <TextInput
-                            style={[styles.searchInput, { flex: 1, paddingVertical: 8 }]}
+                            style={[styles.searchInput, styles.inlineInput, typeScale.body]}
                             value={renameFolderName}
                             onChangeText={setRenameFolderName}
                             placeholder="Rename folder"
-                            placeholderTextColor="rgba(255,255,255,0.28)"
+                            placeholderTextColor={color.textMuted}
+                            accessibilityLabel="Rename folder"
                           />
-                          <TouchableOpacity style={styles.chipOn} onPress={() => void renameFolder()}>
-                            <Text style={[styles.chipTextOn, { paddingHorizontal: 10, paddingVertical: 8 }]}>Save</Text>
-                          </TouchableOpacity>
+                          <Chip label="Save" selected onPress={() => void renameFolder()} />
                         </>
                       ) : (
                         <>
-                          <TouchableOpacity
-                            style={{ flex: 1 }}
+                          <Pressable
+                            style={styles.folderName}
                             onPress={() => setActiveFolderId(f.id)}
                             accessibilityRole="button"
                             accessibilityLabel={`Open folder ${f.name}`}
                           >
-                            <Text style={[styles.chipText, activeFolderId === f.id && styles.chipTextOn]} numberOfLines={1}>
+                            <Text style={activeFolderId === f.id ? styles.folderNameOn : typeScale.rowTitle} numberOfLines={1}>
                               {f.name}
                             </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity style={styles.chip} onPress={() => moveFolder(f.id, -1)} disabled={i === 0}>
-                            <Text style={styles.chipText}>↑</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity style={styles.chip} onPress={() => moveFolder(f.id, 1)} disabled={i === folders.length - 1}>
-                            <Text style={styles.chipText}>↓</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.chip}
+                          </Pressable>
+                          <Chip label="Up" accessibilityLabel={`Move ${f.name} up`} onPress={i === 0 ? undefined : () => moveFolder(f.id, -1)} />
+                          <Chip label="Down" accessibilityLabel={`Move ${f.name} down`} onPress={i === folders.length - 1 ? undefined : () => moveFolder(f.id, 1)} />
+                          <Chip
+                            label="Rename"
                             onPress={() => {
                               setRenamingFolderId(f.id)
                               setRenameFolderName(f.name)
                             }}
-                          >
-                            <Text style={styles.chipText}>Rename</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity style={styles.chip} onPress={() => void deleteFolder(f.id)}>
-                            <Text style={styles.chipText}>Delete</Text>
-                          </TouchableOpacity>
+                          />
+                          <Chip label="Delete" onPress={() => void deleteFolder(f.id)} />
                         </>
                       )}
                     </View>
@@ -865,23 +838,21 @@ export default function TalentPoolScreen() {
       {loadError ? (
         <View style={styles.banner}>
           <Text style={styles.bannerText}>{loadError}</Text>
-          <Text style={styles.bannerHint}>
-            Try again in a moment.
-          </Text>
+          <Text style={styles.bannerHint}>Try again in a moment.</Text>
         </View>
       ) : null}
 
       <FlatList
-        style={{ flex: 1, marginBottom: tabBarInset + 12 }}
+        style={styles.listFlex}
         data={displayRows}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabBarInset + space.section }]}
         showsVerticalScrollIndicator={false}
         initialNumToRender={12}
         maxToRenderPerBatch={10}
         windowSize={7}
         extraData={skillsQuery}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={color.accent} />}
         ListEmptyComponent={
           !loadError ? (
             <Text style={styles.empty}>
@@ -905,84 +876,71 @@ export default function TalentPoolScreen() {
         }
         renderItem={({ item }) => {
           const isFav = favoriteProfileIds.includes(item.id)
+          const place = item.location ? formatProfileLocationEnglish(item.location) : ''
+          const meta = [item.role, place].filter(Boolean).join(' · ')
           return (
             <View style={styles.cardRow}>
-              <TouchableOpacity
+              <Pressable
                 style={styles.cardMain}
-                activeOpacity={0.75}
-                onPress={() => router.push(`/profile/${item.id}` as Href)}
+                accessibilityRole="button"
+                accessibilityLabel={item.name}
+                onPress={() => {
+                  setScreenReturn('/(tabs)/talent-pool')
+                  router.push(`/profile/${item.id}` as Href)
+                }}
               >
-                <View style={styles.avatarWrap}>
-                  {item.avatarUrl ? (
-                    <Image source={{ uri: item.avatarUrl }} style={styles.avatar} />
-                  ) : (
-                    <View style={styles.avatarPh}>
-                      <Text style={styles.avatarLetter}>{initial(item.name)}</Text>
-                    </View>
-                  )}
-                </View>
+                {item.avatarUrl ? (
+                  <Image source={{ uri: item.avatarUrl }} style={styles.avatar} />
+                ) : (
+                  <View style={styles.avatarPh}>
+                    <Text style={styles.avatarLetter}>{initial(item.name)}</Text>
+                  </View>
+                )}
                 <View style={styles.meta}>
                   <View style={styles.nameRow}>
-                    <Text style={[styles.name, styles.nameFlex]} numberOfLines={1}>
+                    <Text style={typeScale.rowTitle} numberOfLines={1}>
                       {item.name}
                     </Text>
-                    {item.isPro ? (
-                      <View style={styles.proPill}>
-                        <Text style={styles.proPillText}>PRO</Text>
-                      </View>
-                    ) : null}
+                    {item.isPro ? <Text style={styles.proPill}>Pro</Text> : null}
                   </View>
                   {item.headline ? (
-                    <Text style={styles.headline} numberOfLines={1}>
+                    <Text style={typeScale.rowMeta} numberOfLines={1}>
                       {item.headline}
                     </Text>
                   ) : null}
-                  {item.location ? (
-                    <View style={styles.locRow}>
-                      <MapPin size={12} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
-                      <Text style={styles.location} numberOfLines={1}>
-                        {formatProfileLocationEnglish(item.location)}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {item.role ? (
-                    <Text style={styles.rolePill} numberOfLines={1}>
-                      {item.role}
+                  {meta ? (
+                    <Text style={typeScale.caption} numberOfLines={1}>
+                      {meta}
                     </Text>
                   ) : null}
                 </View>
-              </TouchableOpacity>
+              </Pressable>
               {showFavoriteUi ? (
-                <View style={{ alignItems: 'flex-end', paddingVertical: 8 }}>
-                  <TouchableOpacity
+                <View style={styles.favCol}>
+                  <Pressable
                     style={styles.starBtn}
                     onPress={() => void toggleFavorite(item.id)}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    hitSlop={space.rowY}
+                    accessibilityRole="button"
                     accessibilityLabel={isFav ? 'Remove from favorites' : 'Add to favorites'}
                   >
                     <Star
-                      size={22}
-                      color="#FFDC00"
-                      strokeWidth={ICON_STROKE}
-                      fill={isFav ? '#FFDC00' : 'transparent'}
+                      size={20}
+                      color={isFav ? color.accent : color.textDisabled}
+                      strokeWidth={ICON_STROKE_LARGE}
+                      fill={isFav ? color.accent : 'transparent'}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                   {isFav && folders.length > 0 ? (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingRight: 8 }}>
-                      {folders.map((f) => {
-                        const inFolder = f.profileIds.includes(item.id)
-                        return (
-                          <TouchableOpacity
-                            key={`${item.id}:${f.id}`}
-                            style={[styles.chip, inFolder && styles.chipOn, { paddingVertical: 5, paddingHorizontal: 10 }]}
-                            onPress={() => void toggleFolderMembership(f.id, item.id)}
-                          >
-                            <Text style={[styles.chipText, inFolder && styles.chipTextOn]} numberOfLines={1}>
-                              {f.name}
-                            </Text>
-                          </TouchableOpacity>
-                        )
-                      })}
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                      {folders.map((f) => (
+                        <Chip
+                          key={`${item.id}:${f.id}`}
+                          label={f.name}
+                          selected={f.profileIds.includes(item.id)}
+                          onPress={() => void toggleFolderMembership(f.id, item.id)}
+                        />
+                      ))}
                     </ScrollView>
                   ) : null}
                 </View>
@@ -993,122 +951,83 @@ export default function TalentPoolScreen() {
       />
       </ResponsiveScreen>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 20, paddingTop: 8 },
-  backText: { fontSize: 16, fontWeight: '600', color: '#FFDC00' },
-  title: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#ffffff',
-    paddingHorizontal: 20,
-    marginTop: 8,
-    letterSpacing: 0.5,
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  loading: { paddingHorizontal: space.screenX, paddingTop: space.rowY },
+  header: { paddingHorizontal: space.screenX, paddingTop: space.screenTop, gap: space.gap },
+  subtitle: typeScale.rowMeta,
+  filterBlock: { paddingHorizontal: space.screenX, marginTop: space.section, gap: space.section },
+  search: {
+    minHeight: size.field,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    paddingHorizontal: space.rowY,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
   },
-  subtitle: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.4)',
-    paddingHorizontal: 20,
-    marginTop: 6,
-    marginBottom: 8,
-    lineHeight: 18,
-  },
-  filterBlock: { paddingHorizontal: 20, marginBottom: 8 },
-  filterLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.2,
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  chipRow: { flexDirection: 'row', gap: 8, paddingBottom: 4 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#111',
-  },
-  chipOn: { borderColor: '#FFDC00', backgroundColor: 'rgba(255,220,0,0.12)' },
-  chipText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
-  chipTextOn: { color: '#FFDC00' },
-  searchInput: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#fff',
-  },
-  list: { paddingHorizontal: 20, paddingBottom: 40 },
+  searchInput: { flex: 1, color: color.text, paddingVertical: space.rowY },
+  filterTools: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  segmentGrow: { flex: 1, minWidth: 0 },
+  folderBlock: { gap: space.gap },
+  chipRow: { flexDirection: 'row', gap: space.gap, alignItems: 'center' },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  inlineInput: { minHeight: size.field },
+  manage: { gap: space.gap },
+  manageRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.gap },
+  folderName: { flexGrow: 1, flexBasis: 120, minHeight: size.touch, justifyContent: 'center' },
+  folderNameOn: { ...typeScale.rowTitle, color: color.text },
+  listFlex: { flex: 1 },
+  list: { paddingHorizontal: space.screenX, flexGrow: 1 },
   cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
+    gap: space.gap,
   },
-  cardMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, minWidth: 0 },
-  starBtn: { paddingHorizontal: 12, paddingVertical: 14 },
-  avatarWrap: {},
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#222' },
+  cardMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.rowY, paddingVertical: space.rowY, minWidth: 0 },
+  favCol: { alignItems: 'flex-end', gap: space.gap, maxWidth: 160 },
+  starBtn: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   avatarPh: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#222',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarLetter: { fontSize: 20, fontWeight: '800', color: '#FFDC00' },
-  meta: { flex: 1, minWidth: 0 },
-  name: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 2 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2, minWidth: 0 },
-  nameFlex: { flexShrink: 1, marginBottom: 0 },
+  avatarLetter: typeScale.tag,
+  meta: { flex: 1, minWidth: 0, gap: 3 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minWidth: 0 },
   proPill: {
+    ...typeScale.tag,
+    color: color.textOnGlass,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderRadius: 999,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderColor: color.lineOnGlass,
+    borderRadius: radius.tile,
+    paddingHorizontal: space.gap,
+    overflow: 'hidden',
   },
-  proPillText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 0.6,
-  },
-  headline: { fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 4 },
-  locRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  location: { fontSize: 12, color: 'rgba(255,255,255,0.3)', flex: 1 },
-  rolePill: {
-    marginTop: 4,
-    fontSize: 11,
-    fontWeight: '600',
-    color: 'rgba(255,220,0,0.85)',
-    textTransform: 'capitalize',
-  },
-  empty: { color: 'rgba(255,255,255,0.35)', textAlign: 'center', marginTop: 40 },
-  blockTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 8 },
-  blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.45)', textAlign: 'center' },
+  empty: { ...typeScale.rowMeta, textAlign: 'center', marginTop: space.section },
+  blockTitle: { ...typeScale.subScreenTitle, textAlign: 'center', marginBottom: space.gap },
+  blockSub: { ...typeScale.body, color: color.textMuted, textAlign: 'center' },
   banner: {
-    marginHorizontal: 20,
-    marginBottom: 12,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: 'rgba(239,68,68,0.12)',
+    marginHorizontal: space.screenX,
+    marginTop: space.rowY,
+    padding: space.rowY,
+    borderRadius: radius.block,
+    backgroundColor: color.warnFill,
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.25)',
+    borderColor: color.warnBorder,
+    gap: space.gap,
   },
-  bannerText: { fontSize: 13, color: 'rgba(255,200,200,0.95)', marginBottom: 6 },
-  bannerHint: { fontSize: 11, color: 'rgba(255,255,255,0.45)', lineHeight: 16 },
-  mono: { fontFamily: 'monospace', fontSize: 11, color: '#FFDC00' },
+  bannerText: { ...typeScale.rowMeta, color: color.warn },
+  bannerHint: typeScale.caption,
 })

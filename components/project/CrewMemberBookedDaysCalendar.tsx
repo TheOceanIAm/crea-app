@@ -5,6 +5,7 @@ import { buildMonthSlotMatrix } from '@/lib/calendarMonth'
 import { toISODateLocal } from '@/lib/availabilityCalendar'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import type { BookedDateEntry } from '@/lib/memberBookedDates'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   productionWindowStart: string
@@ -79,18 +80,16 @@ export function CrewMemberBookedDaysCalendar({
             Set the overall production window on Overview first — then tap shoot days here (within that range).
           </Text>
         ) : (
-          <Text style={styles.hint}>
-            Tap a day to cycle: off → full day → half day → off. Then save.
-          </Text>
+          <Text style={styles.hint}>Tap a day to cycle off, full day, then half day.</Text>
         )
       ) : null}
       <View style={styles.monthNav}>
         <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
         <Text style={styles.month}>{monthLabel}</Text>
         <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
       <View style={styles.weekRow}>
@@ -163,21 +162,21 @@ export function CrewMemberBookedDaysCalendar({
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: 10 },
-  warn: { fontSize: 11, color: '#fbbf24', lineHeight: 15, marginBottom: 8 },
-  hint: { fontSize: 11, color: 'rgba(255,255,255,0.38)', lineHeight: 15, marginBottom: 10 },
+  warn: { ...typeScale.caption, lineHeight: 15, marginBottom: 8 },
+  hint: { ...typeScale.caption, lineHeight: 15, marginBottom: 10 },
   monthNav: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 10,
   },
-  month: { fontSize: 13, fontWeight: '800', color: '#fff', flex: 1, textAlign: 'center' },
+  month: { ...typeScale.rowMeta, fontWeight: '800', flex: 1, textAlign: 'center' },
   weekRow: { flexDirection: 'row', marginBottom: 4 },
   weekCell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   weekLbl: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.28)',
+    color: color.textOnGlass,
   },
   dayWrap: {
     width: '100%',
@@ -192,8 +191,8 @@ const styles = StyleSheet.create({
     right: 4,
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
     zIndex: 2,
   },
   dayBox: {
@@ -201,40 +200,40 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 32,
     maxWidth: 44,
-    borderRadius: 6,
+    borderRadius: radius.tile,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: color.fieldFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: color.line,
   },
   daySelectable: {
-    backgroundColor: 'rgba(34,197,94,0.16)',
-    borderColor: 'rgba(34,197,94,0.35)',
+    backgroundColor: color.fieldFill,
+    borderColor: color.line,
   },
   dayMuted: {
     opacity: 0.35,
   },
   daySelected: {
-    borderColor: '#FFDC00',
+    borderColor: color.line,
     borderWidth: 2,
-    backgroundColor: 'rgba(255,220,0,0.14)',
+    backgroundColor: color.selectedFill,
   },
   dayHalf: {
-    borderColor: 'rgba(255,220,0,0.65)',
+    borderColor: color.line,
     borderWidth: 2,
     borderStyle: 'dashed',
-    backgroundColor: 'rgba(255,220,0,0.07)',
+    backgroundColor: color.selectedFill,
   },
   halfBadge: {
     position: 'absolute',
     bottom: 1,
-    fontSize: 8,
+    ...typeScale.body,
     fontWeight: '800',
-    color: '#FFDC00',
+    color: color.text,
   },
-  cellNum: { fontSize: 11, color: 'rgba(134,239,172,0.95)', fontWeight: '600' },
-  cellNumMuted: { color: 'rgba(255,255,255,0.22)' },
-  cellNumSel: { color: '#FFDC00' },
+  cellNum: { ...typeScale.caption, fontWeight: '600' },
+  cellNumMuted: { color: color.textOnGlass },
+  cellNumSel: { color: color.text },
   dimmed: { opacity: 0.45 },
 })

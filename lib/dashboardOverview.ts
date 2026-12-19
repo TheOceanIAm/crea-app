@@ -160,7 +160,7 @@ export function quickActionsForRole(
       { label: 'Projects', icon: Briefcase, href: '/(tabs)/workspace-projects' },
       { label: 'Talent pool', icon: Users, href: '/(tabs)/talent-pool' },
       { label: 'Messages', icon: MessageCircle, href: '/(tabs)/messages' },
-      { label: 'Invoices', icon: Receipt, href: '/(tabs)/invoices' },
+      { label: 'Finance', icon: Receipt, href: '/(tabs)/invoices' },
       { label: 'Settings', icon: Settings2, href: '/(tabs)/profile' },
     ]
   }
@@ -168,7 +168,7 @@ export function quickActionsForRole(
     return [
       { label: 'Job pool', icon: Briefcase, href: '/(tabs)/jobs' },
       { label: 'Messages', icon: MessageCircle, href: '/(tabs)/messages' },
-      { label: 'Invoices', icon: Receipt, href: '/(tabs)/invoices' },
+      { label: 'Finance', icon: Receipt, href: '/(tabs)/invoices' },
       { label: 'Settings', icon: Settings2, href: '/(tabs)/profile' },
     ]
   }
@@ -192,7 +192,7 @@ export function quickActionsForRole(
       })
     }
     base.push({
-      label: 'Invoices',
+      label: 'Finance',
       icon: Receipt,
       href: '/(tabs)/invoices',
       disabled: !freelancerHasInvoicing(plan),
@@ -200,7 +200,7 @@ export function quickActionsForRole(
     })
     base.push({ label: 'Availability', icon: CalendarDays, href: '/(tabs)/availability' })
   } else {
-    base.push({ label: 'Invoices', icon: Receipt, href: '/(tabs)/invoices' })
+    base.push({ label: 'Finance', icon: Receipt, href: '/(tabs)/invoices' })
   }
   base.push({ label: 'Settings', icon: Settings2, href: '/(tabs)/profile' })
   return base

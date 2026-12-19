@@ -17,6 +17,7 @@ import { router } from 'expo-router'
 import { Briefcase, Building2, Camera, ChevronLeft } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { ACCOUNT_ROLE_COPY } from '@/lib/accountRoleCopy'
 import { profileNeedsOnboarding } from '@/lib/onboardingGate'
 import { pickAndUploadAvatarOnly } from '@/lib/uploadProfileAvatar'
@@ -299,7 +300,7 @@ export default function OnboardingScreen() {
   if (checking) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -353,7 +354,7 @@ export default function OnboardingScreen() {
                 activeOpacity={0.85}
               >
                 <View style={styles.roleIconWrap}>
-                  <Briefcase size={28} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Briefcase size={28} color={color.text} strokeWidth={ICON_STROKE} />
                 </View>
                 <Text style={styles.roleTitle}>{ACCOUNT_ROLE_COPY.getBooked.label}</Text>
                 <Text style={styles.roleDesc}>{ACCOUNT_ROLE_COPY.getBooked.desc}</Text>
@@ -365,7 +366,7 @@ export default function OnboardingScreen() {
                 activeOpacity={0.85}
               >
                 <View style={styles.roleIconWrap}>
-                  <Building2 size={28} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Building2 size={28} color={color.text} strokeWidth={ICON_STROKE} />
                 </View>
                 <Text style={styles.roleTitle}>{ACCOUNT_ROLE_COPY.hireCrew.label}</Text>
                 <Text style={styles.roleDesc}>{ACCOUNT_ROLE_COPY.hireCrew.desc}</Text>
@@ -377,7 +378,7 @@ export default function OnboardingScreen() {
           {step === 1 && roleChoice && !IOS_SUBSCRIPTION_PURCHASE_ON_WEB_ONLY ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -423,7 +424,7 @@ export default function OnboardingScreen() {
           {step === 2 ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -435,7 +436,7 @@ export default function OnboardingScreen() {
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder={roleChoice === 'company' ? 'e.g. North Frame Studio' : 'e.g. Jamie Chen'}
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="words"
               />
 
@@ -451,7 +452,7 @@ export default function OnboardingScreen() {
                     ? 'e.g. Commercial production · Berlin'
                     : 'e.g. Web Designer · Director of Photography'
                 }
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={color.textMuted}
               />
             </>
           ) : null}
@@ -459,7 +460,7 @@ export default function OnboardingScreen() {
           {step === 3 ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
 
@@ -483,7 +484,7 @@ export default function OnboardingScreen() {
                   ) : profileInitial ? (
                     <Text style={styles.avatarLetter}>{profileInitial}</Text>
                   ) : (
-                    <Camera size={28} color="rgba(255,220,0,0.5)" strokeWidth={ICON_STROKE} />
+                    <Camera size={28} color={color.text} strokeWidth={ICON_STROKE} />
                   )}
                 </View>
                 <View style={styles.avatarMeta}>
@@ -512,7 +513,7 @@ export default function OnboardingScreen() {
                     value={dayRate}
                     onChangeText={setDayRate}
                     placeholder="e.g. 650"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     keyboardType="decimal-pad"
                   />
                   <View style={styles.rateChipRow}>
@@ -553,8 +554,8 @@ export default function OnboardingScreen() {
                   <Switch
                     value={termsAccepted}
                     onValueChange={setTermsAccepted}
-                    trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                    thumbColor={termsAccepted ? '#FFDC00' : '#888'}
+                    trackColor={{ false: color.line, true: color.good }}
+                    thumbColor={termsAccepted ? color.text : color.textMuted}
                   />
                 </View>
               </View>
@@ -580,7 +581,7 @@ export default function OnboardingScreen() {
             activeOpacity={0.85}
           >
             {saving ? (
-              <ActivityIndicator color="#0a0a0a" />
+              <ActivityIndicator color={color.onAccent} />
             ) : (
               <Text style={styles.primaryBtnText}>
                 {step === 3 ? 'Finish' : 'Continue'}
@@ -620,168 +621,107 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1, backgroundColor: color.ground },
   flex: { flex: 1 },
-  centered: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
+  centered: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 24, paddingBottom: 32 },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 2,
-    marginBottom: 10,
-    marginTop: 8,
-  },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 10, letterSpacing: 0.2 },
-  sub: { fontSize: 14, color: 'rgba(255,255,255,0.38)', lineHeight: 20, marginBottom: 28 },
-  roleGrid: { gap: 14, marginBottom: 28 },
+  scrollContent: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak },
+  kicker: { ...typeScale.label, marginBottom: space.group, marginTop: space.gap },
+  title: { ...typeScale.screenTitle, marginBottom: space.group },
+  sub: { ...typeScale.caption, marginBottom: space.sectionBreak },
+  roleGrid: { gap: space.section, marginBottom: space.sectionBreak },
   roleCard: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.block,
+    padding: space.cardPad,
   },
-  roleCardSelected: {
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
-  },
+  roleCardSelected: { backgroundColor: color.selectedFill },
   roleIconWrap: {
     width: 52,
     height: 52,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.15)',
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    marginBottom: space.section,
   },
-  roleTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 6 },
-  roleDesc: { fontSize: 13, color: 'rgba(255,255,255,0.4)', lineHeight: 18 },
-  legalHint: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.28)',
-    lineHeight: 16,
-    marginTop: 8,
+  roleTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  roleDesc: typeScale.caption,
+  legalHint: { ...typeScale.caption, marginTop: space.gap },
+  trialFootnote: { ...typeScale.caption, marginBottom: space.gap },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    marginBottom: space.section,
+    alignSelf: 'flex-start',
+    minHeight: size.touch,
   },
-  trialFootnote: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.28)',
-    lineHeight: 16,
-    marginTop: -12,
-    marginBottom: 8,
-  },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 20, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  fieldLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-  },
-  fieldLabelSpaced: { marginTop: 18 },
+  backText: typeScale.rowTitle,
+  fieldLabel: { ...typeScale.label, marginBottom: space.gap },
+  fieldLabelSpaced: { marginTop: space.section },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#ffffff',
-    fontSize: 16,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
   avatarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 20,
+    gap: space.section,
+    marginBottom: space.section,
   },
   avatarCircle: {
     width: 72,
     height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  avatarCircleInitial: {
-    backgroundColor: '#FFDC00',
-    borderColor: '#FFDC00',
-  },
-  avatarLetter: { fontSize: 28, fontWeight: '800', color: '#0a0a0a' },
-  avatarImage: { width: 72, height: 72, borderRadius: 36 },
+  avatarCircleInitial: { backgroundColor: color.avatarFill },
+  avatarLetter: typeScale.hero,
+  avatarImage: { width: 72, height: 72, borderRadius: radius.pill },
   avatarMeta: { flex: 1 },
-  avatarCta: { fontSize: 16, fontWeight: '700', color: '#FFDC00', marginBottom: 4 },
-  avatarHint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
-  rateChipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 12,
-    marginBottom: 20,
-  },
+  avatarCta: { ...typeScale.rowTitle, marginBottom: space.gap },
+  avatarHint: typeScale.caption,
+  rateChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group, marginBottom: space.section },
   rateChip: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 100,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderRadius: radius.pill,
+    minHeight: 34,
+    paddingHorizontal: space.group,
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  rateChipSelected: {
-    backgroundColor: '#FFDC00',
-    borderColor: '#FFDC00',
-  },
-  rateChipText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
-  rateChipTextSelected: { color: '#0a0a0a' },
-  termsCard: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 8,
-  },
+  rateChipSelected: { backgroundColor: color.selectedFill },
+  rateChipText: { ...typeScale.tag, color: color.textOnGlass },
+  rateChipTextSelected: { color: color.text },
+  termsCard: { marginBottom: space.gap },
   notifyBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    gap: 12,
+    paddingVertical: space.rowY,
+    gap: space.group,
   },
   notifyBlockText: { flex: 1 },
-  notifyBlockTitle: { fontSize: 15, fontWeight: '600', color: '#ffffff', marginBottom: 6 },
-  notifyBlockSub: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 19 },
-  linkInline: { color: '#FFDC00', fontWeight: '700', textDecorationLine: 'underline' },
+  notifyBlockTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  notifyBlockSub: typeScale.caption,
+  linkInline: { color: color.text, fontWeight: '600', textDecorationLine: 'underline' },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 100,
-    paddingVertical: 16,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    marginTop: 28,
+    justifyContent: 'center',
+    marginTop: space.sectionBreak,
   },
   primaryBtnDisabled: { opacity: 0.45 },
-  primaryBtnText: { color: '#0a0a0a', fontSize: 16, fontWeight: '800' },
-  stepHint: {
-    textAlign: 'center',
-    marginTop: 16,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.25)',
-    letterSpacing: 1,
-  },
-  signOutRow: { alignSelf: 'center', marginTop: 20, paddingVertical: 8 },
-  signOutText: { fontSize: 14, color: 'rgba(255,255,255,0.35)', fontWeight: '600' },
+  primaryBtnText: { ...typeScale.button, color: color.onAccent },
+  stepHint: { ...typeScale.caption, textAlign: 'center', marginTop: space.section },
+  signOutRow: { alignSelf: 'center', marginTop: space.section, minHeight: size.touch, justifyContent: 'center' },
+  signOutText: { ...typeScale.rowTitle, color: color.warn },
 })

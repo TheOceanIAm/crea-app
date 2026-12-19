@@ -15,6 +15,8 @@ import {
   getCreaWebRegisterUrl,
 } from '@/lib/iosAppStoreCompliance'
 import { ResponsiveScreen } from '@/components/ResponsiveScreen'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('')
@@ -53,8 +55,9 @@ export default function LoginScreen() {
   }
 
   return (
+    <ScreenBackground glow style={styles.container}>
     <KeyboardAvoidingView
-      style={styles.container}
+      style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ResponsiveScreen variant="compact">
@@ -66,7 +69,7 @@ export default function LoginScreen() {
           <TextInput
             style={styles.input}
             placeholder="Email"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={color.textMuted}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -78,6 +81,7 @@ export default function LoginScreen() {
           <PasswordField
             style={styles.input}
             placeholder="Password"
+            placeholderTextColor={color.textMuted}
             value={password}
             onChangeText={setPassword}
             textContentType="password"
@@ -90,7 +94,7 @@ export default function LoginScreen() {
             disabled={loading}
           >
             {loading
-              ? <ActivityIndicator color="#0a0a0a" />
+              ? <ActivityIndicator color={color.onAccent} />
               : <Text style={styles.buttonText}>Log in</Text>
             }
           </TouchableOpacity>
@@ -143,48 +147,40 @@ export default function LoginScreen() {
       </View>
       </ResponsiveScreen>
     </KeyboardAvoidingView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0a0a0a' },
-  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  logo: {
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1,
-    marginBottom: 48,
-    textAlign: 'center',
-  },
-  form: { gap: 12 },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX },
+  logo: { marginBottom: space.group },
+  subtitle: { ...typeScale.caption, marginBottom: space.sectionBreak, textAlign: 'center' },
+  form: { gap: space.group },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#ffffff',
-    fontSize: 15,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
   button: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 100,
-    paddingVertical: 15,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
+    marginTop: space.gap,
   },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#0a0a0a', fontSize: 15, fontWeight: '700', letterSpacing: 0.5 },
-  forgotRow: { alignSelf: 'center', marginTop: 16, paddingVertical: 8 },
-  forgotText: { color: 'rgba(255,255,255,0.45)', fontSize: 14, fontWeight: '600' },
-  subscribeRow: { alignSelf: 'center', marginTop: 8, paddingVertical: 8 },
-  subscribeLink: { color: '#FFDC00', fontSize: 14, fontWeight: '700' },
-  previewRow: { alignSelf: 'center', marginTop: 4, paddingVertical: 8 },
-  previewLink: { color: 'rgba(255,255,255,0.35)', fontSize: 12, fontWeight: '600' },
-  footer: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 32 },
-  link: { color: '#FFDC00' },
+  buttonText: { ...typeScale.button, color: color.onAccent },
+  forgotRow: { alignSelf: 'center', marginTop: space.section, minHeight: size.touch, justifyContent: 'center' },
+  forgotText: typeScale.rowTitle,
+  subscribeRow: { alignSelf: 'center', marginTop: space.gap, minHeight: size.touch, justifyContent: 'center' },
+  subscribeLink: typeScale.rowTitle,
+  previewRow: { alignSelf: 'center', marginTop: space.gap, minHeight: size.touch, justifyContent: 'center' },
+  previewLink: typeScale.caption,
+  footer: { ...typeScale.rowMeta, textAlign: 'center', marginTop: space.sectionBreak },
+  link: { color: color.text },
 })

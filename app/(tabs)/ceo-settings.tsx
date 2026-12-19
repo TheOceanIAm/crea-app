@@ -21,6 +21,7 @@ import { ICON_STROKE } from '@/lib/iconTheme'
 import { useCeoAccess } from '@/lib/useCeoAccess'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { getCreaWebBaseUrl } from '@/lib/creaWeb'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type PlatformSettings = {
   ok: boolean
@@ -198,7 +199,7 @@ export default function CeoSettingsScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -207,7 +208,7 @@ export default function CeoSettingsScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -229,11 +230,11 @@ export default function CeoSettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
-      <Text style={styles.kicker}>PLATFORM</Text>
+      <Text style={styles.kicker}>Platform</Text>
       <Text style={styles.title}>Settings</Text>
       <Text style={styles.subtitle}>
         Platform controls — same as the control panel. Changes are stored when you save. The app only enforces flags
@@ -248,16 +249,16 @@ export default function CeoSettingsScreen() {
 
       {loading && !settings ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color={color.textOnGlass} />
         </View>
       ) : null}
 
       <ScrollView
-        style={{ flex: 1, marginBottom: tabBarInset + 12 }}
+        style={{ flex: 1, marginBottom: tabBarInset + space.group }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={color.textOnGlass} />
         }
       >
         {settings?.ok ? (
@@ -273,8 +274,8 @@ export default function CeoSettingsScreen() {
                   value={maintenance}
                   onValueChange={onToggleMaintenance}
                   disabled={saving}
-                  trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                  thumbColor={maintenance ? '#FFDC00' : '#888'}
+                  trackColor={{ false: color.fieldFill, true: color.good }}
+                  thumbColor={color.text}
                 />
               </View>
               <View style={styles.divider} />
@@ -287,8 +288,8 @@ export default function CeoSettingsScreen() {
                   value={registrationOpen}
                   onValueChange={onToggleRegistration}
                   disabled={saving}
-                  trackColor={{ false: '#333', true: 'rgba(255,220,0,0.35)' }}
-                  thumbColor={registrationOpen ? '#FFDC00' : '#888'}
+                  trackColor={{ false: color.fieldFill, true: color.good }}
+                  thumbColor={color.text}
                 />
               </View>
             </View>
@@ -303,7 +304,7 @@ export default function CeoSettingsScreen() {
                 onChangeText={setVatInput}
                 keyboardType="decimal-pad"
                 placeholder="19"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
               />
               <TouchableOpacity style={styles.primaryBtn} onPress={saveVat} disabled={saving} activeOpacity={0.85}>
                 <Text style={styles.primaryBtnText}>{saving ? 'Saving…' : 'Save VAT rate'}</Text>
@@ -319,7 +320,7 @@ export default function CeoSettingsScreen() {
                 value={announcementDraft}
                 onChangeText={setAnnouncementDraft}
                 placeholder="e.g. Scheduled maintenance Sunday 10pm–midnight"
-                placeholderTextColor="rgba(255,255,255,0.28)"
+                placeholderTextColor={color.textMuted}
                 multiline
               />
               <TouchableOpacity style={styles.secondaryBtn} onPress={saveAnnouncement} disabled={saving} activeOpacity={0.85}>
@@ -387,97 +388,66 @@ function LinkRow({
           {sub}
         </Text>
       </View>
-      <ExternalLink size={18} color={disabled ? 'rgba(255,255,255,0.2)' : '#FFDC00'} strokeWidth={ICON_STROKE} />
+      <ExternalLink size={18} color={disabled ? color.textMuted : color.text} strokeWidth={ICON_STROKE} />
     </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 8 },
-  subtitle: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 19, marginBottom: 14 },
-  hintBox: {
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
-  },
-  hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
-  listPad: { paddingVertical: 24 },
-  scrollContent: { paddingBottom: 48 },
-  sectionTitle: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    textTransform: 'uppercase',
-    letterSpacing: 2,
-    marginBottom: 10,
-    marginTop: 6,
-  },
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  safe: { flex: 1, backgroundColor: color.ground, paddingHorizontal: space.screenX },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch, alignSelf: 'flex-start' },
+  backText: { ...typeScale.button, color: color.text },
+  kicker: { ...typeScale.label, marginBottom: space.gap },
+  title: { ...typeScale.screenTitle, marginBottom: space.gap },
+  subtitle: { ...typeScale.caption, marginBottom: space.section },
+  hintBox: { marginBottom: space.group },
+  hintText: typeScale.caption,
+  listPad: { paddingVertical: space.section },
+  scrollContent: { paddingBottom: space.sectionBreak },
+  sectionTitle: { ...typeScale.label, marginBottom: space.group, marginTop: space.sectionBreak },
+  card: { marginBottom: space.section },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.group, minHeight: size.touch },
   rowText: { flex: 1 },
-  rowTitle: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.92)' },
-  rowSub: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginTop: 4, lineHeight: 17 },
+  rowTitle: typeScale.rowTitle,
+  rowSub: { ...typeScale.caption, marginTop: space.gap },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    marginVertical: 14,
+    backgroundColor: color.line,
+    marginVertical: space.rowY,
   },
-  fieldLabel: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.85)', marginBottom: 6 },
-  fieldHint: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginBottom: 10, lineHeight: 16 },
+  fieldLabel: { ...typeScale.label, marginBottom: space.gap },
+  fieldHint: { ...typeScale.caption, marginBottom: space.group },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#ffffff',
-    fontSize: 15,
-    marginBottom: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.group,
   },
-  textArea: { minHeight: 88, textAlignVertical: 'top' },
+  textArea: { minHeight: 88, textAlignVertical: 'top', paddingVertical: space.rowY },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
-    paddingVertical: 14,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  primaryBtnText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { ...typeScale.button, color: color.onAccent },
   secondaryBtn: {
-    borderRadius: 12,
-    paddingVertical: 14,
+    minHeight: size.button,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    justifyContent: 'center',
   },
-  secondaryBtnText: { color: '#FFDC00', fontSize: 15, fontWeight: '700' },
-  linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  secondaryBtnText: { ...typeScale.button, color: color.text },
+  linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.group, minHeight: size.touch },
   linkRowDisabled: { opacity: 0.45 },
   linkRowText: { flex: 1 },
-  linkRowLabel: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
-  linkRowSub: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 4 },
-  footerMeta: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 8, textAlign: 'center' },
-  empty: { color: 'rgba(255,255,255,0.35)', fontSize: 14, textAlign: 'center', marginTop: 24 },
-  deniedTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
-  deniedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },
+  linkRowLabel: typeScale.rowTitle,
+  linkRowSub: { ...typeScale.caption, marginTop: space.gap },
+  footerMeta: { ...typeScale.caption, marginTop: space.gap, textAlign: 'center' },
+  empty: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center', marginTop: space.section },
+  deniedTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  deniedSub: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
 })

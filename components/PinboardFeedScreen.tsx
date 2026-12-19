@@ -26,6 +26,7 @@ import { setCache, deleteCache } from '@/lib/appCache'
 import { isCeoUserId } from '@/lib/ceo'
 import { isCeoProfile, isCompanyProfile, isFreelancerProfile } from '@/lib/profileRole'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { CreaFeedPostSkeleton, CreaInlineLoader } from '@/components/CreaLoading'
 import { ResponsiveScreen } from '@/components/ResponsiveScreen'
 import { PlatformTrialBanners } from '@/components/PlatformTrialBanners'
@@ -653,7 +654,7 @@ export function PinboardFeedScreen() {
         contentContainerStyle={[styles.listContent, { paddingBottom: tabBarInset + 24 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={color.textOnGlass} />
         }
         onEndReached={() => void loadMore()}
         onEndReachedThreshold={0.4}
@@ -700,7 +701,7 @@ export function PinboardFeedScreen() {
                 hitSlop={12}
                 accessibilityLabel="Close"
               >
-                <X size={24} color="rgba(255,255,255,0.5)" strokeWidth={ICON_STROKE} />
+                <X size={24} color={color.text} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
             </View>
             <ScrollView
@@ -729,7 +730,7 @@ export function PinboardFeedScreen() {
                   value={externalSearch}
                   onChangeText={setExternalSearch}
                   placeholder={PINBOARD_UPDATES_COPY.externalSearchPlaceholder}
-                  placeholderTextColor="rgba(255,255,255,0.28)"
+                  placeholderTextColor={color.textMuted}
                   style={styles.externalSearch}
                   autoCorrect={false}
                   autoCapitalize="none"
@@ -804,7 +805,7 @@ export function PinboardFeedScreen() {
                             : PINBOARD_UPDATES_COPY.attachSelectPlaceholder
                         })()}
                   </Text>
-                  <ChevronDown size={18} color="rgba(255,255,255,0.4)" strokeWidth={ICON_STROKE} />
+                  <ChevronDown size={18} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                 </TouchableOpacity>
                 {attachPickerOpen ? (
                   <View style={styles.jobAttachList}>
@@ -813,7 +814,7 @@ export function PinboardFeedScreen() {
                         value={externalSearch}
                         onChangeText={setExternalSearch}
                         placeholder={PINBOARD_UPDATES_COPY.externalSearchPlaceholder}
-                        placeholderTextColor="rgba(255,255,255,0.28)"
+                        placeholderTextColor={color.textMuted}
                         style={styles.externalSearch}
                         autoCorrect={false}
                         autoCapitalize="none"
@@ -886,7 +887,7 @@ export function PinboardFeedScreen() {
                   ? PINBOARD_UPDATES_COPY.messagePlaceholderCeo
                   : PINBOARD_UPDATES_COPY.messagePlaceholder
               }
-              placeholderTextColor="rgba(255,255,255,0.28)"
+              placeholderTextColor={color.textMuted}
               multiline
               maxLength={6000}
               style={[styles.modalInput, noteFocused && styles.modalInputKeyboard]}
@@ -919,266 +920,185 @@ export function PinboardFeedScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1, backgroundColor: color.ground },
   topAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   topAvatarImg: { width: 36, height: 36 },
-  topAvatarLetter: { color: '#FFDC00', fontWeight: '800', fontSize: 14 },
-  listContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  topAvatarLetter: typeScale.rowTitle,
+  listContent: { paddingHorizontal: space.screenX, paddingBottom: space.section },
   composerCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
+    gap: space.group,
+    marginBottom: space.section,
   },
   composerAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  composerAvatarImg: { width: 44, height: 44 },
-  composerAvatarLetter: { color: '#FFDC00', fontWeight: '800', fontSize: 16 },
+  composerAvatarImg: { width: size.touch, height: size.touch },
+  composerAvatarLetter: typeScale.rowTitle,
   composerField: {
     flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#0a0a0a',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    minHeight: size.field,
+    justifyContent: 'center',
+    paddingHorizontal: space.rowY,
   },
-  composerPlaceholder: { color: 'rgba(255,255,255,0.35)', fontSize: 15 },
-  sectionLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 2,
-    color: 'rgba(255,255,255,0.28)',
-    marginBottom: 12,
-    textTransform: 'uppercase',
-  },
-  jobCardWrap: { marginBottom: 10, gap: 6 },
+  composerPlaceholder: typeScale.rowMeta,
+  sectionLabel: { ...typeScale.label, marginBottom: space.group },
+  jobCardWrap: { marginBottom: space.group, gap: space.gap },
   postCard: {
-    marginBottom: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: '#111',
-    padding: 14,
+    marginBottom: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
-  postRow: { flexDirection: 'row', gap: 12 },
+  postRow: { flexDirection: 'row', gap: space.group },
   postAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  postAvatarImg: { width: 44, height: 44 },
-  postAvatarLetter: { color: '#FFDC00', fontWeight: '800' },
+  postAvatarImg: { width: size.touch, height: size.touch },
+  postAvatarLetter: typeScale.rowTitle,
   postBodyCol: { flex: 1, minWidth: 0 },
-  postMetaRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  postAuthor: { flex: 1, fontSize: 15, fontWeight: '600', color: '#fff' },
-  postTime: { fontSize: 11, color: 'rgba(255,255,255,0.28)' },
-  postKind: {
-    marginTop: 2,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.3)',
-  },
-  postJobLink: { marginTop: 2, fontSize: 12, color: 'rgba(255,220,0,0.75)' },
-  sectionSubtitle: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.35)',
-    marginBottom: 14,
-  },
-  blockedCard: {
-    marginBottom: 16,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#111',
-  },
-  noLinkTitle: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
-  blockedText: {
-    marginTop: 6,
-    fontSize: 12,
-    lineHeight: 18,
-    color: 'rgba(255,255,255,0.38)',
-  },
-  ctaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  postMetaRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.gap },
+  postAuthor: { ...typeScale.rowTitle, flex: 1 },
+  postTime: typeScale.caption,
+  postKind: { ...typeScale.caption, marginTop: space.gap },
+  postJobLink: { ...typeScale.caption, color: color.text, marginTop: space.gap },
+  sectionSubtitle: { ...typeScale.caption, marginBottom: space.section },
+  blockedCard: { marginBottom: space.section, gap: space.gap },
+  noLinkTitle: typeScale.rowTitle,
+  blockedText: typeScale.caption,
+  ctaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group },
   ctaPrimary: {
-    backgroundColor: '#FFDC00',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
+    backgroundColor: color.accent,
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    justifyContent: 'center',
   },
-  ctaPrimaryText: { fontSize: 12, fontWeight: '800', color: '#0a0a0a' },
+  ctaPrimaryText: { ...typeScale.pillButton, color: color.onAccent },
   ctaSecondary: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  ctaSecondaryText: { fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.7)' },
-  attachFieldLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.55)',
-    marginBottom: 8,
-  },
-  attachHint: {
-    marginTop: -4,
-    marginBottom: 8,
-    fontSize: 12,
-    lineHeight: 17,
-    color: 'rgba(255,255,255,0.35)',
-  },
-  attachEmpty: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.35)',
-  },
+  ctaSecondaryText: { ...typeScale.pillButton, color: color.text },
+  attachFieldLabel: { ...typeScale.label, marginBottom: space.gap },
+  attachHint: { ...typeScale.caption, marginBottom: space.gap },
+  attachEmpty: { ...typeScale.rowMeta, paddingHorizontal: space.rowY, paddingVertical: space.rowY },
   externalSearch: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#fff',
+    ...typeScale.body,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
   },
-  postText: { marginTop: 8, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.82)' },
-  postRemove: {
-    marginTop: 10,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.3)',
-  },
-  emptyText: { textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontSize: 14, paddingVertical: 32 },
-  emptyError: { textAlign: 'center', color: '#f87171', fontSize: 14, paddingVertical: 32 },
+  postText: { ...typeScale.body, color: color.textOnGlass, marginTop: space.gap },
+  postRemove: { ...typeScale.caption, color: color.warn, marginTop: space.group },
+  emptyText: { ...typeScale.rowMeta, textAlign: 'center', paddingVertical: space.sectionBreak },
+  emptyError: { ...typeScale.rowMeta, textAlign: 'center', color: color.warn, paddingVertical: space.sectionBreak },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.75)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: '#111',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 16,
-    paddingBottom: 12,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.block,
+    borderTopRightRadius: radius.block,
+    padding: space.cardPad,
+    paddingBottom: space.group,
   },
-  composerScrollContent: {
-    paddingBottom: 8,
-  },
-  modalSheetAnchored: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-  },
-  hiddenWhileTyping: {
-    display: 'none',
-  },
+  composerScrollContent: { paddingBottom: space.gap },
+  modalSheetAnchored: { position: 'absolute', left: 0, right: 0 },
+  hiddenWhileTyping: { display: 'none' },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: space.group,
   },
-  modalTitle: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  modalTitle: typeScale.rowTitle,
   modalInput: {
+    ...typeScale.body,
     minHeight: 140,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#0a0a0a',
-    padding: 14,
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#fff',
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    padding: space.rowY,
     textAlignVertical: 'top',
   },
-  modalInputKeyboard: {
-    minHeight: 72,
-  },
-  jobAttach: { marginTop: 12 },
+  modalInputKeyboard: { minHeight: 72 },
+  jobAttach: { marginTop: space.group },
   jobAttachBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#0a0a0a',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: space.gap,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
-  jobAttachLabel: { flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
+  jobAttachLabel: { ...typeScale.rowMeta, color: color.text, flex: 1 },
   jobAttachList: {
-    marginTop: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#0a0a0a',
+    marginTop: space.gap,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
   },
   jobAttachScroll: { maxHeight: 180 },
   jobAttachScrollFocused: { maxHeight: 72 },
   jobAttachItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: space.rowY,
+    minHeight: size.touch,
+    justifyContent: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
   },
-  jobAttachItemText: { fontSize: 13, color: '#fff' },
-  jobAttachItemSelected: { backgroundColor: 'rgba(255,220,0,0.1)' },
-  jobAttachItemTextSelected: { color: '#FFDC00', fontWeight: '700' },
-  jobAttachItemMeta: { marginTop: 2, fontSize: 11, color: 'rgba(255,255,255,0.4)' },
-  noLinkBtn: { paddingHorizontal: 14, paddingVertical: 10 },
-  noLinkBtnText: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  jobAttachItemText: typeScale.rowMeta,
+  jobAttachItemSelected: { backgroundColor: color.selectedFill },
+  jobAttachItemTextSelected: { ...typeScale.rowTitle, color: color.text },
+  jobAttachItemMeta: { ...typeScale.caption, marginTop: space.gap },
+  noLinkBtn: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.rowY },
+  noLinkBtnText: typeScale.caption,
   modalFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: space.section,
   },
-  charCount: { fontSize: 11, color: 'rgba(255,255,255,0.22)' },
+  charCount: typeScale.caption,
   postBtn: {
-    backgroundColor: '#FFDC00',
-    paddingHorizontal: 22,
-    paddingVertical: 10,
-    borderRadius: 999,
+    backgroundColor: color.accent,
+    paddingHorizontal: space.cardPad,
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    justifyContent: 'center',
   },
   postBtnDisabled: { opacity: 0.45 },
-  postBtnText: { fontSize: 13, fontWeight: '800', color: '#0a0a0a' },
-  composeError: { marginTop: 8, fontSize: 12, color: '#f87171' },
+  postBtnText: { ...typeScale.pillButton, color: color.onAccent },
+  composeError: { ...typeScale.caption, color: color.warn, marginTop: space.gap },
 })

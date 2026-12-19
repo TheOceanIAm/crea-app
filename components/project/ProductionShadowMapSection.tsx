@@ -6,6 +6,7 @@ import { buildSunPlannerMapHtml } from '@/lib/sunPlannerMapHtml'
 import { TimeScrubSlider } from '@/components/project/TimeScrubSlider'
 import { buildSunPlannerMapPayload } from '@/lib/sunPlannerMapModel'
 import type { ProductionShadowMapSectionProps } from '@/components/project/productionShadowMapTypes'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 export type { ProductionShadowMapSectionProps } from '@/components/project/productionShadowMapTypes'
 
@@ -156,7 +157,7 @@ export function ProductionShadowMapSection({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.hint}>Tap map to place subject. Shadow is a flat-ground estimate (not real mesh).</Text>
+      <Text style={styles.hint}>Tap the map to place the subject. Dark area is the estimated shadow, the yellow line is the sun.</Text>
       {mapError ? <Text style={styles.mapErr}>{mapError}</Text> : null}
       <View style={styles.mapShell}>
         <WebView
@@ -215,7 +216,6 @@ export function ProductionShadowMapSection({
           onValueChange={onTimeMinutesChange}
         />
       </View>
-      <Text style={styles.metaHint}>Dark area = estimated shadow footprint. Yellow line = sun direction.</Text>
       <TouchableOpacity style={styles.resetBtn} onPress={onResetSubject}>
         <Text style={styles.resetText}>Reset subject to location</Text>
       </TouchableOpacity>
@@ -224,64 +224,48 @@ export function ProductionShadowMapSection({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { marginTop: 6 },
+  wrapper: { marginTop: space.gap },
   hint: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 11,
-    lineHeight: 15,
-    marginBottom: 8,
+    ...typeScale.caption,
+    marginBottom: space.gap,
   },
-  mapErr: { color: '#ff9b9b', fontSize: 12, marginBottom: 6 },
+  mapErr: { ...typeScale.caption, color: color.warn, marginBottom: space.gap },
   mapShell: {
     position: 'relative',
-    borderRadius: 12,
+    borderRadius: radius.block,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#111',
+    borderColor: color.line,
+    backgroundColor: color.ground,
   },
-  map: { width: '100%', backgroundColor: '#111' },
+  map: { width: '100%', backgroundColor: color.ground },
   timeOverlay: {
-    marginTop: 8,
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    backgroundColor: '#111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    marginTop: space.gap,
   },
-  timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  timeLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '700' },
-  timeValue: { color: '#FFDC00', fontSize: 12, fontWeight: '800' },
-  timeStepRow: { flexDirection: 'row', gap: 6, marginBottom: 4 },
+  timeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.gap },
+  timeLabel: typeScale.label,
+  timeValue: { ...typeScale.rowTitle, color: color.text },
+  timeStepRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.gap },
   timeStepBtn: {
     flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
-    backgroundColor: 'rgba(22,22,22,0.82)',
-    paddingVertical: 5,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    minHeight: size.touch,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  timeStepText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-  metaHint: { color: 'rgba(255,255,255,0.52)', fontSize: 11, marginTop: 8 },
+  timeStepText: { ...typeScale.pillButton, color: color.textOnGlass },
+  metaHint: { ...typeScale.caption, marginTop: space.gap },
   resetBtn: {
-    marginTop: 10,
+    marginTop: space.group,
     alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    minHeight: size.touch,
+    justifyContent: 'center',
   },
-  resetText: { color: '#FFDC00', fontWeight: '800', fontSize: 12 },
+  resetText: { ...typeScale.rowTitle, color: color.text },
   fallback: {
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#111',
+    paddingVertical: space.group,
   },
-  fallbackTitle: { color: '#fff', fontWeight: '800', fontSize: 14, marginBottom: 6 },
-  fallbackText: { color: 'rgba(255,255,255,0.55)', fontSize: 12, lineHeight: 17 },
+  fallbackTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  fallbackText: typeScale.caption,
 })

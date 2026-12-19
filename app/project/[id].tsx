@@ -14,7 +14,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { ChevronDown, ChevronLeft, ImageDown, Share2 } from 'lucide-react-native'
+import { Dropdown } from '@/components/ui/Dropdown'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { IconButton } from '@/components/ui/IconButton'
+import { MetricRow } from '@/components/ui/MetricRow'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { StatusTag } from '@/components/ui/StatusTag'
 import { ProjectWorkspaceSearch } from '@/components/project/ProjectWorkspaceSearch'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { useJobStoryShare } from '@/components/JobStoryExporter'
 import { jobShareUrl } from '@/lib/shareLinks'
@@ -24,7 +32,7 @@ import { supabase } from '@/lib/supabase'
 import { ensureSoloWorkspaceProjectRow } from '@/lib/ensureSoloWorkspaceProject'
 import { ensureMarketplaceJobWorkspaceRow } from '@/lib/ensureMarketplaceJobWorkspace'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { ProjectMilestonesTab } from '@/components/project/ProjectMilestonesTab'
 import { ProjectMessagesTab } from '@/components/project/ProjectMessagesTab'
 import { ProjectBudgetTab } from '@/components/project/ProjectBudgetTab'
@@ -34,12 +42,8 @@ import { ProjectFilesTab } from '@/components/project/ProjectFilesTab'
 import { ProjectReviewTab } from '@/components/project/ProjectReviewTab'
 import { ProjectOverviewAbout } from '@/components/project/ProjectOverviewAbout'
 import { ProjectOverviewProductionWindow } from '@/components/project/ProjectOverviewProductionWindow'
-import { formatProjectBudgetLine } from '@/lib/budgetFormatting'
-import {
-  PROJECT_STATUS_PILL,
-  projectStatusDisplayLabel,
-  projectStatusVariant,
-} from '@/lib/projectStatusDisplay'
+import { money, toMoneyNumber } from '@/lib/invoiceFormatting'
+import { projectStatusDisplayLabel, projectStatusVariant } from '@/lib/projectStatusDisplay'
 import {
   isFreelancerStarterPlan,
   isFreelancerWorkspaceOnlyPlan,
@@ -60,6 +64,7 @@ import {
 } from '@/lib/projectShellCache'
 import { userIsActiveOnCompanyAccount } from '@/lib/companyAccount'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
+import { CreaShimmerBox } from '@/components/CreaLoading'
 
 /** Loaded only when the Production tab is opened — keeps WebView/Slider off the overview path. */
 const ProductionTab = lazy(() =>
@@ -120,6 +125,18 @@ const BASE_TABS: { id: TabId; label: string }[] = [
 ]
 
 /** Same phase labels as web job workspace (`jobs.project_status`). */
+function overviewBudgetDisplay(
+  project: { budget_amount: number | null; budget_type: string | null; budget_currency: string | null } | null
+): { value: string; label: string } {
+  const type = (project?.budget_type || '').trim().toLowerCase().replace(/_/g, ' ')
+  const label = type ? `Budget · ${type}` : 'Budget'
+  const amt = toMoneyNumber(project?.budget_amount)
+  if (amt == null || amt <= 0) return { value: '—', label }
+  const formatted = money(amt, project?.budget_currency)
+  const whole = Math.abs(amt - Math.trunc(amt)) < 0.001
+  return { value: whole ? formatted.replace(/\.00(?=\D|$)/, '') : formatted, label }
+}
+
 const JOB_PROJECT_PHASES = ['recruiting', 'active', 'completed'] as const
 type JobProjectPhase = (typeof JOB_PROJECT_PHASES)[number]
 
@@ -145,7 +162,6 @@ export default function ProjectWorkspaceScreen() {
   const [isPrivateWorkspace, setIsPrivateWorkspace] = useState(Boolean(bootShell?.isPrivateWorkspace))
   const [jobShareOpen, setJobShareOpen] = useState(false)
   const [workspaceSearchOpen, setWorkspaceSearchOpen] = useState(false)
-  const [statusMenuOpen, setStatusMenuOpen] = useState(false)
   const { shareStory, busy: storyBusy, holder: storyHolder } = useJobStoryShare()
   /** `jobs.company_id` — same owner check as web ManageJobClient (`isOwner`). */
   const [jobOwnerCompanyId, setJobOwnerCompanyId] = useState<string | null>(
@@ -187,10 +203,30 @@ export default function ProjectWorkspaceScreen() {
   const [savingOverview, setSavingOverview] = useState(false)
   const [savingProjectSummary, setSavingProjectSummary] = useState(false)
   const [savingJobPhaseStatus, setSavingJobPhaseStatus] = useState(false)
-  const [scheduleStart, setScheduleStart] = useState('')
-  const [scheduleEnd, setScheduleEnd] = useState('')
+  const [scheduleStart, setScheduleStart] = useState(
+    typeof bootShell?.project.scheduling_start_date === 'string'
+      ? bootShell.project.scheduling_start_date.slice(0, 10)
+      : ''
+  )
+  const [scheduleEnd, setScheduleEnd] = useState(
+    typeof bootShell?.project.scheduling_end_date === 'string'
+      ? bootShell.project.scheduling_end_date.slice(0, 10)
+      : ''
+  )
+  const [scheduleReady, setScheduleReady] = useState(Boolean(bootShell?.project))
+  const [planReady, setPlanReady] = useState(false)
   const [savingSchedule, setSavingSchedule] = useState(false)
   const bodyScrollRef = useRef<ScrollView | null>(null)
+  const tabScrollRef = useRef<ScrollView | null>(null)
+  const tabOffsetX = useRef<Partial<Record<TabId, number>>>({})
+  const revealTab = useCallback((id: TabId, animated: boolean) => {
+    const x = tabOffsetX.current[id]
+    if (x == null) return
+    tabScrollRef.current?.scrollTo({ x: Math.max(0, x - space.group), animated })
+  }, [])
+  useEffect(() => {
+    revealTab(tab, true)
+  }, [tab, revealTab])
 
   const refreshProjectCounts = useCallback(async () => {
     if (!project?.id) return
@@ -252,6 +288,7 @@ export default function ProjectWorkspaceScreen() {
       setSunPlannerEnabled(false)
       setProductionWeatherEnabled(false)
       setSunPlannerLockedHint(null)
+      setPlanReady(true)
       setLoading(false)
       return
     }
@@ -259,6 +296,7 @@ export default function ProjectWorkspaceScreen() {
     if (!user) {
       setForbidden(true)
       setWorkspaceOnlyPlan(false)
+      setPlanReady(true)
       setStarterFreelancerPlan(false)
       setSunPlannerEnabled(false)
       setProductionWeatherEnabled(false)
@@ -278,6 +316,17 @@ export default function ProjectWorkspaceScreen() {
       setOverviewSummary(shellHit.overviewSummary)
       setIsPrivateWorkspace(shellHit.isPrivateWorkspace)
       setJobOwnerCompanyId(shellHit.jobOwnerCompanyId)
+      setScheduleStart(
+        typeof shellHit.project.scheduling_start_date === 'string'
+          ? shellHit.project.scheduling_start_date.slice(0, 10)
+          : ''
+      )
+      setScheduleEnd(
+        typeof shellHit.project.scheduling_end_date === 'string'
+          ? shellHit.project.scheduling_end_date.slice(0, 10)
+          : ''
+      )
+      setScheduleReady(true)
       setLoading(false)
     }
 
@@ -345,6 +394,7 @@ export default function ProjectWorkspaceScreen() {
     setWorkspaceOnlyPlan(
       isFreelancerProfile(role) && isFreelancerWorkspaceOnlyPlan(freelancerPlan)
     )
+    setPlanReady(true)
 
     const PROJECT_SHELL_SELECT =
       'id, job_id, company_id, freelancer_id, title, status, budget_amount, budget_type, budget_currency, location, milestones_completed, milestones_total, brief_ai_context, frame_io_url, picdrop_url, brief_ai_outputs, scheduling_start_date, scheduling_end_date'
@@ -381,6 +431,8 @@ export default function ProjectWorkspaceScreen() {
         setWorkspaceOnlyPlan(
           roleHint !== 'company' && isFreelancerWorkspaceOnlyPlan(freelancerPlanAgg)
         )
+        setPlanReady(true)
+        setScheduleReady(true)
         setIsPrivateWorkspace(Boolean(shellOnly.job?.is_solo_workspace))
         setJobOwnerCompanyId(
           typeof shellOnly.job?.company_id === 'string' ? shellOnly.job.company_id : ap.company_id
@@ -525,6 +577,7 @@ export default function ProjectWorkspaceScreen() {
     setOverviewStatus(mergedStatus)
     setScheduleStart(typeof p.scheduling_start_date === 'string' ? p.scheduling_start_date.slice(0, 10) : '')
     setScheduleEnd(typeof p.scheduling_end_date === 'string' ? p.scheduling_end_date.slice(0, 10) : '')
+    setScheduleReady(true)
     setForbidden(false)
 
     if (viewerIsCompanyOnProject && p.job_id && !soloPrivate) {
@@ -561,6 +614,8 @@ export default function ProjectWorkspaceScreen() {
       setWorkspaceOnlyPlan(
         roleHint !== 'company' && isFreelancerWorkspaceOnlyPlan(freelancerPlanAgg)
       )
+      setPlanReady(true)
+      setScheduleReady(true)
       setIsPrivateWorkspace(Boolean(shell.job?.is_solo_workspace))
       setJobOwnerCompanyId(
         typeof shell.job?.company_id === 'string' ? shell.job.company_id : ap.company_id
@@ -613,6 +668,8 @@ export default function ProjectWorkspaceScreen() {
     }
     } catch (e) {
       if (__DEV__) console.warn('[project-workspace] load failed', e)
+      setPlanReady(true)
+      setScheduleReady(true)
       setLoading(false)
     }
   }, [id])
@@ -768,14 +825,7 @@ export default function ProjectWorkspaceScreen() {
     return project.company_id === userId
   }, [project, userId])
 
-  const budgetLine = useMemo(() => {
-    if (!project) return '—'
-    return formatProjectBudgetLine({
-      budget_amount: project.budget_amount,
-      budget_type: project.budget_type,
-      budget_currency: project.budget_currency,
-    })
-  }, [project])
+  const budgetDisplay = useMemo(() => overviewBudgetDisplay(project), [project])
 
   const saveSchedule = async () => {
     if (!project) return
@@ -1029,101 +1079,114 @@ export default function ProjectWorkspaceScreen() {
 
   if (forbidden || (!loading && !project)) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Close</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          <Text style={styles.miss}>You don’t have access to this project.</Text>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backLabel}>Close</Text>
+          </TouchableOpacity>
+          <View style={styles.center}>
+            <Text style={styles.miss}>You don’t have access to this project.</Text>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   // Show shell as soon as we have a project (+ auth). Don't keep skeleton while API revalidates.
   if (!userId || !project) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Close</Text>
-        </TouchableOpacity>
-        <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
-          {project?.title ? (
-            <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800', marginBottom: 12 }}>
-              {project.title}
-            </Text>
-          ) : null}
-          <ScreenListSkeleton rows={6} />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <TouchableOpacity style={styles.backBtn} onPress={exitProjectScreenFallbackHome}>
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+            <Text style={styles.backLabel}>Close</Text>
+          </TouchableOpacity>
+          <View style={styles.loadingBody}>
+            {project?.title ? <Text style={styles.loadingTitle}>{project.title}</Text> : null}
+            <ScreenListSkeleton rows={6} />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
-  const statusKey = projectStatusVariant(project.status)
-  const pillTheme = PROJECT_STATUS_PILL[statusKey]
-
+  const statusDot =
+    projectStatusVariant(project.status) === 'active' || projectStatusVariant(project.status) === 'in_progress'
+      ? color.good
+      : color.textMuted
   const statusEditable = Boolean(linkedJobId && canEditJobProjectStatus)
+  const statusLabel = savingJobPhaseStatus ? 'Saving…' : projectStatusDisplayLabel(project.status)
+  const overviewMetrics = [
+    { value: `${project.milestones_completed}/${project.milestones_total}`, label: 'Milestones' },
+    ...(viewerIsCompanyOnProject && (project.job_id || isPrivateWorkspace)
+      ? [{ value: String(pipelineStatCount), label: 'Applicants' }]
+      : []),
+  ]
+  const statusControl = statusEditable ? (
+        <Dropdown
+          align="start"
+          accessibilityLabel="Project status"
+          disabled={savingJobPhaseStatus}
+          value={(project.status || 'active').toLowerCase()}
+          options={JOB_PROJECT_PHASES.map((phase) => ({
+            value: phase,
+            label: phase === 'recruiting' ? 'Recruiting' : phase === 'active' ? 'Active' : 'Completed',
+            dotColor: phase === 'active' ? color.good : color.textMuted,
+          }))}
+          onChange={(next) => {
+            const phase = next as JobProjectPhase
+            if ((project.status || '').toLowerCase() !== phase) void persistJobProjectPhase(phase)
+          }}
+          trigger={({ open }) => (
+            <View style={styles.statusMenuBtn}>
+              <StatusTag label={statusLabel} dotColor={statusDot} />
+              <ChevronDown
+                size={18}
+                color={color.text}
+                strokeWidth={ICON_STROKE}
+                style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
+              />
+            </View>
+          )}
+        />
+      ) : (
+        <View style={styles.statusMenuBtn}>
+          <StatusTag label={statusLabel} dotColor={statusDot} />
+        </View>
+      )
   const statsRow = (
-    <View style={[styles.statsBlock, statusMenuOpen && styles.statsBlockOpen]}>
-      <View style={styles.compactRow}>
-        {viewerIsCompanyOnProject && (project.job_id || isPrivateWorkspace) ? (
-          <View style={styles.compactCard}>
-            <Text style={styles.statLabel}>Applicants</Text>
-            <Text style={styles.statValue}>{pipelineStatCount}</Text>
-          </View>
-        ) : null}
-        <View style={styles.compactCard}>
-          <Text style={styles.statLabel}>Milestones</Text>
-          <Text style={styles.statValue}>
-            {project.milestones_completed}/{project.milestones_total}
-          </Text>
+    <GlassCard>
+      <CardHero kicker={statusControl} hero={project.title} heroLines={3} />
+      {!workspaceOnlyPlan ? (
+        scheduleReady ? (
+        <View style={styles.overviewAfterTitle}>
+        <ProjectOverviewProductionWindow
+          scheduleStart={scheduleStart}
+          scheduleEnd={scheduleEnd}
+          onChangeStart={setScheduleStart}
+          onChangeEnd={setScheduleEnd}
+          onSave={saveSchedule}
+          onClear={clearSchedule}
+          saving={savingSchedule}
+          lockedByPlan={starterFreelancerPlan}
+          readOnly={!canEditProductionSchedule}
+        />
         </View>
-        <View style={styles.compactCard}>
-          <Text style={styles.statLabel}>Status</Text>
-          <TouchableOpacity
-            style={styles.statusMenuBtn}
-            activeOpacity={statusEditable ? 0.7 : 1}
-            disabled={!statusEditable || savingJobPhaseStatus}
-            onPress={() => setStatusMenuOpen((open) => !open)}
-          >
-            <Text style={[styles.statusMenuValue, { color: pillTheme.color }]} numberOfLines={1}>
-              {savingJobPhaseStatus ? 'Saving…' : projectStatusDisplayLabel(project.status)}
-            </Text>
-            {statusEditable ? (
-              <ChevronDown size={14} color={pillTheme.color} strokeWidth={ICON_STROKE} />
-            ) : null}
-          </TouchableOpacity>
-        </View>
-      </View>
-      {statusMenuOpen && statusEditable ? (
-        <View style={styles.statusMenu}>
-          {JOB_PROJECT_PHASES.map((phase) => {
-            const active = (project.status || '').toLowerCase() === phase
-            const label = phase === 'recruiting' ? 'Recruiting' : phase === 'active' ? 'Active' : 'Completed'
-            return (
-              <TouchableOpacity
-                key={phase}
-                style={[styles.statusMenuItem, active && styles.statusMenuItemActive]}
-                onPress={() => {
-                  setStatusMenuOpen(false)
-                  if (!active) void persistJobProjectPhase(phase)
-                }}
-              >
-                <Text style={[styles.statusMenuItemText, active && styles.statusMenuItemTextActive]}>{label}</Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+        ) : (
+          <CreaShimmerBox style={styles.scheduleSkeleton} />
+        )
       ) : null}
-      <View style={styles.budgetCard}>
-        <Text style={styles.statLabel}>Budget</Text>
-        <Text style={styles.statValueBudget} numberOfLines={1}>
-          {budgetLine}
+      <View style={[styles.budgetBlock, workspaceOnlyPlan ? styles.overviewAfterTitle : null]}>
+        <Text style={styles.budgetValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {budgetDisplay.value}
+        </Text>
+        <Text style={styles.budgetLabel} numberOfLines={1}>
+          {budgetDisplay.label}
         </Text>
       </View>
-    </View>
+      <MetricRow items={overviewMetrics} />
+    </GlassCard>
   )
 
   const canShareListing = Boolean(project.job_id && !isPrivateWorkspace)
@@ -1151,6 +1214,7 @@ export default function ProjectWorkspaceScreen() {
     tab === 'files'
 
   return (
+    <ScreenBackground>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.keyboardWrap}
@@ -1166,10 +1230,11 @@ export default function ProjectWorkspaceScreen() {
           onOpenTab={setTab}
           onOpenChange={setWorkspaceSearchOpen}
           leading={
-            <TouchableOpacity style={styles.backBtn} onPress={exitProjectWorkspace}>
-              <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-              <Text style={styles.backLabel}>Back</Text>
-            </TouchableOpacity>
+            <IconButton
+              accessibilityLabel="Back"
+              onPress={exitProjectWorkspace}
+              icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
           }
           trailing={
             canShareListing ? (
@@ -1182,9 +1247,9 @@ export default function ProjectWorkspaceScreen() {
                   accessibilityLabel="Download story image"
                 >
                   {storyBusy ? (
-                    <ActivityIndicator color="#FFDC00" size="small" />
+                    <ActivityIndicator color={color.text} size="small" />
                   ) : (
-                    <ImageDown size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                    <ImageDown size={21} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -1193,14 +1258,20 @@ export default function ProjectWorkspaceScreen() {
                   hitSlop={8}
                   accessibilityLabel="Share listing"
                 >
-                  <Share2 size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Share2 size={21} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
                 </TouchableOpacity>
               </>
             ) : null
           }
         />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
+        {budgetAccessReady && planReady ? (
+        <ScrollView
+          ref={tabScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.tabScroll}
+        >
           <View style={styles.tabRow}>
             {tabs.map((t) => {
               const active = tab === t.id
@@ -1208,14 +1279,26 @@ export default function ProjectWorkspaceScreen() {
                 <TouchableOpacity
                   key={t.id}
                   onPress={() => setTab(t.id)}
-                  style={[styles.tab, active && styles.tabActive]}
+                  onLayout={(event) => {
+                    tabOffsetX.current[t.id] = event.nativeEvent.layout.x
+                    if (t.id === tab) revealTab(t.id, false)
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  style={styles.tab}
                 >
                   <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
+                  {active ? <View style={styles.tabUnderline} /> : null}
                 </TouchableOpacity>
               )
             })}
           </View>
         </ScrollView>
+        ) : (
+          <View style={styles.tabSkeletonWrap}>
+            <CreaShimmerBox style={styles.tabSkeleton} />
+          </View>
+        )}
 
         <View style={styles.bodyWrap}>
           {needsFlexTab ? (
@@ -1327,20 +1410,6 @@ export default function ProjectWorkspaceScreen() {
             >
               {tab === 'overview' ? statsRow : null}
 
-            {tab === 'overview' && !workspaceOnlyPlan ? (
-              <ProjectOverviewProductionWindow
-                scheduleStart={scheduleStart}
-                scheduleEnd={scheduleEnd}
-                onChangeStart={setScheduleStart}
-                onChangeEnd={setScheduleEnd}
-                onSave={saveSchedule}
-                onClear={clearSchedule}
-                saving={savingSchedule}
-                lockedByPlan={starterFreelancerPlan}
-                readOnly={!canEditProductionSchedule}
-              />
-            ) : null}
-
             {tab === 'overview' && (
               <>
                 <ProjectOverviewAbout
@@ -1366,7 +1435,7 @@ export default function ProjectWorkspaceScreen() {
                         <TextInput
                           style={styles.scheduleInput}
                           placeholder="Budget amount e.g. 2500"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewBudgetAmount}
                           onChangeText={setOverviewBudgetAmount}
                           autoCapitalize="none"
@@ -1376,7 +1445,7 @@ export default function ProjectWorkspaceScreen() {
                         <TextInput
                           style={styles.scheduleInput}
                           placeholder="Budget type e.g. fixed / negotiable / daily"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewBudgetType}
                           onChangeText={setOverviewBudgetType}
                           autoCapitalize="none"
@@ -1411,7 +1480,7 @@ export default function ProjectWorkspaceScreen() {
                           style={[styles.briefInput, styles.overviewContentInput]}
                           multiline
                           placeholder="Project summary"
-                          placeholderTextColor="rgba(255,255,255,0.25)"
+                          placeholderTextColor={color.textDisabled}
                           value={overviewSummary}
                           onChangeText={setOverviewSummary}
                           onFocus={focusOverviewSummary}
@@ -1461,330 +1530,121 @@ export default function ProjectWorkspaceScreen() {
       ) : null}
       {storyHolder}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
+  safe: { flex: 1 },
   keyboardWrap: { flex: 1 },
-  bodyWrap: { flex: 1, paddingHorizontal: 16 },
+  bodyWrap: { flex: 1, paddingHorizontal: space.screenX, paddingTop: space.screenX },
   flexFill: { flex: 1 },
   flexTabInner: { flex: 1, minHeight: 0 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-  headerActions: { flexDirection: 'row', alignItems: 'center' },
-  headerIconBtn: { paddingVertical: 8, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
-  tabScroll: { flexGrow: 0, marginBottom: 12 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  loadingBody: { paddingHorizontal: space.screenX, paddingTop: space.gap },
+  loadingTitle: { ...typeScale.subScreenTitle, marginBottom: space.rowY },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap / 2, minHeight: size.touch, paddingHorizontal: space.screenX },
+  backLabel: { ...typeScale.rowTitle, color: color.text },
+  headerIconBtn: {
+    width: 40,
+    height: size.touch,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabScroll: { flexGrow: 0 },
+  tabSkeletonWrap: {
+    height: size.touch,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+  tabSkeleton: { height: 18, width: 180, marginHorizontal: space.screenX },
+  scheduleSkeleton: { height: 18, width: '60%', marginTop: space.group },
+  overviewAfterTitle: { marginTop: space.group },
   tabRow: {
     flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 14,
+    gap: 24,
+    paddingHorizontal: space.screenX,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   tab: {
-    paddingHorizontal: 4,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
+    height: size.touch,
+    justifyContent: 'center',
   },
-  tabActive: {
-    backgroundColor: 'transparent',
+  tabText: { ...typeScale.rowTitle, color: color.textMuted },
+  tabTextActive: { color: color.text, fontWeight: '600' },
+  tabUnderline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 2,
+    backgroundColor: color.accent,
   },
-  tabInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tabText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.4)' },
-  tabTextActive: { color: '#FFDC00', fontWeight: '700' },
   body: { flex: 1 },
-  bodyContent: { paddingBottom: 40 },
-  jobPhaseCard: {
-    marginBottom: 20,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#141414',
-  },
-  scheduleTitle: { fontSize: 13, fontWeight: '800', color: '#fff', letterSpacing: 0.6, marginBottom: 6 },
-  scheduleSub: { fontSize: 11, color: 'rgba(255,255,255,0.38)', lineHeight: 16, marginBottom: 12 },
-  scheduleLockedHint: { fontSize: 11, color: '#FFDC00', marginBottom: 10, fontWeight: '700' },
+  bodyContent: { paddingBottom: 40, gap: space.section },
   scheduleInput: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    marginBottom: 10,
-    backgroundColor: '#0a0a0a',
+    ...typeScale.body,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    color: color.text,
+    marginBottom: space.gap,
+    backgroundColor: color.fieldFill,
   },
-  scheduleInputLocked: { opacity: 0.55 },
   scheduleSaveBtn: {
     alignSelf: 'flex-start',
-    marginTop: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    marginTop: space.gap / 2,
+    minHeight: size.touch,
+    paddingHorizontal: space.cardPad,
+    borderRadius: radius.control,
+    backgroundColor: color.accent,
+    justifyContent: 'center',
   },
-  scheduleSaveText: { fontSize: 13, fontWeight: '700', color: '#0a0a0a' },
-  overviewEditCard: {
-    marginBottom: 20,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#141414',
-  },
+  scheduleSaveText: { ...typeScale.button, color: color.onAccent },
+  overviewEditCard: { marginBottom: space.section, gap: space.gap },
   overviewEditToggleBtn: {
     alignSelf: 'flex-start',
-    marginTop: -6,
-    marginBottom: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    backgroundColor: '#111',
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  overviewEditToggleText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-  overviewEditTitle: { fontSize: 13, fontWeight: '800', color: '#fff', letterSpacing: 0.6, marginBottom: 10 },
-  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  overviewEditToggleText: { ...typeScale.tag, color: color.text },
+  overviewEditTitle: { ...typeScale.label, marginBottom: space.gap },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginBottom: space.gap },
   statusChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#0f0f0f',
+    minHeight: 34,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  statusChipActive: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
-  statusChipText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700' },
-  statusChipTextActive: { color: '#0a0a0a' },
+  statusChipActive: { backgroundColor: color.selectedFill },
+  statusChipText: { ...typeScale.tag, color: color.textOnGlass },
+  statusChipTextActive: { color: color.text },
   statusChipLocked: { opacity: 0.55 },
   overviewContentInput: { minHeight: 120 },
-  statsBlock: { marginBottom: 16, zIndex: 5 },
-  statsBlockOpen: { zIndex: 20 },
-  compactRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8, marginBottom: 8 },
-  compactCard: {
-    flex: 1,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    minHeight: 58,
+  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
+  budgetBlock: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.lineOnGlass,
+    paddingVertical: space.rowY,
+    gap: space.gap / 2,
   },
-  budgetCard: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  statLabel: {
-    fontSize: 9,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.1,
-    marginBottom: 2,
-    textTransform: 'uppercase',
-  },
-  statValue: { fontSize: 16, fontWeight: '800', color: '#FFDC00' },
-  statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
-  statusMenuValue: { flexShrink: 1, fontSize: 15, fontWeight: '800' },
-  statusMenu: {
-    alignSelf: 'flex-end',
-    width: 148,
-    marginTop: -2,
-    marginBottom: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#1a1a1a',
-    overflow: 'hidden',
-  },
-  statusMenuItem: { paddingHorizontal: 10, paddingVertical: 9 },
-  statusMenuItemActive: { backgroundColor: 'rgba(255,220,0,0.12)' },
-  statusMenuItemText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
-  statusMenuItemTextActive: { color: '#FFDC00' },
-  statValueBudget: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFDC00',
-    lineHeight: 20,
-  },
-  statusPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 100,
-    borderWidth: 1,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  statusPillText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.2 },
-  statSub: { fontSize: 11, color: 'rgba(255,255,255,0.25)', marginTop: 4 },
-  sectionLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.5,
-    marginBottom: 12,
-    textTransform: 'uppercase',
-  },
-  toolGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
-  toolCard: {
-    width: '48%',
-    flexGrow: 1,
-    backgroundColor: '#111',
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    gap: 8,
-  },
-  toolCardActive: {
-    borderColor: 'rgba(255,220,0,0.55)',
-    backgroundColor: 'rgba(255,220,0,0.07)',
-  },
-  toolTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  toolSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', lineHeight: 16 },
-  outputBox: {
-    backgroundColor: '#111',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderLeftWidth: 3,
-    borderLeftColor: '#FFDC00',
-    marginBottom: 20,
-  },
-  outputBoxHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  outputIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  outputBoxHeadText: { flex: 1, minWidth: 0 },
-  outputLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.3,
-    marginBottom: 2,
-    textTransform: 'uppercase',
-    fontWeight: '700',
-  },
-  outputToolName: { fontSize: 17, fontWeight: '800', color: '#fff' },
-  contextLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.5,
-    marginBottom: 10,
-  },
-  optional: { fontStyle: 'italic', letterSpacing: 0 },
-  contextCard: {
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: '#111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
-  },
+  budgetValue: typeScale.metric,
+  budgetLabel: typeScale.caption,
   briefInput: {
+    ...typeScale.body,
     minHeight: 160,
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 16,
-  },
-  briefInputInCard: {
-    marginBottom: 0,
-    backgroundColor: '#0a0a0a',
-  },
-  briefActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
-  saveBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-  },
-  saveBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700' },
-  genBtn: {
-    flex: 1,
-    minWidth: 160,
-    backgroundColor: '#FFDC00',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  genBtnText: { color: '#0a0a0a', fontWeight: '800' },
-  prodSyncCard: {
-    marginTop: 20,
-    marginBottom: 8,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderLeftWidth: 3,
-    borderLeftColor: 'rgba(255,220,0,0.9)',
-    backgroundColor: '#141414',
-  },
-  prodSyncHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
-  prodSyncIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  prodSyncHeadText: { flex: 1, minWidth: 0 },
-  prodSyncKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,220,0,0.9)',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  prodSyncLead: { fontSize: 15, fontWeight: '800', color: '#fff', lineHeight: 20 },
-  prodSyncSub: { fontSize: 12, color: 'rgba(255,255,255,0.42)', lineHeight: 17, marginBottom: 12 },
-  prodSyncBtn: {
-    marginTop: 4,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.2)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.4)',
-    alignItems: 'center',
-  },
-  prodSyncBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 14 },
-  prodSyncHint: {
-    marginTop: 10,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 17,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    padding: space.rowY,
+    color: color.text,
+    marginBottom: space.section,
   },
   btnDim: { opacity: 0.6 },
-  miss: { color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
+  miss: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
 })

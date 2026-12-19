@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cropImageBase64, imagePixelSize, releaseDecodedImageCache, renderFramePreview } from "@/lib/cropImageBase64";
 import { nativeBinaryHasWebView } from "@/lib/nativeWebView";
+import { color, radius as radiusToken, size, space, type as typeScale } from "@/lib/theme";
 import {
   frameSizeForAspect,
   initialCropView,
@@ -316,7 +317,7 @@ function ImageCropModal({
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={() => onDone({ ok: false, cancelled: true })}>
-      <View style={[styles.backdrop, { paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <View style={[styles.backdrop, { paddingTop: Math.max(insets.top, space.section), paddingBottom: Math.max(insets.bottom, space.section) }]}>
         <Text style={styles.title}>Choose the crop</Text>
         <Text style={styles.hint}>Drag to move the photo. Pinch or use + and − to zoom.</Text>
         <View
@@ -325,11 +326,11 @@ function ImageCropModal({
           {...dragResponder.panHandlers}
         >
           {CropWebView ? (
-            <View pointerEvents="none" style={{ width: frame.width, height: frame.height, backgroundColor: "#000" }}>
+            <View pointerEvents="none" style={{ width: frame.width, height: frame.height, backgroundColor: color.ground }}>
               <CropWebView
                 ref={webRef}
                 source={{ html: previewHtml }}
-                style={{ width: frame.width, height: frame.height, backgroundColor: "#000" }}
+                style={{ width: frame.width, height: frame.height, backgroundColor: color.ground }}
                 originWhitelist={["*"]}
                 javaScriptEnabled
                 scrollEnabled={false}
@@ -347,7 +348,7 @@ function ImageCropModal({
           ) : null}
           {frameUri ? null : (
             <View pointerEvents="none" style={[styles.spinner, { borderRadius: radius }]}>
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color={color.textOnGlass} />
             </View>
           )}
           <View
@@ -370,7 +371,7 @@ function ImageCropModal({
             <Text style={styles.cancelLabel}>Cancel</Text>
           </Pressable>
           <Pressable style={styles.confirm} onPress={confirm} disabled={!view || busy}>
-            {busy ? <ActivityIndicator color="#0a0a0a" /> : <Text style={styles.confirmLabel}>Use this crop</Text>}
+            {busy ? <ActivityIndicator color={color.onAccent} /> : <Text style={styles.confirmLabel}>Use this crop</Text>}
           </Pressable>
         </View>
       </View>
@@ -402,65 +403,59 @@ function touchDistance(touches: readonly { pageX: number; pageY: number }[]): nu
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.92)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
-    gap: 14,
+    paddingHorizontal: space.screenX,
+    gap: space.section,
   },
-  title: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  hint: { color: "rgba(255,255,255,0.45)", fontSize: 12, textAlign: "center", lineHeight: 18 },
+  title: typeScale.subScreenTitle,
+  hint: { ...typeScale.caption, textAlign: "center" },
   frame: {
-    backgroundColor: "#000",
+    backgroundColor: color.ground,
   },
   spinner: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#000",
+    backgroundColor: color.ground,
   },
   ring: {
     position: "absolute",
     left: 0,
     top: 0,
     borderWidth: 2,
-    borderColor: "#FFDC00",
+    borderColor: color.accent,
   },
-  zoomRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  zoomRow: { flexDirection: "row", alignItems: "center", gap: space.section },
   zoomButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radiusToken.pill,
+    backgroundColor: color.fieldFill,
     alignItems: "center",
     justifyContent: "center",
   },
-  zoomLabel: { color: "#FFDC00", fontSize: 22, fontWeight: "700" },
-  zoomValue: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "700", minWidth: 52, textAlign: "center" },
-  error: { color: "#f87171", fontSize: 12, textAlign: "center" },
-  actions: { flexDirection: "row", gap: 12, width: "100%", maxWidth: 420 },
+  zoomLabel: typeScale.metric,
+  zoomValue: { ...typeScale.rowMeta, minWidth: 52, textAlign: "center" },
+  error: { ...typeScale.caption, color: color.warn, textAlign: "center" },
+  actions: { flexDirection: "row", gap: space.group, width: "100%", maxWidth: 420 },
   cancel: {
     flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
+    borderRadius: radiusToken.control,
+    backgroundColor: color.fieldFill,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 46,
+    minHeight: size.button,
   },
-  cancelLabel: { color: "rgba(255,255,255,0.7)", fontSize: 14, fontWeight: "600" },
+  cancelLabel: { ...typeScale.button, color: color.text },
   confirm: {
     flex: 1,
-    borderRadius: 999,
-    backgroundColor: "#FFDC00",
+    borderRadius: radiusToken.control,
+    backgroundColor: color.accent,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 46,
+    minHeight: size.button,
   },
-  confirmLabel: { color: "#0a0a0a", fontSize: 14, fontWeight: "800" },
+  confirmLabel: { ...typeScale.button, color: color.onAccent },
 });

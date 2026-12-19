@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native'
-import { formatProductionWindowSummary } from '@/lib/projectProductionWindow'
+import { formatProductionWindowSummary, inclusiveProductionDays, parseLocalYmd } from '@/lib/projectProductionWindow'
 import { buildMonthSlotMatrix } from '@/lib/calendarMonth'
 import { toISODateLocal } from '@/lib/availabilityCalendar'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type Props = {
   scheduleStart: string
@@ -66,6 +67,7 @@ export function ProjectOverviewProductionWindow({
   readOnly,
 }: Props) {
   const summary = formatProductionWindowSummary(scheduleStart, scheduleEnd)
+  const windowCopy = productionWindowCopy(scheduleStart, scheduleEnd, summary)
   const canEdit = !readOnly && !lockedByPlan
   const hasBothSaved =
     /^\d{4}-\d{2}-\d{2}$/.test(scheduleStart.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(scheduleEnd.trim())
@@ -157,11 +159,41 @@ export function ProjectOverviewProductionWindow({
     setRangeAnchorIso(null)
   }
 
-  const monthLabel = viewDate.toLocaleString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()
+  const monthLabel = viewDate.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+
+  const summaryBlock = (
+    <View style={styles.summaryCopy}>
+      <Text style={styles.summaryLabel}>Production window</Text>
+      <View style={styles.summaryLines}>
+        <View style={styles.summaryTextCol}>
+          <Text
+            style={windowCopy.muted ? styles.summaryTextMuted : styles.summaryText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            {windowCopy.dates}
+          </Text>
+          {windowCopy.days ? (
+            <Text style={styles.summaryDays} numberOfLines={1}>
+              {windowCopy.days}
+            </Text>
+          ) : null}
+        </View>
+        {canEdit ? (
+          <ChevronDown
+            size={18}
+            color={color.text}
+            strokeWidth={ICON_STROKE_LARGE}
+            style={{ transform: [{ rotate: calendarExpanded ? '180deg' : '0deg' }] }}
+          />
+        ) : null}
+      </View>
+    </View>
+  )
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Production window</Text>
       {lockedByPlan ? (
         <Text style={styles.lockedHint}>Upgrade to Pro to sync busy dates to the freelancer&apos;s public profile.</Text>
       ) : null}
@@ -173,24 +205,10 @@ export function ProjectOverviewProductionWindow({
           accessibilityState={{ expanded: calendarExpanded }}
           style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.dropdownTriggerPressed]}
         >
-          <View style={[styles.summaryPill, styles.summaryPillInTrigger]}>
-            <Text style={summary ? styles.summaryText : styles.summaryTextMuted}>
-              {summary || 'No dates set yet — tap to choose'}
-            </Text>
-          </View>
-          <ChevronDown
-            size={22}
-            color="#FFDC00"
-            strokeWidth={ICON_STROKE}
-            style={{ transform: [{ rotate: calendarExpanded ? '180deg' : '0deg' }] }}
-          />
+          {summaryBlock}
         </Pressable>
-      ) : summary ? (
-        <View style={styles.summaryPill}>
-          <Text style={styles.summaryText}>{summary}</Text>
-        </View>
       ) : (
-        <Text style={styles.placeholder}>No dates set yet.</Text>
+        summaryBlock
       )}
       {canEdit && calendarExpanded ? (
         <>
@@ -200,11 +218,11 @@ export function ProjectOverviewProductionWindow({
           </Text>
           <View style={styles.monthNav}>
             <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-              <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
             <Text style={styles.month}>{monthLabel}</Text>
             <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-              <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <ChevronRight size={22} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
           </View>
           <View style={styles.selectModeRow}>
@@ -305,6 +323,33 @@ export function ProjectOverviewProductionWindow({
   )
 }
 
+function productionWindowCopy(
+  start: string,
+  end: string,
+  summary: string | null
+): { dates: string; days: string | null; muted: boolean } {
+  if (!summary) return { dates: 'No dates set yet', days: null, muted: true }
+  if (summary.startsWith('Set both') || summary.startsWith('End must')) {
+    return { dates: summary, days: null, muted: true }
+  }
+  const a = start.trim().slice(0, 10)
+  const b = end.trim().slice(0, 10)
+  const da = parseLocalYmd(a)
+  const db = parseLocalYmd(b)
+  if (!da || !db) return { dates: summary, days: null, muted: true }
+  const sameYear = da.getFullYear() === db.getFullYear()
+  const left = da.toLocaleDateString('en-GB', sameYear
+    ? { day: 'numeric', month: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' })
+  const right = db.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const days = inclusiveProductionDays(a, b)
+  return {
+    dates: `${left} → ${right}`,
+    days: `${days} production ${days === 1 ? 'day' : 'days'}`,
+    muted: false,
+  }
+}
+
 function parseYmdToDate(ymd: string): Date | null {
   const t = ymd.trim().slice(0, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null
@@ -314,97 +359,48 @@ function parseYmdToDate(ymd: string): Date | null {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginBottom: 18,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    paddingVertical: space.rowY,
+    borderTopWidth: 1,
+    borderTopColor: color.lineOnGlass,
+    gap: space.gap,
   },
-  title: {
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    color: 'rgba(255,255,255,0.85)',
-    marginBottom: 10,
-    textTransform: 'uppercase',
-  },
-  lockedHint: {
-    fontSize: 11,
-    color: '#FFDC00',
-    marginBottom: 8,
-    fontWeight: '700',
-    lineHeight: 15,
-  },
-  summaryPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginBottom: 10,
-  },
-  summaryPillInTrigger: {
-    flex: 1,
-    minWidth: 0,
-    alignSelf: 'stretch',
-    marginBottom: 0,
-  },
-  dropdownTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 10,
-    paddingVertical: 2,
-  },
-  dropdownTriggerPressed: {
-    opacity: 0.88,
-  },
-  summaryText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
-  summaryTextMuted: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.45)' },
-  placeholder: { fontSize: 12, color: 'rgba(255,255,255,0.32)', marginBottom: 8 },
-  calHint: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 15,
-    marginBottom: 10,
-  },
+  lockedHint: { ...typeScale.caption, color: color.textOnGlass },
+  summaryCopy: { gap: space.gap },
+  summaryLabel: typeScale.label,
+  summaryLines: { flexDirection: 'row', alignItems: 'center', gap: space.group },
+  summaryTextCol: { flex: 1, minWidth: 0, gap: 2 },
+  dropdownTrigger: { minHeight: size.touch },
+  dropdownTriggerPressed: { opacity: 0.88 },
+  summaryText: { ...typeScale.rowTitle, fontWeight: '600' },
+  summaryTextMuted: { ...typeScale.rowTitle, color: color.textOnGlass },
+  summaryDays: typeScale.rowMeta,
+  calHint: { ...typeScale.caption, marginBottom: space.gap },
   monthNav: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: space.gap,
   },
-  month: { fontSize: 14, fontWeight: '800', color: '#fff', flex: 1, textAlign: 'center' },
+  month: { ...typeScale.rowTitle, flex: 1, textAlign: 'center' },
   selectModeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 10,
+    gap: space.gap,
+    marginBottom: space.gap,
   },
   selectModeChip: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 999,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: '#111',
+    minHeight: 34,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.rowY,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  selectModeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
-  },
-  selectModeText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  selectModeTextOn: { color: '#FFDC00' },
+  selectModeChipOn: { backgroundColor: color.selectedFill },
+  selectModeText: { ...typeScale.tag, color: color.textOnGlass },
+  selectModeTextOn: { color: color.text },
   weekRow: { flexDirection: 'row', marginBottom: 4 },
   weekCell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  weekLbl: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.28)',
-  },
+  weekLbl: { ...typeScale.caption, color: color.textDisabled },
   dayWrap: {
     width: '100%',
     maxWidth: 44,
@@ -418,46 +414,35 @@ const styles = StyleSheet.create({
     right: 4,
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.text,
     zIndex: 2,
   },
   dayBox: {
     width: '100%',
     minHeight: 32,
     maxWidth: 44,
-    borderRadius: 6,
+    borderRadius: radius.tile,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
   },
-  daySelectable: {
-    backgroundColor: 'rgba(34,197,94,0.16)',
-    borderColor: 'rgba(34,197,94,0.35)',
-  },
-  dayPast: {
-    opacity: 0.35,
-  },
-  daySelected: {
-    borderColor: '#FFDC00',
-    borderWidth: 2,
-    backgroundColor: 'rgba(255,220,0,0.14)',
-  },
-  cellNum: { fontSize: 11, color: 'rgba(134,239,172,0.95)', fontWeight: '600' },
-  cellNumPast: { color: 'rgba(255,255,255,0.22)' },
-  cellNumSel: { color: '#FFDC00' },
-  actions: { gap: 8, marginTop: 12 },
+  daySelectable: { backgroundColor: color.goodFill },
+  dayPast: { opacity: 0.35 },
+  daySelected: { borderColor: color.accent, borderWidth: 1.5 },
+  cellNum: { ...typeScale.caption, color: color.text, fontWeight: '600' },
+  cellNumPast: { color: color.textDisabled },
+  cellNumSel: { color: color.text },
+  actions: { gap: space.gap, marginTop: space.rowY },
   saveBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 10,
-    paddingVertical: 11,
+    minHeight: size.touch,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   btnDim: { opacity: 0.55 },
-  saveBtnText: { fontSize: 13, fontWeight: '800', color: '#0a0a0a' },
-  clearBtn: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 8 },
-  clearBtnText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
-  readOnlyHint: { fontSize: 11, color: 'rgba(255,255,255,0.32)', marginTop: 2 },
+  saveBtnText: { ...typeScale.button, color: color.onAccent },
+  clearBtn: { alignSelf: 'center', minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.gap },
+  clearBtnText: { ...typeScale.label, color: color.textOnGlass },
+  readOnlyHint: { ...typeScale.caption },
 })

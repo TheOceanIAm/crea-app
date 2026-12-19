@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   TextInput,
   ActivityIndicator,
@@ -11,10 +12,14 @@ import {
   Modal,
   Linking,
   Image,
+  LayoutAnimation,
+  Platform,
+  UIManager,
   useWindowDimensions,
 } from 'react-native'
-import { Swipeable } from 'react-native-gesture-handler'
-import { Trash2, ChevronDown } from 'lucide-react-native'
+import { ChevronDown } from 'lucide-react-native'
+import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { supabase } from '@/lib/supabase'
 import { resolveProfileDisplayName } from '@/lib/resolveProfileDisplayName'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
@@ -34,6 +39,7 @@ import {
 import { CrewMemberBookedDaysCalendar } from '@/components/project/CrewMemberBookedDaysCalendar'
 import { crewDisplayRole } from '@/lib/jobApplicationRole'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   OFFLINE_READ_ONLY_MESSAGE,
   OFFLINE_READ_ONLY_TITLE,
@@ -159,6 +165,14 @@ type Props = {
   onOpenProfile?: (profileId: string) => void
 }
 
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true)
+}
+
+function animateCrewCard() {
+  LayoutAnimation.configureNext(LayoutAnimation.create(200, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity))
+}
+
 const roleLabel = (r: string) => {
   if (r === 'company') return 'Client'
   if (r === 'lead') return 'Lead'
@@ -175,36 +189,62 @@ function crewAvatarUri(raw: string | null | undefined): string | null {
   return u && /^https?:\/\//i.test(u) ? u : null
 }
 
-function CrewProfileAvatar({
+function crewJobRole(roleDisplay: string | null | undefined, memberRole: string) {
+  const role = (roleDisplay ?? '').trim()
+  return role || roleLabel(memberRole)
+}
+
+function PersonCard({
   name,
+  role,
   uri,
-  profileId,
-  onOpen,
+  expanded,
+  onPress,
+  children,
 }: {
   name: string
+  role: string
   uri: string | null
-  profileId: string | null
-  onOpen: (profileId: string) => void
+  expanded: boolean
+  onPress: () => void
+  children?: ReactNode
 }) {
-  const id = profileId?.trim() ?? ''
-  const photo = uri ? (
-    <Image source={{ uri }} style={styles.rowAvatar} />
-  ) : (
-    <View style={[styles.rowAvatar, styles.inviteAvatarPh]}>
-      <Text style={styles.inviteAvatarLetter}>{crewAvatarInitial(name)}</Text>
-    </View>
-  )
-  if (!id) return photo
   return (
-    <TouchableOpacity
-      onPress={() => onOpen(id)}
-      activeOpacity={0.75}
-      hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${name}'s profile`}
-    >
-      {photo}
-    </TouchableOpacity>
+    <View style={styles.personCard}>
+      <View pointerEvents="none" style={styles.personHighlight} />
+      <TouchableOpacity
+        style={styles.personHead}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={expanded ? `Collapse ${name}` : name}
+      >
+        {uri ? (
+          <Image source={{ uri }} style={styles.face} />
+        ) : (
+          <View style={styles.face}>
+            <Text style={styles.faceLetter}>{crewAvatarInitial(name)}</Text>
+          </View>
+        )}
+        <View style={styles.rowText}>
+          <Text style={styles.personName} numberOfLines={1}>
+            {name}
+          </Text>
+          {role ? (
+            <Text style={styles.personRole} numberOfLines={2}>
+              {role}
+            </Text>
+          ) : null}
+        </View>
+        <ChevronDown
+          size={20}
+          color={color.text}
+          strokeWidth={ICON_STROKE}
+          style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+        />
+      </TouchableOpacity>
+      {expanded ? <View style={styles.personDetail}>{children}</View> : null}
+    </View>
   )
 }
 
@@ -288,7 +328,8 @@ export function ProjectCrewTab({
   const [manualDayRate, setManualDayRate] = useState('')
   const [manualHalfDayRate, setManualHalfDayRate] = useState('')
   const [manualAddSlots, setManualAddSlots] = useState<BookedDateEntry[]>([])
-  const [personModalOpen, setPersonModalOpen] = useState(false)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [addSheetOpen, setAddSheetOpen] = useState(false)
   const [budgetAccessBusy, setBudgetAccessBusy] = useState(false)
   const [selectedCrew, setSelectedCrew] = useState<CrewRow | null>(null)
   const [personName, setPersonName] = useState('')
@@ -734,7 +775,8 @@ export function ProjectCrewTab({
     } else {
       Alert.alert(action === 'resend' ? 'Invite resent' : 'Invite sent', row.email ?? undefined)
     }
-    setPersonModalOpen(false)
+    animateCrewCard()
+    setExpandedId(null)
     load()
   }
 
@@ -854,8 +896,17 @@ export function ProjectCrewTab({
       setProjectContactPhone('')
       setProjectContactLabel('')
     }
-    setPersonModalOpen(true)
     setShootDatesEditorOpen(false)
+  }
+
+  const togglePerson = (m: CrewRow) => {
+    animateCrewCard()
+    if (expandedId === m.id) {
+      setExpandedId(null)
+      return
+    }
+    openPersonCard(m)
+    setExpandedId(m.id)
   }
 
   const canRemoveMember = (m: CrewRow | null) => {
@@ -885,8 +936,6 @@ export function ProjectCrewTab({
   const canEditProjectContactFields = Boolean(
     companyCanEditMemberJobFields || canEditOwnRegisteredRow
   )
-
-  const canEditPersonFields = canEditManualCrewFields || canEditOwnRegisteredRow
 
   const canSavePersonModal =
     selectedCrew?.source === 'manual'
@@ -1018,7 +1067,8 @@ export function ProjectCrewTab({
         Alert.alert('Save failed', error.message)
         return
       }
-      setPersonModalOpen(false)
+      animateCrewCard()
+      setExpandedId(null)
       setSelectedCrew(null)
       load()
       Alert.alert('Saved', 'Crew contact, rates, and shoot days were updated.')
@@ -1062,7 +1112,8 @@ export function ProjectCrewTab({
       }
     }
 
-    setPersonModalOpen(false)
+    animateCrewCard()
+    setExpandedId(null)
     setSelectedCrew(null)
     load()
     Alert.alert('Saved', 'Updated.')
@@ -1102,80 +1153,19 @@ export function ProjectCrewTab({
     await Linking.openURL(url)
   }
 
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" />
-      </View>
-    )
-  }
-
-  if (!canReadCrewDirectory) {
-    return (
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
-        <Text style={styles.label}>People on this project</Text>
-        {roster.length === 0 ? (
-          <Text style={styles.hint}>No crew yet.</Text>
-        ) : (
-          roster.map((person) => {
-            const uri = crewAvatarUri(person.avatarUrl)
-            const body = (
-              <View style={styles.row}>
-                {uri ? (
-                  <Image source={{ uri }} style={styles.rowAvatar} />
-                ) : (
-                  <View style={styles.rowAvatar}>
-                    <Text style={styles.dropdownName}>{crewAvatarInitial(person.name)}</Text>
-                  </View>
-                )}
-                <View style={styles.rowText}>
-                  <Text style={styles.name}>{person.name}</Text>
-                  <Text style={styles.role}>{person.role}</Text>
-                  {person.days ? (
-                    <Text style={styles.scheduleLine} numberOfLines={2}>
-                      {person.days}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            )
-            if (!person.profileId) {
-              return <View key={person.id}>{body}</View>
-            }
-            return (
-              <TouchableOpacity
-                key={person.id}
-                onPress={() => openFreelancerProfile(person.profileId!)}
-                accessibilityRole="link"
-                accessibilityLabel={`${person.name} profile`}
-              >
-                {body}
-              </TouchableOpacity>
-            )
-          })
-        )}
-      </ScrollView>
-    )
-  }
-
-  return (
+  const renderAddCrewForm = () => (
     <>
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
-      {canManage && !usingOfflinePack && (
-        <>
           {workspaceOnly || inHouseWorkspace ? (
             viewerIsCompany ? (
               <>
                 <Text style={styles.label}>Add crew</Text>
                 <Text style={styles.hint}>
                   {inHouseWorkspace
-                    ? 'In-house workspace: add people manually. External Crea freelancers cannot be invited.'
-                    : 'Workspace mode: add external crew manually without requiring a CREA account.'}
+                    ? 'External Crea freelancers cannot be invited.'
+                    : 'A Crea account is not required.'}
                 </Text>
                 <TouchableOpacity style={[styles.addBtnWide, busy && styles.dim]} onPress={() => setModalOpen(true)}>
-                  <Text style={styles.addBtnText}>ADD CREW</Text>
+                  <Text style={styles.addBtnText}>Add crew</Text>
                 </TouchableOpacity>
               </>
             ) : null
@@ -1184,14 +1174,11 @@ export function ProjectCrewTab({
               <Text style={styles.label}>Add crew</Text>
               <Text style={styles.hint}>
                 {viewerIsCompany
-                  ? 'Search freelancers on Crea by name, or add someone without an account (name, email, phone for your records).'
-                  : 'Search freelancers on Crea by name to invite them to this project.'}
+                  ? 'A Crea account is not required.'
+                  : 'This sends an invite to the project.'}
               </Text>
               {!workspaceOnly ? (
-                <Text style={styles.hintTight}>
-                  Need different production lengths per role? Tap a person below → set their production dates (public
-                  calendar busy).
-                </Text>
+                <Text style={styles.hintTight}>Tap a person to set their own dates.</Text>
               ) : null}
               {!proFeaturesEnabled ? (
                 <Text style={styles.proHint}>Only available for Pro users.</Text>
@@ -1201,7 +1188,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={styles.crewSearchInput}
                     placeholder="Type a name…"
-                    placeholderTextColor="rgba(255,255,255,0.25)"
+                    placeholderTextColor={color.textMuted}
                     value={crewSearch}
                     onChangeText={setCrewSearch}
                     autoCapitalize="words"
@@ -1214,7 +1201,7 @@ export function ProjectCrewTab({
                     onBlur={scheduleCloseCrewDropdown}
                   />
                   {crewSearchLoading && proFeaturesEnabled ? (
-                    <ActivityIndicator style={styles.inputSpinner} color="#FFDC00" size="small" />
+                    <ActivityIndicator style={styles.inputSpinner} color={color.text} size="small" />
                   ) : null}
                 </View>
                 {proFeaturesEnabled && crewDropdownOpen && crewSearch.trim().length >= 2 ? (
@@ -1267,222 +1254,22 @@ export function ProjectCrewTab({
               ) : null}
             </>
           )}
-        </>
-      )}
+    </>
+  )
 
-      {canManage && !inHouseWorkspace && pendingInvites.length > 0 ? (
-        <>
-          <Text style={styles.label}>Pending invitations</Text>
-          {pendingInvites.map((inv) => {
-            const uri = crewAvatarUri(inv.avatarUrl)
-            return (
-              <View key={inv.id} style={styles.inviteRow}>
-                <CrewProfileAvatar
-                  name={inv.name}
-                  uri={uri}
-                  profileId={inv.profileId}
-                  onOpen={openFreelancerProfile}
-                />
-                <View style={styles.rowText}>
-                  <Text style={styles.name}>{inv.name}</Text>
-                  <Text style={styles.invitePending}>Waiting for them to accept…</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.inviteCancelBtn}
-                  onPress={() => cancelInvite(inv)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Cancel invitation to ${inv.name}`}
-                >
-                  <Text style={styles.inviteCancelText}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            )
-          })}
-        </>
-      ) : null}
-
-      <Text style={styles.label}>People on this project</Text>
-      {rows.map((m) => {
-        const canSwipeDelete = canRemoveMember(m)
-        const rowContent = (
-          <View style={styles.row}>
-            {m.source === 'registered' && m.member_role !== 'company' ? (
-              <CrewProfileAvatar
-                name={m.name}
-                uri={crewAvatarUri(m.avatar_url)}
-                profileId={m.profile_id}
-                onOpen={openFreelancerProfile}
-              />
-            ) : m.source === 'registered' && m.avatar_url ? (
-              <Image source={{ uri: m.avatar_url }} style={styles.rowAvatar} />
-            ) : null}
-            <TouchableOpacity style={styles.rowText} onPress={() => openPersonCard(m)}>
-              <Text style={styles.name}>{m.name}</Text>
-              <Text style={styles.role}>{m.subtitle}</Text>
-              {m.source === 'registered' && formatBookedSlotsSummary(m.bookingSlots) ? (
-                <Text style={styles.scheduleLine} numberOfLines={2}>
-                  {formatBookedSlotsSummary(m.bookingSlots)}
-                </Text>
-              ) : null}
-            </TouchableOpacity>
-          </View>
-        )
-        if (!canSwipeDelete) {
-          return (
-            <View key={m.id}>
-              {rowContent}
-            </View>
-          )
-        }
-        return (
-          <Swipeable
-            key={m.id}
-            friction={2}
-            overshootRight={false}
-            renderRightActions={() => (
-              <View style={styles.swipeDeleteOuter}>
-                <TouchableOpacity
-                  style={styles.swipeDeleteBtn}
-                  onPress={() => removeCrew(m)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Delete crew member"
-                >
-                  <Trash2 size={20} color="#fff" strokeWidth={ICON_STROKE} />
-                  <Text style={styles.swipeDeleteLabel}>Delete</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          >
-            {rowContent}
-          </Swipeable>
-        )
-      })}
-    </ScrollView>
-
-      <Modal visible={modalOpen} transparent animationType="fade" onRequestClose={() => setModalOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: windowHeight * 0.9 }}
-            contentContainerStyle={styles.modalScrollContent}
-          >
-            <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add crew (no Crea account)</Text>
-            <Text style={styles.modalHint}>
-              For people not on Crea yet. Set contact, day rate, and shoot days — same as Crea crew for budget.
-            </Text>
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Name"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualName}
-              onChangeText={setManualName}
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Role (e.g. Gaffer)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualRole}
-              onChangeText={setManualRole}
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Email (needed to invite to Crea)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualEmail}
-              onChangeText={setManualEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Phone (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualPhone}
-              onChangeText={setManualPhone}
-              keyboardType="phone-pad"
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Day rate € (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualDayRate}
-              onChangeText={setManualDayRate}
-              keyboardType="decimal-pad"
-            />
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Half-day rate € (optional)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              value={manualHalfDayRate}
-              onChangeText={setManualHalfDayRate}
-              keyboardType="decimal-pad"
-            />
-            <View style={styles.memberSchedBox}>
-              <Text style={styles.modalSectionKicker}>Shoot / booking days</Text>
-              {/^\d{4}-\d{2}-\d{2}$/.test(productionWindowStart.trim().slice(0, 10)) &&
-              /^\d{4}-\d{2}-\d{2}$/.test(productionWindowEnd.trim().slice(0, 10)) ? (
-                <>
-                  <Text style={styles.bookedForSummaryText}>
-                    {formatBookedSlotsSummary(manualAddSlots) ?? 'Not set yet'}
-                  </Text>
-                  <CrewMemberBookedDaysCalendar
-                    productionWindowStart={productionWindowStart}
-                    productionWindowEnd={productionWindowEnd}
-                    bookedSlots={manualAddSlots}
-                    disabled={busy}
-                    hideInstructions
-                    onCycleIso={(iso) => {
-                      setManualAddSlots((prev) => cycleBookedDaySlot(prev, iso))
-                    }}
-                  />
-                </>
-              ) : (
-                <Text style={styles.modalHintSmall}>
-                  Set the production window on Overview first to assign shoot days.
-                </Text>
-              )}
-            </View>
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.modalCancel}
-                onPress={() => {
-                  setModalOpen(false)
-                  setManualAddSlots([])
-                }}
-              >
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalSave, busy && styles.dim]} onPress={addManualCrew} disabled={busy}>
-                <Text style={styles.modalSaveText}>{busy ? 'Saving…' : 'Save'}</Text>
-              </TouchableOpacity>
-            </View>
-            </View>
-          </ScrollView>
-        </View>
-      </Modal>
-      <Modal visible={personModalOpen} transparent animationType="fade" onRequestClose={() => setPersonModalOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: windowHeight * 0.92 }}
-            contentContainerStyle={styles.modalScrollContent}
-          >
-            <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Person info</Text>
+  const renderPersonDetail = () => (
+    <>
             <Text style={styles.modalHint}>
               {selectedCrew?.source === 'manual'
                 ? viewerIsCompany
                   ? 'Edit contact, day rate, and shoot days for this crew member (no Crea account).'
                   : 'External crew (no Crea account). Contact and booked days are set by the project client.'
                 : companyCanEditMemberJobFields
-                  ? 'Shoot days and “On this project” are for this job only (hiring company). Your display name still updates your Crea profile when this card is you.'
+                  ? 'Shoot days and “On this project” are for this job only.'
                   : canEditOwnRegisteredRow
                     ? workspaceOnly
-                      ? 'Update your display name and how you appear on this project’s crew list (contact email/phone for this project).'
-                      : 'Your display name updates your Crea profile. Shoot days and job contact are set by the hiring company.'
+                      ? 'Contact email and phone for this project.'
+                      : 'Shoot days and job contact are set by the hiring company.'
                     : 'Shoot days and job contact can only be changed by the hiring company. Names come from each person’s Crea profile.'}
             </Text>
 
@@ -1497,16 +1284,6 @@ export function ProjectCrewTab({
                     </Text>
                   </View>
                 ) : null}
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Name</Text>
-                  <Text style={styles.modalReadonlyValue}>{selectedCrew.name}</Text>
-                </View>
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Role</Text>
-                  <Text style={styles.modalReadonlyValue}>
-                    {(selectedCrew.role_display ?? '').trim() || roleLabel(selectedCrew.member_role)}
-                  </Text>
-                </View>
                 <View style={styles.projectContactSection}>
                   <Text style={styles.modalSectionKicker}>Contact</Text>
                   <View style={styles.modalReadonlyBlock}>
@@ -1541,7 +1318,7 @@ export function ProjectCrewTab({
                     </Text>
                     <ChevronDown
                       size={20}
-                      color="rgba(255,255,255,0.55)"
+                      color={color.textOnGlass}
                       strokeWidth={ICON_STROKE}
                       style={{
                         transform: [{ rotate: shootDatesEditorOpen ? '180deg' : '0deg' }],
@@ -1566,11 +1343,11 @@ export function ProjectCrewTab({
                       />
                       <View style={styles.modalSchedActions}>
                         <TouchableOpacity
-                          style={[styles.modalSave, (savingMemberSchedule || busy) && styles.dim]}
+                          style={[styles.detailSave, (savingMemberSchedule || busy) && styles.dim]}
                           onPress={() => void saveMemberProductionDates()}
                           disabled={savingMemberSchedule || busy}
                         >
-                          <Text style={styles.modalSaveText}>
+                          <Text style={styles.detailSaveText}>
                             {savingMemberSchedule ? 'Saving…' : 'Save shoot days'}
                           </Text>
                         </TouchableOpacity>
@@ -1587,22 +1364,8 @@ export function ProjectCrewTab({
                 </View>
                 <TextInput
                   style={styles.modalInput}
-                  placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
-                  value={personName}
-                  onChangeText={setPersonName}
-                />
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="Role"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
-                  value={personRole}
-                  onChangeText={setPersonRole}
-                />
-                <TextInput
-                  style={styles.modalInput}
                   placeholder="Email"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personEmail}
                   onChangeText={setPersonEmail}
                   autoCapitalize="none"
@@ -1611,7 +1374,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Phone"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personPhone}
                   onChangeText={setPersonPhone}
                   keyboardType="phone-pad"
@@ -1619,7 +1382,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Day rate €"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personDayRate}
                   onChangeText={setPersonDayRate}
                   keyboardType="decimal-pad"
@@ -1627,7 +1390,7 @@ export function ProjectCrewTab({
                 <TextInput
                   style={styles.modalInput}
                   placeholder="Half-day rate € (optional)"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={color.textMuted}
                   value={personHalfDayRate}
                   onChangeText={setPersonHalfDayRate}
                   keyboardType="decimal-pad"
@@ -1699,7 +1462,7 @@ export function ProjectCrewTab({
                           </Text>
                           <ChevronDown
                             size={20}
-                            color="rgba(255,255,255,0.55)"
+                            color={color.textOnGlass}
                             strokeWidth={ICON_STROKE}
                             style={{
                               transform: [{ rotate: shootDatesEditorOpen ? '180deg' : '0deg' }],
@@ -1724,11 +1487,11 @@ export function ProjectCrewTab({
                             />
                             <View style={styles.modalSchedActions}>
                               <TouchableOpacity
-                                style={[styles.modalSave, (savingMemberSchedule || busy) && styles.dim]}
+                                style={[styles.detailSave, (savingMemberSchedule || busy) && styles.dim]}
                                 onPress={() => void saveMemberProductionDates()}
                                 disabled={savingMemberSchedule || busy}
                               >
-                                <Text style={styles.modalSaveText}>
+                                <Text style={styles.detailSaveText}>
                                   {savingMemberSchedule ? 'Saving…' : 'Save shoot days'}
                                 </Text>
                               </TouchableOpacity>
@@ -1750,20 +1513,6 @@ export function ProjectCrewTab({
                     )}
                   </View>
                 ) : null}
-                <TextInput
-                  style={[styles.modalInput, !canEditPersonFields && styles.modalInputLocked]}
-                  placeholder="Name"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
-                  value={personName}
-                  onChangeText={setPersonName}
-                  editable={canEditPersonFields}
-                />
-                <View style={styles.modalReadonlyBlock}>
-                  <Text style={styles.modalReadonlyLabel}>Role</Text>
-                  <Text style={styles.modalReadonlyValue}>
-                    {(selectedCrew.role_display ?? '').trim() || roleLabel(selectedCrew.member_role)}
-                  </Text>
-                </View>
                 {viewerIsCompany && selectedCrew.member_role !== 'company' ? (
                   <View style={styles.projectContactSection}>
                     <Text style={styles.modalSectionKicker}>Budget access</Text>
@@ -1771,7 +1520,7 @@ export function ProjectCrewTab({
                       Can edit this budget and file receipts. Reopen the project to see it.
                     </Text>
                     <TouchableOpacity
-                      style={[styles.modalSave, budgetAccessBusy && styles.dim]}
+                      style={[styles.detailSave, budgetAccessBusy && styles.dim]}
                       disabled={budgetAccessBusy || usingOfflinePack}
                       onPress={() => {
                         if (selectedCrew.source !== 'registered' || usingOfflinePack) return
@@ -1804,7 +1553,7 @@ export function ProjectCrewTab({
                           })
                       }}
                     >
-                      <Text style={styles.modalSaveText}>
+                      <Text style={styles.detailSaveText}>
                         {budgetAccessBusy
                           ? 'Saving…'
                           : selectedCrew.can_manage_budget
@@ -1826,7 +1575,7 @@ export function ProjectCrewTab({
                       !canEditProjectContactFields && styles.modalInputLocked,
                     ]}
                     placeholder="Contact person / note for crew…"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactLabel}
                     onChangeText={setProjectContactLabel}
                     multiline
@@ -1836,7 +1585,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={[styles.modalInput, !canEditProjectContactFields && styles.modalInputLocked]}
                     placeholder="Email for this job"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactEmail}
                     onChangeText={setProjectContactEmail}
                     autoCapitalize="none"
@@ -1846,7 +1595,7 @@ export function ProjectCrewTab({
                   <TextInput
                     style={[styles.modalInput, !canEditProjectContactFields && styles.modalInputLocked]}
                     placeholder="Phone for this job"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={color.textMuted}
                     value={projectContactPhone}
                     onChangeText={setProjectContactPhone}
                     keyboardType="phone-pad"
@@ -1862,28 +1611,299 @@ export function ProjectCrewTab({
               <TouchableOpacity style={styles.contactBtn} onPress={emailPerson}>
                 <Text style={styles.contactBtnText}>Email</Text>
               </TouchableOpacity>
-            </View>
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.modalCancel} onPress={() => setPersonModalOpen(false)}>
-                <Text style={styles.modalCancelText}>Close</Text>
-              </TouchableOpacity>
-              {canRemoveMember(selectedCrew) ? (
+              {selectedCrew?.source === 'registered' && selectedCrew.member_role !== 'company' ? (
                 <TouchableOpacity
-                  style={styles.modalDelete}
+                  style={styles.contactBtn}
                   onPress={() => {
-                    if (!selectedCrew) return
-                    setPersonModalOpen(false)
-                    removeCrew(selectedCrew)
+                    if (selectedCrew.source !== 'registered') return
+                    openFreelancerProfile(selectedCrew.profile_id)
                   }}
                 >
-                  <Text style={styles.modalDeleteText}>Remove member</Text>
+                  <Text style={styles.contactBtnText}>Open profile</Text>
                 </TouchableOpacity>
               ) : null}
-              {canSavePersonModal ? (
-                <TouchableOpacity style={[styles.modalSave, busy && styles.dim]} onPress={savePersonInfo} disabled={busy}>
-                  <Text style={styles.modalSaveText}>{busy ? 'Saving…' : 'Save changes'}</Text>
-                </TouchableOpacity>
-              ) : null}
+            </View>
+            {canSavePersonModal ? (
+              <TouchableOpacity style={[styles.detailSave, busy && styles.dim]} onPress={savePersonInfo} disabled={busy}>
+                <Text style={styles.detailSaveText}>{busy ? 'Saving…' : 'Save changes'}</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity style={styles.modalCancel} onPress={() => { animateCrewCard(); setExpandedId(null) }}>
+              <Text style={styles.modalCancelText}>Close</Text>
+            </TouchableOpacity>
+            {canRemoveMember(selectedCrew) ? (
+              <TouchableOpacity
+                style={styles.removeBtn}
+                onPress={() => {
+                  if (!selectedCrew) return
+                  animateCrewCard()
+                  setExpandedId(null)
+                  removeCrew(selectedCrew)
+                }}
+              >
+                <Text style={styles.removeBtnText}>Remove member</Text>
+              </TouchableOpacity>
+            ) : null}
+    </>
+  )
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={color.text} />
+      </View>
+    )
+  }
+
+  if (!canReadCrewDirectory) {
+    return (
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
+        <SectionLabel label="People on this project" />
+        {roster.length === 0 ? (
+          <Text style={styles.empty}>No crew yet.</Text>
+        ) : (
+          <View style={styles.personList}>
+            {roster.map((person) => {
+              const open = expandedId === person.id
+              return (
+                <PersonCard
+                  key={person.id}
+                  name={person.name}
+                  role={person.role}
+                  uri={crewAvatarUri(person.avatarUrl)}
+                  expanded={open}
+                  onPress={() => {
+                    animateCrewCard()
+                    setExpandedId(open ? null : person.id)
+                  }}
+                >
+                  {person.days ? (
+                    <View style={styles.modalReadonlyBlock}>
+                      <Text style={styles.modalReadonlyLabel}>Crew days</Text>
+                      <Text style={styles.modalReadonlyValue}>{person.days}</Text>
+                    </View>
+                  ) : null}
+                  {person.profileId ? (
+                    <TouchableOpacity
+                      style={styles.contactBtn}
+                      onPress={() => openFreelancerProfile(person.profileId!)}
+                      accessibilityRole="link"
+                      accessibilityLabel={`${person.name} profile`}
+                    >
+                      <Text style={styles.contactBtnText}>Open profile</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </PersonCard>
+              )
+            })}
+          </View>
+        )}
+      </ScrollView>
+    )
+  }
+
+  return (
+    <>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {usingOfflinePack ? <OfflinePackBanner downloadedAt={packDownloadedAt} /> : null}
+      {canManage && !inHouseWorkspace && pendingInvites.length > 0 ? (
+        <View>
+          <SectionLabel label="Pending invitations" />
+          <View style={styles.personList}>
+            {pendingInvites.map((inv) => {
+              const uri = crewAvatarUri(inv.avatarUrl)
+              const face = uri ? (
+                <Image source={{ uri }} style={styles.face} />
+              ) : (
+                <View style={styles.face}>
+                  <Text style={styles.faceLetter}>{crewAvatarInitial(inv.name)}</Text>
+                </View>
+              )
+              return (
+                <View key={inv.id} style={styles.personCard}>
+                  <View pointerEvents="none" style={styles.personHighlight} />
+                  <View style={styles.personHead}>
+                    {inv.profileId ? (
+                      <TouchableOpacity
+                        onPress={() => openFreelancerProfile(inv.profileId)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Open ${inv.name}'s profile`}
+                      >
+                        {face}
+                      </TouchableOpacity>
+                    ) : (
+                      face
+                    )}
+                    <View style={styles.rowText}>
+                      <Text style={styles.personName} numberOfLines={1}>
+                        {inv.name}
+                      </Text>
+                      <Text style={styles.personRole}>Waiting for them to accept…</Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => cancelInvite(inv)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Cancel invitation to ${inv.name}`}
+                      hitSlop={8}
+                      style={styles.inviteCancelHit}
+                    >
+                      <Text style={styles.inviteCancelText}>Cancel</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )
+            })}
+          </View>
+        </View>
+      ) : null}
+
+      <SectionLabel
+        label="People on this project"
+        trailing={
+          canManage && !usingOfflinePack && (!(workspaceOnly || inHouseWorkspace) || viewerIsCompany) ? (
+            <PillButton label="Add crew" onPress={() => setAddSheetOpen(true)} />
+          ) : null
+        }
+      />
+      {rows.length === 0 ? (
+        <Text style={styles.empty}>No crew yet.</Text>
+      ) : (
+        <View style={styles.personList}>
+          {rows.map((m) => {
+            const open = expandedId === m.id
+            return (
+              <PersonCard
+                key={m.id}
+                name={m.name}
+                role={crewJobRole(m.role_display, m.member_role)}
+                uri={m.source === 'registered' ? crewAvatarUri(m.avatar_url) : null}
+                expanded={open}
+                onPress={() => togglePerson(m)}
+              >
+                {open ? renderPersonDetail() : null}
+              </PersonCard>
+            )
+          })}
+        </View>
+      )}
+    </ScrollView>
+
+      <Modal visible={addSheetOpen} transparent animationType="fade" onRequestClose={() => setAddSheetOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAddSheetOpen(false)} accessibilityLabel="Close add crew" />
+          <View style={styles.sheetCard}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              style={{ maxHeight: windowHeight * 0.8 }}
+            >
+              {renderAddCrewForm()}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={modalOpen} transparent animationType="fade" onRequestClose={() => setModalOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={{ maxHeight: windowHeight * 0.9 }}
+            contentContainerStyle={styles.modalScrollContent}
+          >
+            <View style={styles.modalCard}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
+            <Text style={styles.modalTitle}>Add crew (no Crea account)</Text>
+            <Text style={styles.modalHint}>Counts in Budget the same as Crea crew.</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Name"
+              placeholderTextColor={color.textMuted}
+              value={manualName}
+              onChangeText={setManualName}
+            />
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Role (e.g. Gaffer)"
+              placeholderTextColor={color.textMuted}
+              value={manualRole}
+              onChangeText={setManualRole}
+            />
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Email (needed to invite to Crea)"
+              placeholderTextColor={color.textMuted}
+              value={manualEmail}
+              onChangeText={setManualEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Phone (optional)"
+              placeholderTextColor={color.textMuted}
+              value={manualPhone}
+              onChangeText={setManualPhone}
+              keyboardType="phone-pad"
+            />
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Day rate € (optional)"
+              placeholderTextColor={color.textMuted}
+              value={manualDayRate}
+              onChangeText={setManualDayRate}
+              keyboardType="decimal-pad"
+            />
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Half-day rate € (optional)"
+              placeholderTextColor={color.textMuted}
+              value={manualHalfDayRate}
+              onChangeText={setManualHalfDayRate}
+              keyboardType="decimal-pad"
+            />
+            <View style={styles.memberSchedBox}>
+              <Text style={styles.modalSectionKicker}>Shoot / booking days</Text>
+              {/^\d{4}-\d{2}-\d{2}$/.test(productionWindowStart.trim().slice(0, 10)) &&
+              /^\d{4}-\d{2}-\d{2}$/.test(productionWindowEnd.trim().slice(0, 10)) ? (
+                <>
+                  <Text style={styles.bookedForSummaryText}>
+                    {formatBookedSlotsSummary(manualAddSlots) ?? 'Not set yet'}
+                  </Text>
+                  <CrewMemberBookedDaysCalendar
+                    productionWindowStart={productionWindowStart}
+                    productionWindowEnd={productionWindowEnd}
+                    bookedSlots={manualAddSlots}
+                    disabled={busy}
+                    hideInstructions
+                    onCycleIso={(iso) => {
+                      setManualAddSlots((prev) => cycleBookedDaySlot(prev, iso))
+                    }}
+                  />
+                </>
+              ) : (
+                <Text style={styles.modalHintSmall}>
+                  Set the production window on Overview first to assign shoot days.
+                </Text>
+              )}
+            </View>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.modalCancel}
+                onPress={() => {
+                  setModalOpen(false)
+                  setManualAddSlots([])
+                }}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.modalSave, busy && styles.dim]} onPress={addManualCrew} disabled={busy}>
+                <Text style={styles.modalSaveText}>{busy ? 'Saving…' : 'Save'}</Text>
+              </TouchableOpacity>
             </View>
             </View>
           </ScrollView>
@@ -1898,45 +1918,108 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 32 },
   center: { paddingVertical: 40, alignItems: 'center' },
   label: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    ...typeScale.caption,
     marginBottom: 8,
     marginTop: 8,
   },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 12 },
-  hintTight: { fontSize: 12, color: 'rgba(255,255,255,0.32)', marginBottom: 14, lineHeight: 17 },
-  proHint: { fontSize: 12, color: '#FFDC00', marginBottom: 10, fontWeight: '700' },
-  searchBlock: { marginBottom: 12, position: 'relative', zIndex: 20 },
+  empty: { ...typeScale.caption },
+  personList: { gap: space.group },
+  personCard: {
+    backgroundColor: color.glassFill,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    borderRadius: radius.block,
+    padding: 14,
+    overflow: 'hidden',
+  },
+  personHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: color.glassHighlight,
+  },
+  personHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    minHeight: size.touch,
+  },
+  personDetail: {
+    marginTop: 14,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.lineOnGlass,
+    gap: space.group,
+  },
+  personName: { ...typeScale.rowTitle, fontSize: 17, fontWeight: '600' },
+  personRole: { ...typeScale.rowMeta, marginTop: 2 },
+  face: {
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  faceLetter: { ...typeScale.rowTitle, fontWeight: '600', color: color.text },
+  sheetCard: {
+    width: '100%',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
+  },
+  removeBtn: {
+    minHeight: size.touch,
+    justifyContent: 'center',
+  },
+  removeBtnText: { ...typeScale.body, fontWeight: '600', color: color.warn },
+  hint: { ...typeScale.caption, marginBottom: space.group },
+  hintTight: { ...typeScale.caption, marginBottom: 14, lineHeight: 17 },
+  proHint: { ...typeScale.caption, marginBottom: 10, fontWeight: '700' },
+  searchBlock: { marginBottom: space.group, position: 'relative', zIndex: 20 },
   searchBlockOpen: { marginBottom: 8 },
   inputWithSpinner: { position: 'relative', width: '100%' },
   crewSearchInput: {
     width: '100%',
     minHeight: 48,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 12,
     paddingRight: 40,
-    color: '#fff',
-    fontSize: 15,
+    color: color.text,
+    ...typeScale.body,
   },
   inputSpinner: { position: 'absolute', right: 14, top: '50%', marginTop: -10 },
   dropdown: {
     marginTop: 6,
     maxHeight: 220,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: color.line,
     overflow: 'hidden',
     elevation: 10,
   },
   dropdownScroll: { maxHeight: 220 },
-  dropdownEmpty: { paddingVertical: 14, paddingHorizontal: 12, fontSize: 13, color: 'rgba(255,255,255,0.45)' },
+  dropdownEmpty: { ...typeScale.rowMeta, paddingVertical: 14, paddingHorizontal: 12 },
   dropdownRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1944,91 +2027,88 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   dropdownAvatarWrap: { width: 36, height: 36 },
-  dropdownAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#222' },
+  dropdownAvatar: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: color.fieldFill },
   dropdownAvatarPh: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dropdownAvatarLetter: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  dropdownName: { flex: 1, fontSize: 15, fontWeight: '600', color: '#fff' },
+  dropdownAvatarLetter: { ...typeScale.rowTitle, fontWeight: '700' },
+  dropdownName: { ...typeScale.body, flex: 1, fontWeight: '600' },
   addExternalBtn: {
-    borderRadius: 12,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     marginBottom: 24,
   },
-  addExternalBtnText: { color: 'rgba(255,255,255,0.85)', fontWeight: '700', fontSize: 14 },
+  addExternalBtnText: { ...typeScale.rowTitle, fontWeight: '700' },
   input: {
     flex: 1,
-    backgroundColor: '#111',
-    borderRadius: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
+    color: color.text,
+    ...typeScale.body,
   },
   addBtn: {
     paddingHorizontal: 18,
-    borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.field,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addBtnText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
+  addBtnText: { ...typeScale.body, fontWeight: '800', color: color.onAccent },
   addBtnWide: {
-    borderRadius: 12,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.field,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     marginBottom: 24,
   },
   dim: { opacity: 0.5 },
-  rowAvatar: { width: 40, height: 40, borderRadius: 20, marginRight: 12, backgroundColor: '#222' },
+  rowAvatar: { width: 40, height: 40, borderRadius: radius.block, marginRight: 12, backgroundColor: color.fieldFill },
   inviteRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,220,0,0.12)' },
-  inviteAvatarLetter: { color: '#FFDC00', fontSize: 16, fontWeight: '800' },
-  invitePending: { fontSize: 12, color: 'rgba(255,220,0,0.7)', marginTop: 2, fontWeight: '600' },
-  inviteCancelBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+  inviteAvatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.selectedFill },
+  inviteAvatarLetter: { ...typeScale.rowTitle, fontWeight: '800' },
+  invitePending: { ...typeScale.caption, marginTop: 2, fontWeight: '600' },
+  inviteCancelHit: {
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
-  inviteCancelText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
+  inviteCancelText: { ...typeScale.body, fontWeight: '600', color: color.text },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
   rowText: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '600', color: '#fff' },
-  role: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
+  name: { ...typeScale.rowTitle, fontWeight: '600' },
+  role: { ...typeScale.caption, marginTop: 2 },
   scheduleLine: {
-    fontSize: 11,
-    color: 'rgba(255,220,0,0.75)',
+    ...typeScale.caption,
     marginTop: 6,
     fontWeight: '600',
     lineHeight: 15,
@@ -2039,47 +2119,36 @@ const styles = StyleSheet.create({
   },
   swipeDeleteBtn: {
     flex: 1,
-    backgroundColor: '#b91c1c',
-    borderRadius: 12,
+    backgroundColor: color.warn,
+    borderRadius: radius.field,
     marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
-  swipeDeleteLabel: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  swipeDeleteLabel: { ...typeScale.caption, fontWeight: '700' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   modalScrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingVertical: 20,
+    flexGrow: 0,
+    justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#111',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 16,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  modalHint: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 14 },
-  memberSchedBox: {
-    marginBottom: 14,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-  },
+  modalTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  modalHint: { ...typeScale.caption },
+  memberSchedBox: { gap: space.gap },
   modalSectionKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
-    marginBottom: 6,
+    ...typeScale.label,
   },
   bookedForExpandHeader: {
     flexDirection: 'row',
@@ -2091,19 +2160,13 @@ const styles = StyleSheet.create({
   },
   bookedForSummaryText: {
     flex: 1,
-    fontSize: 15,
+    ...typeScale.body,
     fontWeight: '700',
-    color: '#FFDC00',
+    color: color.text,
     lineHeight: 20,
   },
-  modalHintSmall: { fontSize: 11, color: 'rgba(255,255,255,0.38)', marginBottom: 10, lineHeight: 16 },
-  inviteSection: {
-    marginTop: 14,
-    marginBottom: 16,
-    paddingTop: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
+  modalHintSmall: { ...typeScale.caption, lineHeight: 16 },
+  inviteSection: { gap: space.gap },
   inviteHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2112,121 +2175,117 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inviteKicker: {
-    fontSize: 10,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
+    color: color.textOnGlass,
     flex: 1,
   },
   inviteChip: {
-    borderRadius: 999,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    minHeight: size.touch,
+    justifyContent: 'center',
   },
-  inviteChipText: { color: '#0a0a0a', fontWeight: '800', fontSize: 12 },
+  inviteChipText: { ...typeScale.caption, fontWeight: '600', color: color.text },
   inviteChipSent: {
-    borderRadius: 999,
-    backgroundColor: 'rgba(52,211,153,0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(52,211,153,0.45)',
+    borderRadius: radius.pill,
+    backgroundColor: color.selectedFill,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    minHeight: size.touch,
+    justifyContent: 'center',
   },
-  inviteChipSentText: { color: '#34d399', fontWeight: '800', fontSize: 12 },
+  inviteChipSentText: { ...typeScale.caption, fontWeight: '600', color: color.text },
   inviteActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2, marginBottom: 4 },
   inviteActionBtn: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  inviteActionText: { color: '#FFDC00', fontWeight: '700', fontSize: 13 },
+  inviteActionText: { ...typeScale.rowMeta, fontWeight: '700' },
   inviteActionBtnMuted: {
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: color.line,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  inviteActionTextMuted: { color: 'rgba(255,255,255,0.5)', fontWeight: '600', fontSize: 13 },
+  inviteActionTextMuted: { ...typeScale.rowMeta, fontWeight: '600' },
 
   modalSchedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 4 },
   modalGhost: { paddingVertical: 10, paddingHorizontal: 12 },
-  modalGhostText: { color: 'rgba(255,255,255,0.45)', fontWeight: '700', fontSize: 13 },
+  modalGhostText: { ...typeScale.rowMeta, fontWeight: '700' },
   modalInput: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    color: '#fff',
-    fontSize: 14,
+    color: color.text,
+    ...typeScale.rowTitle,
     marginBottom: 10,
   },
   modalReadonlyBlock: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
     marginBottom: 10,
   },
   modalReadonlyLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.38)',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    ...typeScale.label,
     marginBottom: 4,
   },
-  modalReadonlyValue: { fontSize: 14, color: 'rgba(255,255,255,0.88)', fontWeight: '600' },
-  projectContactSection: {
-    marginTop: 6,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 4,
-  },
+  modalReadonlyValue: { ...typeScale.body, color: color.text },
+  projectContactSection: { gap: space.gap },
   modalInputMultiline: { minHeight: 72, paddingTop: 10 },
   modalInputLocked: { opacity: 0.65 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 4 },
   modalCancel: {
+    minHeight: size.touch,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  modalCancelText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700' },
+  modalCancelText: { color: color.textOnGlass, fontWeight: '700' },
   modalSave: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.tile,
+    backgroundColor: color.accent,
+    alignItems: 'center',
+    minHeight: size.touch,
+    justifyContent: 'center',
   },
-  modalSaveText: { color: '#0a0a0a', fontWeight: '800' },
+  modalSaveText: { color: color.onAccent, fontWeight: '800' },
+  detailSave: {
+    minHeight: size.touch,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  detailSaveText: { ...typeScale.body, fontWeight: '600', color: color.text },
   modalDelete: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radius.tile,
     borderWidth: 1,
-    borderColor: '#b91c1c',
-    backgroundColor: 'rgba(185,28,28,0.15)',
+    borderColor: color.warn,
+    backgroundColor: color.warnFill,
   },
-  modalDeleteText: { color: '#fecaca', fontWeight: '700' },
+  modalDeleteText: { color: color.warn, fontWeight: '700' },
   contactActions: { flexDirection: 'row', gap: 8, marginTop: 4, marginBottom: 8 },
   contactBtn: {
     flex: 1,
+    minHeight: size.touch,
     paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  contactBtnText: { color: '#fff', fontWeight: '700' },
+  contactBtnText: { color: color.text, fontWeight: '700' },
 })

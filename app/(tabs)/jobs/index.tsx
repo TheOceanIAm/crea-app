@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Modal,
+  Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -31,6 +32,8 @@ import { isCeoUserId } from '@/lib/ceo'
 import { isMarketplaceExcludedCompanyId } from '@/lib/marketplaceExcludedCompanies'
 import { isCeoProfile, isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { freelancerCanApplyToJobs } from '@/lib/freelancerPlan'
 import { proToolsUnlocked } from '@/lib/proEntitlement'
 import { publishCeoExternalJob, type ExternalJobEngagement } from '@/lib/ceoExternalJobsApi'
@@ -432,6 +435,7 @@ export default function JobsListScreen() {
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe}>
       <PreviousScreenButton />
       <View style={styles.headerRow}>
@@ -447,7 +451,7 @@ export default function JobsListScreen() {
           activeOpacity={0.85}
           onPress={() => router.push('/(tabs)/company-post-job')}
         >
-          <PlusCircle size={22} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+          <PlusCircle size={22} color={color.onAccent} strokeWidth={ICON_STROKE} />
           <Text style={styles.postJobBtnText}>Post project</Text>
         </TouchableOpacity>
       ) : null}
@@ -460,7 +464,7 @@ export default function JobsListScreen() {
           accessibilityLabel="Add listing to external job pool"
           onPress={() => setAddExternalOpen(true)}
         >
-          <PlusCircle size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <PlusCircle size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.ceoAddExternalBtnText}>Add external job</Text>
         </TouchableOpacity>
       ) : null}
@@ -493,7 +497,7 @@ export default function JobsListScreen() {
               ? 'Search external jobs...'
               : 'Search jobs...'
           }
-          placeholderTextColor="rgba(255,255,255,0.32)"
+          placeholderTextColor={color.textMuted}
           style={styles.searchInput}
         />
       </View>
@@ -507,7 +511,7 @@ export default function JobsListScreen() {
         windowSize={8}
         removeClippedSubviews
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#FFDC00" />
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={color.textOnGlass} />
         }
         contentContainerStyle={[styles.list, feedListData.length === 0 && styles.listEmpty]}
         showsVerticalScrollIndicator={false}
@@ -525,6 +529,7 @@ export default function JobsListScreen() {
                 title={item.title}
                 location={item.location}
                 locationType={item.location_type}
+                role={item.category}
                 startDate={item.start_date}
                 budgetType={item.budget_type}
                 budgetAmount={item.budget_amount}
@@ -533,73 +538,32 @@ export default function JobsListScreen() {
               />
             )
           }
-          return (
-          <TouchableOpacity
-            style={styles.card}
-            activeOpacity={0.7}
-            onPress={() => {
-              if (showExternalFeed && !isCreaJobItem(item)) {
-                setActiveExternalJob(item)
-                return
-              }
-              openCreaJob()
-            }}
-          >
-            {showExternalFeed && !isCreaJobItem(item) ? (
-              <>
-                <View style={styles.companyRow}>
-                  <ExternalCompanyMark name={item.company} logoUrl={item.logo_url} />
-                  <Text style={styles.companyName} numberOfLines={1}>
-                    {item.company}
-                  </Text>
-                </View>
-                <View style={styles.cardTop}>
-                  <Text style={styles.jobTitle}>{item.title}</Text>
-                  <View style={styles.budgetBadge}>
-                    <Text style={styles.budgetText}>{normalizeRateLabel(item.rate) || 'Rate TBD'}</Text>
-                  </View>
-                </View>
-                <Text style={styles.jobMeta}>
-                  {[engagementChip(item.engagement), item.role || 'Role n/a', item.location || 'Location n/a']
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                {item.needed_when ? (
-                  <Text style={styles.jobMeta}>Needed: {item.needed_when}</Text>
-                ) : null}
-                <View style={styles.externalActions}>
-                  <TouchableOpacity
-                    style={styles.externalActionBtn}
-                    activeOpacity={0.85}
-                    onPress={() => setActiveExternalJob(item)}
-                  >
-                    <Text style={styles.externalActionBtnText}>View contact</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.externalGhostBtn}
-                    activeOpacity={0.85}
-                    disabled={storyBusy}
-                    onPress={() => openExternalStory(item)}
-                  >
-                    <Text style={styles.externalGhostBtnText}>{storyBusy ? 'Story…' : 'Download story'}</Text>
-                  </TouchableOpacity>
-                  {item.source_url ? (
-                    <TouchableOpacity
-                      style={styles.externalGhostBtn}
-                      activeOpacity={0.85}
-                      onPress={() => {
-                        const url = item.source_url
-                        if (url) void Linking.openURL(url)
-                      }}
-                    >
-                      <Text style={styles.externalGhostBtnText}>View source</Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-              </>
-            ) : null}
-          </TouchableOpacity>
-          )
+          if (!isCreaJobItem(item)) {
+            const openContact = () => setActiveExternalJob(item)
+            return (
+              <JobListingCard
+                companyName={item.company}
+                companyLogoUrl={item.logo_url}
+                title={item.title}
+                rateLabel={normalizeRateLabel(item.rate)}
+                detail={[engagementChip(item.engagement), item.role, item.location].filter(Boolean).join(' · ')}
+                timing={item.needed_when}
+                actionLabel="More"
+                onPress={openContact}
+                secondaryAction={
+                  isCeoUser
+                    ? {
+                        label: 'Story',
+                        accessibilityLabel: 'Download story',
+                        disabled: storyBusy,
+                        onPress: () => openExternalStory(item),
+                      }
+                    : null
+                }
+              />
+            )
+          }
+          return null
         }}
         ListHeaderComponent={
           isFreeFreelancer ? (
@@ -623,6 +587,7 @@ export default function JobsListScreen() {
             <ScreenListSkeleton rows={5} />
           ) : (
             <View style={styles.emptyWrap}>
+              <Text style={styles.emptyTitle}>No jobs right now</Text>
               <Text style={styles.emptyText}>
                 {isCompanyUser
                   ? 'No projects yet. Post one above.'
@@ -640,20 +605,27 @@ export default function JobsListScreen() {
         setActiveExternalJob(null)
       }}>
         <View style={styles.modalBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => {
+              setExternalShareOpen(false)
+              setActiveExternalJob(null)
+            }}
+            accessibilityLabel="Close"
+          />
           <View style={styles.modalCard}>
+            <View pointerEvents="none" style={styles.modalFill} />
+            <View style={styles.modalHandle} />
             <ScrollView
               style={styles.modalScroll}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.modalScrollContent}
             >
-              <Text style={styles.modalKicker}>View contact</Text>
+              <Text style={styles.modalTitle}>{activeExternalJob?.title}</Text>
               <View style={styles.modalCompanyRow}>
                 <ExternalCompanyMark name={activeExternalJob?.company || ''} logoUrl={activeExternalJob?.logo_url} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.modalTitle}>{activeExternalJob?.title}</Text>
-                  <Text style={styles.modalSub}>{activeExternalJob?.company}</Text>
-                </View>
+                <Text style={styles.modalSub}>{activeExternalJob?.company}</Text>
               </View>
 
               <View style={styles.modalDetailsCard}>
@@ -688,10 +660,26 @@ export default function JobsListScreen() {
                     <Text style={styles.modalDetailValue}>{activeExternalJob.needed_when}</Text>
                   </View>
                 ) : null}
-                {activeExternalJob?.source_platform ? (
-                  <View style={styles.modalDetailRow}>
+                {activeExternalJob?.source_platform || activeExternalJob?.source_url ? (
+                  <View style={styles.modalSourceRow}>
                     <Text style={styles.modalDetailLabel}>Source</Text>
-                    <Text style={styles.modalDetailValue}>{activeExternalJob.source_platform}</Text>
+                    {activeExternalJob.source_url ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          const url = activeExternalJob.source_url
+                          if (url) void Linking.openURL(url)
+                        }}
+                        accessibilityRole="link"
+                        accessibilityLabel="View source"
+                        style={styles.modalSourceValue}
+                      >
+                        <Text style={styles.modalSourceText}>
+                          {activeExternalJob.source_platform?.trim() || 'View source'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <Text style={styles.modalSourceText}>{activeExternalJob.source_platform}</Text>
+                    )}
                   </View>
                 ) : null}
               </View>
@@ -710,23 +698,31 @@ export default function JobsListScreen() {
                   <Text style={styles.modalContactMuted}>No email available</Text>
                 )}
                 {(() => {
+                  const applyUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
                   const linkedIn = linkedinUrl(activeExternalJob?.contact_linkedin ?? '')
                   const instagram = instagramUrl(activeExternalJob?.contact_instagram ?? '')
-                  if (!linkedIn && !instagram) return null
+                  const linkedInDiffers = Boolean(linkedIn && linkedIn !== applyUrl)
+                  if (!linkedInDiffers && !instagram) return null
                   return (
                     <View style={styles.modalContactLinksRow}>
-                      {linkedIn ? (
+                      {linkedInDiffers && linkedIn ? (
                         <TouchableOpacity
                           activeOpacity={0.85}
                           onPress={() => openExternalUrl(linkedIn, 'LinkedIn')}
+                          accessibilityRole="link"
+                          accessibilityLabel="LinkedIn"
+                          style={styles.modalIconLink}
                         >
-                          <Text style={styles.modalContactLink}>LinkedIn</Text>
+                          <Text style={styles.modalLinkedInMark}>in</Text>
                         </TouchableOpacity>
                       ) : null}
                       {instagram ? (
                         <TouchableOpacity
                           activeOpacity={0.85}
                           onPress={() => openExternalUrl(instagram, 'Instagram')}
+                          accessibilityRole="link"
+                          accessibilityLabel="Instagram"
+                          style={styles.modalIconLink}
                         >
                           <Text style={styles.modalContactLink}>Instagram</Text>
                         </TouchableOpacity>
@@ -735,26 +731,14 @@ export default function JobsListScreen() {
                   )
                 })()}
               </View>
-              {(() => {
-                const applyUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
-                if (!applyUrl) return null
-                return (
-                  <View style={styles.modalApplyCard}>
-                    <Text style={styles.modalApplyTitle}>Apply Via</Text>
-                    <TouchableOpacity activeOpacity={0.85} onPress={() => openExternalUrl(applyUrl, 'Apply Via')}>
-                      <Text style={styles.modalApplyUrl}>{applyUrl}</Text>
-                    </TouchableOpacity>
-                  </View>
-                )
-              })()}
               <View style={styles.modalIntelCard}>
-                <Text style={styles.modalContactLabel}>Intel brief</Text>
+                <Text style={styles.modalContactLabel}>About this role</Text>
                 <Text style={styles.modalIntel}>
-                  {(activeExternalJob?.intel_brief ?? '').trim() || 'No intel brief available yet.'}
+                  {(activeExternalJob?.intel_brief ?? '').trim() || 'No details for this role yet.'}
                 </Text>
               </View>
             </ScrollView>
-            {activeExternalJob ? (
+            {isCeoUser && activeExternalJob ? (
               <TouchableOpacity
                 style={[styles.modalStoryBtn, storyBusy && styles.modalStoryBtnBusy]}
                 onPress={() => openExternalStory(activeExternalJob)}
@@ -762,7 +746,7 @@ export default function JobsListScreen() {
                 activeOpacity={0.85}
               >
                 {storyBusy ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.modalStoryBtnText}>Download story</Text>
                 )}
@@ -791,19 +775,19 @@ export default function JobsListScreen() {
               <TouchableOpacity
                 style={styles.modalPrimary}
                 onPress={() => {
-                  const email = activeExternalJob?.contact_email?.trim()
-                  if (email) {
-                    openExternalUrl(`mailto:${email}`, 'Email')
+                  const generalUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
+                  if (generalUrl) {
+                    openExternalUrl(generalUrl, 'Apply via')
                     return
                   }
-                  const generalUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
-                  if (generalUrl) openExternalUrl(generalUrl, 'Apply Via')
+                  const email = activeExternalJob?.contact_email?.trim()
+                  if (email) openExternalUrl(`mailto:${email}`, 'Email')
                 }}
                 activeOpacity={0.85}
                 disabled={!activeExternalJob?.contact_email && !normalizeExternalUrl(activeExternalJob?.contact_url ?? '')}
               >
                 <Text style={styles.modalPrimaryText}>
-                  {activeExternalJob?.contact_email?.trim() ? 'Open email' : 'Apply via'}
+                  {normalizeExternalUrl(activeExternalJob?.contact_url ?? '') ? 'Apply via' : 'Open email'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -849,7 +833,7 @@ export default function JobsListScreen() {
                 value={ceoTitle}
                 onChangeText={setCeoTitle}
                 placeholder="e.g. Logo design"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Engagement</Text>
               <View style={styles.ceoEngagementRow}>
@@ -875,7 +859,7 @@ export default function JobsListScreen() {
                 value={ceoContactEmail}
                 onChangeText={setCeoContactEmail}
                 placeholder="Optional"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -886,7 +870,7 @@ export default function JobsListScreen() {
                 value={ceoCompany}
                 onChangeText={setCeoCompany}
                 placeholder="Optional"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Location</Text>
               <TextInput
@@ -894,7 +878,7 @@ export default function JobsListScreen() {
                 value={ceoLocation}
                 onChangeText={setCeoLocation}
                 placeholder="Berlin · Remote…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Budget / rate</Text>
               <TextInput
@@ -902,7 +886,7 @@ export default function JobsListScreen() {
                 value={ceoRate}
                 onChangeText={setCeoRate}
                 placeholder="e.g. €450/day"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Role line</Text>
               <TextInput
@@ -910,7 +894,7 @@ export default function JobsListScreen() {
                 value={ceoRoleLine}
                 onChangeText={setCeoRoleLine}
                 placeholder="Optional"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Timing</Text>
               <TextInput
@@ -918,7 +902,7 @@ export default function JobsListScreen() {
                 value={ceoNeededWhen}
                 onChangeText={setCeoNeededWhen}
                 placeholder="ASAP, next month…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>Contact name</Text>
               <TextInput
@@ -926,7 +910,7 @@ export default function JobsListScreen() {
                 value={ceoContactName}
                 onChangeText={setCeoContactName}
                 placeholder="Optional"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
               />
               <Text style={styles.ceoLabel}>LinkedIn</Text>
               <TextInput
@@ -934,7 +918,7 @@ export default function JobsListScreen() {
                 value={ceoLinkedIn}
                 onChangeText={setCeoLinkedIn}
                 placeholder="Optional URL"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="none"
               />
               <Text style={styles.ceoLabel}>Instagram</Text>
@@ -943,7 +927,7 @@ export default function JobsListScreen() {
                 value={ceoInstagram}
                 onChangeText={setCeoInstagram}
                 placeholder="Optional @handle"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="none"
               />
               <Text style={styles.ceoLabel}>Apply via</Text>
@@ -952,7 +936,7 @@ export default function JobsListScreen() {
                 value={ceoContactUrl}
                 onChangeText={setCeoContactUrl}
                 placeholder="Application URL"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
                 autoCapitalize="none"
               />
               <Text style={styles.ceoLabel}>Intel brief</Text>
@@ -961,7 +945,7 @@ export default function JobsListScreen() {
                 value={ceoIntel}
                 onChangeText={setCeoIntel}
                 placeholder="Details shown alongside contact info"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textMuted}
                 multiline
               />
               <TouchableOpacity
@@ -971,7 +955,7 @@ export default function JobsListScreen() {
                 onPress={() => void submitCeoExternalListing()}
               >
                 {ceoExtSaving ? (
-                  <ActivityIndicator color="#0a0a0a" />
+                  <ActivityIndicator color={color.onAccent} />
                 ) : (
                   <Text style={styles.ceoPublishBtnText}>Publish to External</Text>
                 )}
@@ -993,485 +977,270 @@ export default function JobsListScreen() {
       ) : null}
       {storyHolder}
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: {
-    flex: 1,
-    backgroundColor: '#0a0a0a',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center' },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingTop: space.screenTop,
+    paddingBottom: space.section,
   },
-  title: { fontSize: 28, fontWeight: '900', color: '#ffffff', letterSpacing: 1 },
+  title: { ...typeScale.screenTitle, flex: 1 },
   badge: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    borderRadius: 100,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: color.selectedFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.group,
+    minHeight: 34,
+    justifyContent: 'center',
   },
-  badgeText: { color: '#FFDC00', fontSize: 11, fontWeight: '700' },
+  badgeText: { ...typeScale.tag, color: color.text },
   postJobBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    marginHorizontal: 20,
-    marginBottom: 16,
-    paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: '#FFDC00',
+    gap: space.group,
+    marginHorizontal: space.screenX,
+    marginBottom: space.section,
+    minHeight: size.button,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
-  postJobBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
+  postJobBtnText: { ...typeScale.button, color: color.onAccent },
   feedTabs: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginBottom: 10,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    padding: 4,
+    marginHorizontal: space.screenX,
+    marginBottom: space.group,
+    backgroundColor: color.segmentFill,
+    borderRadius: radius.field,
+    padding: space.gap / 2,
   },
   feedTabBtn: {
     flex: 1,
-    borderRadius: 10,
-    paddingVertical: 9,
-    alignItems: 'center',
-  },
-  feedTabBtnActive: {
-    backgroundColor: '#FFDC00',
-  },
-  feedTabText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.55)',
-  },
-  feedTabTextActive: {
-    color: '#0a0a0a',
-  },
-  searchWrap: {
-    marginHorizontal: 20,
-    marginBottom: 12,
-  },
-  searchInput: {
-    backgroundColor: '#111111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: '#fff',
-  },
-  list: { paddingHorizontal: 20, paddingBottom: 40, gap: 10 },
-  listEmpty: { flexGrow: 1 },
-  card: {
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  companyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 12,
-  },
-  companyLogo: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#1a1a1a',
-    overflow: 'hidden',
-  },
-  companyLogoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  companyLogoPlaceholder: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    borderRadius: radius.pill,
+    minHeight: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  companyLogoLetter: { fontSize: 15, fontWeight: '800', color: '#FFDC00' },
-  companyName: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.55)',
-    letterSpacing: 0.2,
+  feedTabBtnActive: { backgroundColor: color.selectedFill },
+  feedTabText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  feedTabTextActive: { color: color.text },
+  searchWrap: { marginHorizontal: space.screenX, marginBottom: space.group },
+  searchInput: {
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
+  list: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak },
+  listEmpty: { flexGrow: 1 },
+  companyLogo: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+    overflow: 'hidden',
+  },
+  companyLogoImage: { width: '100%', height: '100%' },
+  companyLogoPlaceholder: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  companyLogoLetter: { ...typeScale.rowTitle, color: color.text },
   statusPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: space.gap,
+    minHeight: 24,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
+    justifyContent: 'center',
   },
-  statusPillText: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.55)', letterSpacing: 0.5 },
+  statusPillText: { ...typeScale.caption, color: color.textOnGlass },
   lockPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
+    gap: space.gap,
+    paddingHorizontal: space.gap,
+    minHeight: 24,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  lockPillText: { fontSize: 10, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.5 },
-  emptyWrap: { paddingVertical: 32, alignItems: 'center' },
-  freePlanBanner: {
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
+  lockPillText: { ...typeScale.caption, color: color.textOnGlass },
+  emptyWrap: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: space.sectionBreak,
+    paddingHorizontal: space.screenX,
+    gap: space.gap,
   },
-  freePlanBannerTitle: { fontSize: 13, fontWeight: '800', color: '#FFDC00', marginBottom: 6 },
-  freePlanBannerText: { fontSize: 13, color: 'rgba(255,255,255,0.65)', lineHeight: 19, marginBottom: 12 },
+  emptyTitle: { ...typeScale.rowTitle, textAlign: 'center' },
+  freePlanBanner: { marginBottom: space.section, gap: space.group },
+  freePlanBannerTitle: typeScale.rowTitle,
+  freePlanBannerText: typeScale.caption,
   freePlanBannerBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFDC00',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
-  freePlanBannerBtnText: { fontSize: 13, fontWeight: '800', color: '#0a0a0a' },
-  cardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  jobTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: '#ffffff', marginRight: 8 },
-  budgetBadge: {
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderRadius: 100,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  budgetText: { color: '#FFDC00', fontSize: 11, fontWeight: '600' },
-  jobMeta: { fontSize: 12, color: 'rgba(255,255,255,0.3)', letterSpacing: 0.5 },
-  emptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 15 },
-  externalActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 12,
-  },
-  externalActionBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  externalActionBtnText: {
-    color: '#0a0a0a',
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  externalGhostBtn: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  externalGhostBtnText: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 11,
-    fontWeight: '700',
-  },
+  freePlanBannerBtnText: { ...typeScale.pillButton, color: color.onAccent },
+  emptyText: { ...typeScale.caption, textAlign: 'center' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    justifyContent: 'center',
-    padding: 18,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#161616',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 16,
+    width: '100%',
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
     maxHeight: '88%',
   },
+  modalFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  modalHandle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.gap,
+    marginBottom: space.group,
+  },
   modalScroll: { flexGrow: 0, flexShrink: 1 },
-  modalScrollContent: {
-    paddingBottom: 4,
-  },
-  modalCompanyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
-  },
-  modalKicker: {
-    color: '#FFDC00',
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
-    fontSize: 10,
-    fontWeight: '700',
-    marginBottom: 6,
-  },
-  modalTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  modalSub: {
-    color: 'rgba(255,255,255,0.5)',
-    marginTop: 2,
-  },
+  modalScrollContent: { paddingBottom: space.gap },
+  modalCompanyRow: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginTop: space.gap, marginBottom: space.group },
+  modalKicker: { ...typeScale.label, marginBottom: space.gap },
+  modalTitle: typeScale.subScreenTitle,
+  modalSub: { ...typeScale.caption, flex: 1 },
   modalStoryBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    minHeight: 44,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    marginBottom: space.section,
   },
   modalStoryBtnBusy: { opacity: 0.7 },
-  modalStoryBtnText: {
-    color: '#0a0a0a',
-    fontSize: 14,
-    fontWeight: '800',
+  modalStoryBtnText: { ...typeScale.button, color: color.onAccent },
+  modalDetailsCard: { marginBottom: space.group, gap: space.gap },
+  modalDetailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.group },
+  modalDetailLabel: typeScale.caption,
+  modalDetailValue: { ...typeScale.rowMeta, color: color.text, flex: 1, textAlign: 'right' },
+  modalDetailValueHighlight: { ...typeScale.rowTitle, flex: 1, textAlign: 'right' },
+  modalSourceRow: { gap: space.gap },
+  modalSourceValue: { alignSelf: 'stretch' },
+  modalSourceText: { ...typeScale.rowMeta, color: color.text },
+  modalIconLink: {
+    width: size.touch,
+    height: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  modalDetailsCard: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    gap: 8,
-  },
-  modalDetailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  modalDetailLabel: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    flexShrink: 0,
-  },
-  modalDetailValue: {
-    fontSize: 13,
-    color: '#fff',
-    fontWeight: '600',
-    flex: 1,
-    textAlign: 'right',
-  },
-  modalDetailValueHighlight: {
-    fontSize: 13,
-    color: '#FFDC00',
-    fontWeight: '800',
-    flex: 1,
-    textAlign: 'right',
-  },
-  modalIntelCard: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-  },
-  modalIntel: {
-    color: 'rgba(255,255,255,0.75)',
-    lineHeight: 22,
-  },
-  modalContactCard: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-  },
-  modalContactLabel: {
-    fontSize: 10,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.35)',
-    marginBottom: 6,
-  },
-  modalContactName: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  modalContactMail: {
-    color: '#FFDC00',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  modalContactMuted: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 13,
-  },
-  modalContactLinksRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 14,
-    marginTop: 10,
-  },
-  modalContactLink: {
-    color: 'rgba(255,255,255,0.65)',
-    fontSize: 13,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-  modalApplyCard: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.28)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    backgroundColor: 'rgba(255,220,0,0.07)',
-  },
-  modalApplyTitle: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '800',
-    marginBottom: 6,
-  },
-  modalApplyUrl: {
-    color: '#FFDC00',
-    fontSize: 13,
-    fontWeight: '600',
-    textDecorationLine: 'underline',
-  },
-  modalActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    gap: 8,
-    marginTop: 12,
-  },
+  modalLinkedInMark: { ...typeScale.rowTitle, color: color.text },
+  modalIntelCard: { marginBottom: space.group },
+  modalIntel: { ...typeScale.body, color: color.textOnGlass },
+  modalContactCard: { marginBottom: space.group },
+  modalContactLabel: { ...typeScale.label, marginBottom: space.gap },
+  modalContactName: { ...typeScale.rowTitle, marginBottom: space.gap },
+  modalContactMail: typeScale.rowMeta,
+  modalContactMuted: typeScale.caption,
+  modalContactLinksRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.section, marginTop: space.group },
+  modalContactLink: { ...typeScale.rowMeta, color: color.text, textDecorationLine: 'underline' },
+  modalApplyCard: { marginBottom: space.group },
+  modalApplyTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  modalApplyUrl: { ...typeScale.rowMeta, color: color.text, textDecorationLine: 'underline' },
+  modalActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.gap, marginTop: space.group },
   modalGhost: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  modalGhostText: {
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: '700',
-    fontSize: 12,
-  },
+  modalGhostText: { ...typeScale.pillButton, color: color.text },
   modalPrimary: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
-  modalPrimaryText: {
-    color: '#0a0a0a',
-    fontWeight: '800',
-    fontSize: 12,
-  },
+  modalPrimaryText: { ...typeScale.pillButton, color: color.onAccent },
   ceoAddExternalBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    marginHorizontal: 20,
-    marginBottom: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    gap: space.group,
+    marginHorizontal: space.screenX,
+    marginBottom: space.section,
+    minHeight: size.button,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  ceoAddExternalBtnText: { fontSize: 15, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.2 },
-  ceoModalSafe: { flex: 1, backgroundColor: '#0a0a0a' },
+  ceoAddExternalBtnText: { ...typeScale.button, color: color.text },
+  ceoModalSafe: { flex: 1, backgroundColor: color.ground },
   ceoModalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: space.screenX,
+    paddingTop: space.group,
+    paddingBottom: space.gap,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
-  ceoModalTitle: { fontSize: 20, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
-  ceoModalClose: { fontSize: 16, fontWeight: '700', color: '#FFDC00' },
-  ceoModalHint: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 13,
-    lineHeight: 18,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 6,
-  },
-  ceoFormScroll: { paddingHorizontal: 20, paddingBottom: 40, gap: 6 },
-  ceoEngagementRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  ceoModalTitle: typeScale.subScreenTitle,
+  ceoModalClose: typeScale.rowTitle,
+  ceoModalHint: { ...typeScale.caption, paddingHorizontal: space.screenX, paddingTop: space.group, paddingBottom: space.gap },
+  ceoFormScroll: { paddingHorizontal: space.screenX, paddingBottom: space.sectionBreak, gap: space.gap },
+  ceoEngagementRow: { flexDirection: 'row', gap: space.gap, marginTop: space.gap },
   ceoEngagementBtn: {
     flex: 1,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    paddingVertical: 12,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
     alignItems: 'center',
-    backgroundColor: '#111111',
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  ceoEngagementBtnOn: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
-  ceoEngagementBtnText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700' },
-  ceoEngagementBtnTextOn: { color: '#0a0a0a' },
-  ceoLabel: {
-    marginTop: 10,
-    fontSize: 10,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.38)',
-    fontWeight: '700',
-  },
+  ceoEngagementBtnOn: { backgroundColor: color.selectedFill },
+  ceoEngagementBtnText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  ceoEngagementBtnTextOn: { color: color.text },
+  ceoLabel: { ...typeScale.label, marginTop: space.group },
   ceoInput: {
-    marginTop: 4,
-    backgroundColor: '#111111',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: '#fff',
+    ...typeScale.body,
+    marginTop: space.gap,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
-  ceoTextArea: { minHeight: 110, textAlignVertical: 'top' },
+  ceoTextArea: { minHeight: size.field * 2, textAlignVertical: 'top', paddingVertical: space.rowY },
   ceoPublishBtn: {
-    marginTop: 22,
-    backgroundColor: '#FFDC00',
-    borderRadius: 14,
-    paddingVertical: 15,
+    marginTop: space.section,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    marginBottom: 12,
+    justifyContent: 'center',
+    marginBottom: space.group,
   },
   ceoPublishBtnDisabled: { opacity: 0.65 },
-  ceoPublishBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
+  ceoPublishBtnText: { ...typeScale.button, color: color.onAccent },
 })

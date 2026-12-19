@@ -15,7 +15,8 @@ import {
 } from 'react-native'
 import { ChevronDown, X } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { sendAvailabilityProjectInvite } from '@/lib/sendAvailabilityProjectInvite'
 import { money, toMoneyNumber } from '@/lib/invoiceFormatting'
 import { sortIsoDates } from '@/lib/availabilityBookingSelection'
@@ -149,6 +150,8 @@ export function BookFreelancerModal({
           pointerEvents="box-none"
         >
           <View style={styles.card}>
+            <View style={styles.sheetFill} pointerEvents="none" />
+            <View style={styles.handle} />
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -163,23 +166,23 @@ export function BookFreelancerModal({
               </View>
             )}
             <View style={styles.headerTextCol}>
-              <Text style={styles.kicker}>BOOK FREELANCER</Text>
+              <Text style={styles.kicker}>Book freelancer</Text>
               <Text style={styles.nameSub}>{freelancerName.trim() || 'Freelancer'}</Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={14} accessibilityLabel="Close">
-              <X size={22} color="rgba(255,255,255,0.45)" strokeWidth={ICON_STROKE} />
+              <X size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
           </View>
 
           <View style={styles.dateBox}>
             <View style={styles.dateRow}>
               <View style={styles.dateCol}>
-                <Text style={styles.fromToLbl}>FROM</Text>
+                <Text style={styles.fromToLbl}>From</Text>
                 <Text style={styles.dateBig}>{fromIso ? formatBookingCaps(fromIso) : '—'}</Text>
               </View>
               <Text style={styles.arrow}>→</Text>
               <View style={styles.dateCol}>
-                <Text style={styles.fromToLbl}>TO</Text>
+                <Text style={styles.fromToLbl}>To</Text>
                 <Text style={styles.dateBig}>{toIso ? formatBookingCaps(toIso) : '—'}</Text>
               </View>
             </View>
@@ -195,15 +198,15 @@ export function BookFreelancerModal({
             ) : null}
           </View>
 
-          <Text style={styles.fieldLbl}>PROJECT</Text>
+          <Text style={styles.fieldLbl}>Project</Text>
           {loading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color={color.textOnGlass} />
             </View>
           ) : targets.length === 0 ? (
             <View style={styles.emptyProj}>
               <Text style={styles.emptyProjText}>
-                No active job postings yet. Publish a listing under Jobs first, then book here — same as on the web.
+                No active job postings yet. Publish a listing under Jobs first.
               </Text>
             </View>
           ) : (
@@ -216,7 +219,7 @@ export function BookFreelancerModal({
                 <Text style={styles.selectText} numberOfLines={1}>
                   {selectedTarget ? selectedTarget.title : 'Select a project…'}
                 </Text>
-                <ChevronDown size={20} color="rgba(255,255,255,0.45)" strokeWidth={ICON_STROKE} />
+                <ChevronDown size={20} color={color.textMuted} strokeWidth={ICON_STROKE_LARGE} />
               </TouchableOpacity>
               {projectPickerOpen ? (
                 <View style={styles.pickerList}>
@@ -244,12 +247,12 @@ export function BookFreelancerModal({
             </>
           )}
 
-          <Text style={styles.fieldLbl}>MESSAGE</Text>
+          <Text style={styles.fieldLbl}>Message</Text>
           <TextInput
             style={styles.messageInput}
             multiline
             placeholder={`Hi ${freelancerName.trim() || 'there'}! We'd love to book you for…`}
-            placeholderTextColor="rgba(255,255,255,0.28)"
+            placeholderTextColor={color.textMuted}
             value={message}
             onChangeText={setMessage}
             textAlignVertical="top"
@@ -267,7 +270,7 @@ export function BookFreelancerModal({
               disabled={sending || !selectedTarget || sorted.length === 0}
             >
               {sending ? (
-                <ActivityIndicator color="#0a0a0a" />
+                <ActivityIndicator color={color.onAccent} />
               ) : (
                 <Text style={styles.sendBtnText}>Send Booking Request</Text>
               )}
@@ -282,158 +285,118 @@ export function BookFreelancerModal({
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
-  },
-  backdropHit: { ...StyleSheet.absoluteFillObject },
-  centerBox: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
+  root: { flex: 1 },
+  backdropHit: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)' },
+  centerBox: { flex: 1, justifyContent: 'flex-end' },
   card: {
-    backgroundColor: '#161616',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    maxWidth: 420,
+    backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
     width: '100%',
-    alignSelf: 'center',
     maxHeight: '88%',
+    overflow: 'hidden',
   },
-  cardScroll: { padding: 20, paddingBottom: 24 },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 18,
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.group,
   },
+  cardScroll: { padding: space.cardPad, paddingBottom: space.section },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.rowY, marginBottom: space.section },
   avatarImg: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: '#FFDC00',
-    backgroundColor: '#222',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
   },
   avatarRing: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: '#FFDC00',
-    backgroundColor: '#FFDC00',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 20, fontWeight: '900', color: '#0a0a0a' },
+  avatarLetter: typeScale.subScreenTitle,
   headerTextCol: { flex: 1, minWidth: 0 },
-  kicker: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#FFDC00',
-    letterSpacing: 1.2,
-  },
-  nameSub: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.45)', marginTop: 2 },
-  dateBox: {
-    borderWidth: 1,
-    borderColor: '#FFDC00',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 18,
-  },
-  dateRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
+  kicker: typeScale.label,
+  nameSub: typeScale.rowMeta,
+  dateBox: { borderRadius: radius.field, padding: space.rowY, marginBottom: space.section, backgroundColor: color.fieldFill },
+  dateRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.gap },
   dateCol: { flex: 1, minWidth: 0 },
-  fromToLbl: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  dateBig: { fontSize: 11, fontWeight: '800', color: '#fff', lineHeight: 14 },
-  arrow: { fontSize: 18, color: '#FFDC00', fontWeight: '700', paddingBottom: 4 },
+  fromToLbl: typeScale.caption,
+  dateBig: { ...typeScale.rowTitle, marginTop: space.gap },
+  arrow: { ...typeScale.rowTitle, color: color.textMuted },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 10,
+    marginTop: space.rowY,
+    paddingTop: space.rowY,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: color.line,
   },
-  dayCountLbl: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.38)' },
-  rateLbl: { fontSize: 11, fontWeight: '900', color: '#FFDC00', letterSpacing: 0.6 },
-  totalEst: { marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,0.35)' },
-  fieldLbl: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.2,
-    marginBottom: 8,
-  },
+  dayCountLbl: typeScale.caption,
+  rateLbl: { ...typeScale.rowTitle, color: color.text },
+  totalEst: { ...typeScale.caption, marginTop: space.gap },
+  fieldLbl: typeScale.label,
   selectShell: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    backgroundColor: '#0f0f0f',
-    marginBottom: 8,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    backgroundColor: color.fieldFill,
+    marginBottom: space.gap,
   },
-  selectText: { flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.85)', marginRight: 8 },
+  selectText: { ...typeScale.body, flex: 1, marginRight: space.gap },
   pickerList: {
     maxHeight: 160,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 10,
-    marginBottom: 16,
+    borderRadius: radius.field,
+    marginBottom: space.section,
     overflow: 'hidden',
-    backgroundColor: '#0f0f0f',
+    backgroundColor: color.fieldFill,
   },
   pickerScroll: { maxHeight: 160 },
-  pickerRow: { paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
-  pickerRowActive: { backgroundColor: 'rgba(255,220,0,0.12)' },
-  pickerRowText: { fontSize: 14, fontWeight: '600', color: '#fff' },
+  pickerRow: { paddingVertical: space.rowY, paddingHorizontal: space.rowY, borderBottomWidth: 1, borderBottomColor: color.line },
+  pickerRowActive: { backgroundColor: color.selectedFill },
+  pickerRowText: typeScale.rowTitle,
   messageInput: {
     minHeight: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 14,
-    color: '#fff',
-    marginBottom: 16,
-    backgroundColor: '#0f0f0f',
+    borderRadius: radius.field,
+    padding: space.rowY,
+    ...typeScale.body,
+    marginBottom: space.section,
+    backgroundColor: color.fieldFill,
   },
-  footerRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  footerRow: { flexDirection: 'row', gap: space.gap, alignItems: 'center' },
   cancelBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  cancelBtnText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.75)' },
+  cancelBtnText: { ...typeScale.button, color: color.text },
   sendBtn: {
     flex: 1,
     minWidth: 168,
-    paddingVertical: 14,
-    borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
   },
   sendBtnDim: { opacity: 0.45 },
-  sendBtnText: { fontSize: 13, fontWeight: '800', color: '#0a0a0a' },
-  err: { fontSize: 12, color: 'rgba(248,113,113,0.95)', marginBottom: 10 },
-  loadingRow: { paddingVertical: 16, alignItems: 'center', marginBottom: 12 },
-  emptyProj: { marginBottom: 16 },
-  emptyProjText: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 19, marginBottom: 12 },
+  sendBtnText: { ...typeScale.button, color: color.onAccent },
+  err: { ...typeScale.caption, color: color.warn, marginBottom: space.gap },
+  loadingRow: { paddingVertical: space.section, alignItems: 'center', marginBottom: space.rowY },
+  emptyProj: { marginBottom: space.section },
+  emptyProjText: { ...typeScale.caption, marginBottom: space.rowY },
 })

@@ -8,7 +8,7 @@ import {
 } from '@/lib/bootstrapHints'
 import { profileNeedsOnboarding } from '@/lib/onboardingGate'
 import { readPersistedCache, writePersistedCache } from '@/lib/persistedCache'
-import { isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
+import { isCeoProfile, isCompanyProfile, isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
 
 const LAST_TAB_PREFIX = 'crea:last_tab:'
 
@@ -18,6 +18,7 @@ export const MAIN_TAB_NAMES = [
   'dashboard',
   'jobs',
   'workspace-projects',
+  'talent-pool',
   'notifications',
   'profile',
 ] as const
@@ -31,6 +32,7 @@ export function isMainTabName(value: string): value is MainTabName {
 export function isMainTabAllowed(tab: MainTabName, role: string | null): boolean {
   if (tab === 'jobs') return isFreelancerProfile(role)
   if (tab === 'workspace-projects') return isCompanyProfile(role) || isFreelancerProfile(role)
+  if (tab === 'talent-pool') return isCompanyProfile(role) || isFreelancerProfile(role) || isCeoProfile(role)
   return true
 }
 

@@ -1,7 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  ActivityIndicator,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  UIManager,
+} from 'react-native'
 import { ChevronDown } from 'lucide-react-native'
 import { ICON_STROKE } from '@/lib/iconTheme'
+import { Button } from '@/components/ui/Button'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import {
   timesheetPeopleFromMembers,
@@ -12,6 +26,14 @@ import {
 } from '@/lib/projectInternalBudget'
 
 type StoredEntry = TimesheetHourEntry & { id: string }
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true)
+}
+
+function animatePersonCard() {
+  LayoutAnimation.configureNext(LayoutAnimation.create(200, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity))
+}
 
 function profileName(profiles: unknown): string {
   if (Array.isArray(profiles)) return profileName(profiles[0])
@@ -57,8 +79,7 @@ export function ProjectTimesheetPanel({
   const [added, setAdded] = useState<Record<string, string[]>>({})
   const [newDate, setNewDate] = useState<Record<string, string>>({})
   const [savingKey, setSavingKey] = useState<string | null>(null)
-  const [open, setOpen] = useState(true)
-  const [openPeople, setOpenPeople] = useState<Record<string, boolean>>({})
+  const [openPerson, setOpenPerson] = useState<string | null>(null)
 
   const publish = useCallback(
     (next: StoredEntry[]) => {
@@ -242,184 +263,183 @@ export function ProjectTimesheetPanel({
   if (loading) {
     return (
       <View style={styles.card}>
-        <ActivityIndicator color="#FFDC00" />
+        <ActivityIndicator color={color.text} />
       </View>
     )
   }
 
   const loggedHours = Math.round(entries.reduce((sum, entry) => sum + entry.hours, 0) * 100) / 100
+  const hoursFor = (key: string) =>
+    Math.round(entries.reduce((sum, entry) => (entry.personKey === key ? sum + entry.hours : sum), 0) * 100) / 100
+  const togglePerson = (key: string) => {
+    animatePersonCard()
+    setOpenPerson((current) => (current === key ? null : key))
+  }
 
   return (
     <View style={styles.card}>
-      <TouchableOpacity
-        style={styles.foldHeader}
-        onPress={() => setOpen((v) => !v)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-      >
-        <View style={styles.foldHeaderText}>
-          <Text style={styles.cardTitle}>Timesheet</Text>
-          <Text style={styles.foldAmount}>{loggedHours}h logged</Text>
-        </View>
-        <ChevronDown
-          size={18}
-          color="rgba(255,255,255,0.45)"
-          strokeWidth={ICON_STROKE}
-          style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
-        />
-      </TouchableOpacity>
-      {open ? (
-      <View style={styles.foldBody}>
-      <Text style={styles.muted}>
-        {scope === 'self'
-          ? 'Log the hours you worked. 10 hours counts as one day. Your company uses this on Budget → Current while the shoot is running.'
-          : 'Optional. Logged hours replace that booked day in Current. A day with no hours stays on the booking. 10 hours = one day.'}
-      </Text>
+      <GlassCard>
+        <CardHero kicker="Logged on this project" hero={`${loggedHours} h`} heroScale="heroLarge" />
+      </GlassCard>
+      <Text style={styles.muted}>10 logged hours count as one day in Budget.</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {people.length === 0 ? (
         <Text style={styles.muted}>
           {scope === 'self' ? 'You are not on the crew list for this project yet.' : 'No crew to log yet.'}
         </Text>
       ) : (
-        people.map((person) => {
-          const dates = datesFor(person)
-          return (
-            <View key={person.key} style={styles.person}>
-              <TouchableOpacity
-                style={styles.foldHeader}
-                onPress={() => setOpenPeople((prev) => ({ ...prev, [person.key]: !(prev[person.key] ?? true) }))}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: openPeople[person.key] ?? true }}
-              >
-                <Text style={[styles.name, styles.nameInHeader]}>{person.name}</Text>
-                <ChevronDown
-                  size={16}
-                  color="rgba(255,255,255,0.45)"
-                  strokeWidth={ICON_STROKE}
-                  style={{ transform: [{ rotate: (openPeople[person.key] ?? true) ? '180deg' : '0deg' }] }}
-                />
-              </TouchableOpacity>
-              {(openPeople[person.key] ?? true) ? (
-              <View>
-              {dates.length === 0 ? <Text style={styles.muted}>No booked days yet. Add a day to log hours.</Text> : null}
-              {dates.map((date) => {
-                const booked = person.bookedDates.find((slot) => slot.date === date)
-                const key = draftKey(person.key, date)
-                return (
-                  <View key={date} style={styles.row}>
-                    <View style={styles.rowText}>
-                      <Text style={styles.date}>{formatSheetDate(date)}</Text>
-                      <Text style={styles.meta}>
-                        {booked ? `Booked ${booked.units === 0.5 ? 'half day' : 'day'}` : 'Extra day'}
-                      </Text>
-                    </View>
-                    <TextInput
-                      style={styles.input}
-                      value={drafts[key] ?? ''}
-                      placeholder="Hours"
-                      placeholderTextColor="rgba(255,255,255,0.3)"
-                      keyboardType="decimal-pad"
-                      editable={savingKey !== key}
-                      onChangeText={(value) => setDrafts((prev) => ({ ...prev, [key]: value }))}
-                      onEndEditing={() => void saveHours(person, date, drafts[key] ?? '')}
-                    />
-                  </View>
-                )
-              })}
-              <View style={styles.addRow}>
-                <TextInput
-                  style={[styles.input, styles.dateInput]}
-                  value={newDate[person.key] ?? ''}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
-                  autoCapitalize="none"
-                  onChangeText={(value) => setNewDate((prev) => ({ ...prev, [person.key]: value }))}
-                />
-                <TouchableOpacity
-                  style={styles.addBtn}
-                  onPress={() => {
-                    const date = (newDate[person.key] ?? '').trim().slice(0, 10)
-                    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-                      setError('Use a date like 2026-10-06.')
-                      return
-                    }
-                    setError(null)
-                    setAdded((prev) => ({
-                      ...prev,
-                      [person.key]: [...new Set([...(prev[person.key] ?? []), date])],
-                    }))
-                    setNewDate((prev) => ({ ...prev, [person.key]: '' }))
-                  }}
+        <View style={styles.people}>
+          {people.map((person) => {
+            const dates = datesFor(person)
+            const expanded = openPerson === person.key
+            return (
+              <View key={person.key} style={styles.personCard}>
+                <View pointerEvents="none" style={styles.personHighlight} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded }}
+                  accessibilityLabel={expanded ? `Collapse ${person.name}` : person.name}
+                  onPress={() => togglePerson(person.key)}
+                  style={styles.personHead}
                 >
-                  <Text style={styles.addBtnText}>Add day</Text>
-                </TouchableOpacity>
+                  <View style={styles.personCopy}>
+                    <Text style={typeScale.rowTitle} numberOfLines={1}>
+                      {person.name}
+                    </Text>
+                    <Text style={typeScale.rowMeta}>{hoursFor(person.key)} h</Text>
+                  </View>
+                  <ChevronDown
+                    size={20}
+                    color={color.textOnGlass}
+                    strokeWidth={ICON_STROKE}
+                    style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+                  />
+                </Pressable>
+                {expanded ? (
+                  <View style={styles.personBody}>
+                    {dates.length === 0 ? (
+                      <Text style={styles.muted}>No booked days yet. Add a day to log hours.</Text>
+                    ) : null}
+                    {dates.map((date) => {
+                      const booked = person.bookedDates.find((slot) => slot.date === date)
+                      const key = draftKey(person.key, date)
+                      return (
+                        <View key={date} style={styles.row}>
+                          <View style={styles.rowText}>
+                            <Text style={styles.date} numberOfLines={1}>
+                              {formatSheetDate(date)}
+                            </Text>
+                            <Text style={styles.meta}>
+                              {booked ? `Booked ${booked.units === 0.5 ? 'half day' : 'day'}` : 'Extra day'}
+                            </Text>
+                          </View>
+                          <TextInput
+                            style={styles.input}
+                            value={drafts[key] ?? ''}
+                            placeholder="Hours"
+                            placeholderTextColor={color.textMuted}
+                            keyboardType="decimal-pad"
+                            editable={savingKey !== key}
+                            onChangeText={(value) => setDrafts((prev) => ({ ...prev, [key]: value }))}
+                            onEndEditing={() => void saveHours(person, date, drafts[key] ?? '')}
+                          />
+                        </View>
+                      )
+                    })}
+                    <View style={styles.addRow}>
+                      <TextInput
+                        style={[styles.input, styles.dateInput]}
+                        value={newDate[person.key] ?? ''}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor={color.textMuted}
+                        autoCapitalize="none"
+                        onChangeText={(value) => setNewDate((prev) => ({ ...prev, [person.key]: value }))}
+                      />
+                      <Button
+                        label="Add day"
+                        variant="secondary"
+                        onPress={() => {
+                          const date = (newDate[person.key] ?? '').trim().slice(0, 10)
+                          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                            setError('Use a date like 2026-10-06.')
+                            return
+                          }
+                          setError(null)
+                          setAdded((prev) => ({
+                            ...prev,
+                            [person.key]: [...new Set([...(prev[person.key] ?? []), date])],
+                          }))
+                          setNewDate((prev) => ({ ...prev, [person.key]: '' }))
+                        }}
+                      />
+                    </View>
+                  </View>
+                ) : null}
               </View>
-              </View>
-              ) : null}
-            </View>
-          )
-        })
+            )
+          })}
+        </View>
       )}
-      </View>
-      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
+  card: { gap: space.section },
+  muted: { ...typeScale.caption },
+  error: { ...typeScale.caption, color: color.warn },
+  people: { gap: space.group },
+  personCard: {
+    backgroundColor: color.glassFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: color.glassBorder,
+    borderRadius: radius.block,
     padding: 14,
-    marginBottom: 14,
+    overflow: 'hidden',
   },
-  cardTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,255,255,0.45)',
-    textTransform: 'uppercase',
-    marginBottom: 4,
+  personHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: color.glassHighlight,
   },
-  foldHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  foldHeaderText: { flex: 1, minWidth: 0 },
-  foldAmount: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
-  foldBody: { marginTop: 12 },
-  nameInHeader: { flex: 1, marginBottom: 0 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.38)', marginBottom: 8, lineHeight: 17 },
-  error: { color: '#ff8b8b', fontSize: 12, marginBottom: 8 },
-  person: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    paddingTop: 12,
-    marginTop: 4,
+  personHead: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.group },
+  personCopy: { flex: 1, minWidth: 0 },
+  personBody: {
+    marginTop: space.group,
+    paddingTop: space.group,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.lineOnGlass,
   },
-  name: { color: '#fff', fontWeight: '700', fontSize: 15, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  rowText: { flex: 1, minWidth: 0 },
-  date: { color: 'rgba(255,255,255,0.8)', fontSize: 14 },
-  meta: { color: 'rgba(255,255,255,0.35)', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 2 },
+  row: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingVertical: space.gap,
+    borderBottomWidth: 1,
+    borderBottomColor: color.lineOnGlass,
+  },
+  rowText: { flex: 1, minWidth: 0, gap: space.gap / 2 },
+  date: { ...typeScale.rowTitle },
+  meta: { ...typeScale.rowMeta },
   input: {
-    width: 88,
-    backgroundColor: '#0a0a0a',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    color: '#fff',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 14,
+    ...typeScale.body,
+    width: 72,
+    height: 40,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    color: color.text,
+    paddingHorizontal: space.gap,
   },
   dateInput: { flex: 1, width: undefined },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  addBtn: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  addRow: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingVertical: space.gap,
   },
-  addBtnText: { color: 'rgba(255,255,255,0.75)', fontWeight: '700', fontSize: 12 },
 })

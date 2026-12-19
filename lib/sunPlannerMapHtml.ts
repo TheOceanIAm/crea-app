@@ -147,7 +147,7 @@ export function buildSunPlannerMapHtml(): string {
       type: 'line',
       source: 'crea-sun-direction',
       paint: {
-        'line-color': 'rgba(255,220,0,0.42)',
+        'line-color': 'rgba(255,212,92,0.42)',
         'line-width': 8,
         'line-opacity': 0.5,
         'line-blur': 1.5,
@@ -159,7 +159,7 @@ export function buildSunPlannerMapHtml(): string {
       type: 'line',
       source: 'crea-sun-direction',
       paint: {
-        'line-color': '#FFDC00',
+        'line-color': '#ffd45c',
         'line-width': 3,
         'line-opacity': 0.95,
         'line-emissive-strength': 1
@@ -173,7 +173,7 @@ export function buildSunPlannerMapHtml(): string {
       source: 'crea-sun-tip',
       paint: {
         'circle-radius': 5,
-        'circle-color': '#FFDC00',
+        'circle-color': '#ffd45c',
         'circle-stroke-width': 1.5,
         'circle-stroke-color': '#0a0a0a',
         'circle-emissive-strength': 1
@@ -187,7 +187,7 @@ export function buildSunPlannerMapHtml(): string {
       source: 'crea-subject',
       paint: {
         'circle-radius': 9,
-        'circle-color': '#FFDC00',
+        'circle-color': '#ffd45c',
         'circle-stroke-width': 2,
         'circle-stroke-color': '#0a0a0a',
         'circle-emissive-strength': 1

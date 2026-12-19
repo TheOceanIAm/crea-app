@@ -1,78 +1,69 @@
-import { Text, TouchableOpacity, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { ArrowUpRight } from 'lucide-react-native'
+import { Button } from '@/components/ui/Button'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 
-/** Empty dashboard when the account does not own a project yet. Same card as the web home. */
+/** Empty dashboard when the account does not own a project yet. Same actions as before. */
 export function SetUpNextShootCard({
   canCreate,
   onCreate,
   onSecondary,
   secondaryLabel,
   lockedHint = 'Upgrade to Pro or Workspace to create a private project. You can still open work a company books you on.',
+  footer,
 }: {
   canCreate: boolean
   onCreate: () => void
   onSecondary: () => void
   secondaryLabel: string
   lockedHint?: string
+  footer?: ReactNode
 }) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>Set up your next shoot</Text>
-      <Text style={styles.body}>
-        Brief, crew, call sheet, and budget in one place. Invite people when you are ready.
-      </Text>
-      {canCreate ? (
-        <TouchableOpacity style={styles.button} onPress={onCreate} accessibilityRole="button">
-          <Text style={styles.buttonText}>Set up your next shoot</Text>
-        </TouchableOpacity>
-      ) : (
-        <Text style={styles.hint}>{lockedHint}</Text>
-      )}
-      <TouchableOpacity onPress={onSecondary} accessibilityRole="link">
-        <Text style={styles.demo}>{secondaryLabel}</Text>
-      </TouchableOpacity>
-    </View>
+    <GlassCard>
+      <View style={styles.stack}>
+        <CardHero kicker="Current project" hero="Set up your next shoot" />
+        {canCreate ? (
+          <Button label="Set up your next shoot" onPress={onCreate} />
+        ) : (
+          <Text style={styles.hint}>{lockedHint}</Text>
+        )}
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={secondaryLabel}
+          onPress={onSecondary}
+          style={styles.link}
+        >
+          <Text style={styles.linkText}>{secondaryLabel}</Text>
+          <ArrowUpRight size={16} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+        </Pressable>
+        {footer}
+      </View>
+    </GlassCard>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 20,
-    paddingVertical: 28,
-    alignItems: 'center',
-    marginBottom: 20,
+  stack: {
+    gap: space.section,
   },
-  title: {
-    color: '#fff',
-    fontSize: 22,
-    fontWeight: '800',
-    textAlign: 'center',
-    letterSpacing: 0.2,
-  },
-  body: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-  },
-  buttonText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14 },
   hint: {
-    color: 'rgba(255,255,255,0.35)',
-    fontSize: 13,
-    lineHeight: 18,
-    textAlign: 'center',
-    marginBottom: 8,
+    ...typeScale.caption,
+    color: color.textOnGlass,
   },
-  demo: { color: '#FFDC00', fontSize: 14, fontWeight: '600', marginTop: 12 },
+  link: {
+    alignSelf: 'flex-start',
+    minHeight: size.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+  },
+  linkText: {
+    ...typeScale.pillButton,
+    color: color.text,
+  },
 })

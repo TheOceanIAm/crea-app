@@ -1,5 +1,6 @@
 import { Linking, StyleSheet, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native'
 import { SocialPlatformIcon, type SocialPlatformId } from '@/components/SocialPlatformIcon'
+import { color, radius, size } from '@/lib/theme'
 
 type Props = {
   platform: SocialPlatformId
@@ -18,19 +19,17 @@ export function SocialLinkButton({ platform, url, accessibilityLabel, style }: P
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}
     >
-      <SocialPlatformIcon platform={platform} size={18} color="#FFDC00" />
+      <SocialPlatformIcon platform={platform} size={18} color={color.text} />
     </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
   btn: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#141414',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
     justifyContent: 'center',
     alignItems: 'center',
   },

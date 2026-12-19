@@ -9,14 +9,17 @@ import {
   ActivityIndicator,
   TextInput,
   Alert,
-  Platform,
-  useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView'
 import { useRouter } from 'expo-router'
-import { returnToPreviousScreen } from '@/lib/screenReturn'
+import { peekScreenReturn, returnToPreviousScreen, screenReturnLabel } from '@/lib/screenReturn'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { isFreelancerProfile } from '@/lib/profileRole'
@@ -63,7 +66,6 @@ function readInitialAvailability(): {
 }
 
 type MonthPageProps = {
-  pageWidth: number
   year: number
   monthIndex: number
   days: Record<string, CellState>
@@ -75,7 +77,6 @@ type MonthPageProps = {
 }
 
 function MonthPage({
-  pageWidth,
   year,
   monthIndex,
   days,
@@ -117,6 +118,9 @@ function MonthPage({
               ]}
             >
               <Text style={[styles.dayNum, st === 'off' && styles.dayNumMuted]}>{dayNum}</Text>
+              {st === 'available' || st === 'booked' ? (
+                <View style={[styles.stateDot, st === 'available' ? styles.dotAvailable : styles.dotBooked]} />
+              ) : null}
             </Pressable>
           )
         })}
@@ -125,7 +129,7 @@ function MonthPage({
   }
 
   return (
-    <View style={[styles.monthPage, { width: pageWidth }]}>
+    <View style={styles.monthPage}>
       <View style={styles.monthTitleRow}>
         <TouchableOpacity
           onPress={() => onShiftMonth(-1)}
@@ -134,7 +138,7 @@ function MonthPage({
           accessibilityLabel="Previous month"
           style={styles.monthNavHit}
         >
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
         <Text style={styles.monthTitle}>{formatMonthTitle(year, monthIndex)}</Text>
         <TouchableOpacity
@@ -144,7 +148,7 @@ function MonthPage({
           accessibilityLabel="Next month"
           style={styles.monthNavHit}
         >
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={22} color={color.text} strokeWidth={ICON_STROKE} />
         </TouchableOpacity>
       </View>
       <View style={styles.dayHeaderRow}>
@@ -166,9 +170,14 @@ function MonthPage({
 
 export default function AvailabilityScreen() {
   const router = useRouter()
-  const { width: windowWidth } = useWindowDimensions()
-  const cardGutter = 12
-  const pageWidth = Math.max(280, windowWidth - cardGutter * 2)
+  const tabBarInset = useFloatingTabBarBottomInset()
+  const [backLabel, setBackLabel] = useState(() => screenReturnLabel(peekScreenReturn()))
+
+  useFocusEffect(
+    useCallback(() => {
+      setBackLabel(screenReturnLabel(peekScreenReturn()))
+    }, [])
+  )
 
   const boot = useRef(readInitialAvailability()).current
   const [loading, setLoading] = useState(boot.loading)
@@ -307,16 +316,19 @@ export default function AvailabilityScreen() {
 
   if (loading) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+        <View style={styles.loadingPad}>
           <ScreenListSkeleton rows={6} />
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!isFreelancerProfile(role)) {
     return (
+      <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
           <TouchableOpacity
@@ -324,8 +336,8 @@ export default function AvailabilityScreen() {
             onPress={() => returnToPreviousScreen(router)}
             hitSlop={12}
           >
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Dashboard</Text>
+            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
+            <Text style={styles.backLabel}>{backLabel}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.blockedWrap}>
@@ -333,10 +345,12 @@ export default function AvailabilityScreen() {
           <Text style={styles.blockedSub}>Hire crew accounts don’t set personal availability here.</Text>
         </View>
       </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.flex}>
         <View style={styles.topBar}>
@@ -345,21 +359,21 @@ export default function AvailabilityScreen() {
             onPress={() => returnToPreviousScreen(router)}
             hitSlop={12}
           >
-            <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Dashboard</Text>
+            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
+            <Text style={styles.backLabel}>{backLabel}</Text>
           </TouchableOpacity>
         </View>
 
         <KeyboardAwareScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
-          extraBottomPadding={24}
+          extraBottomPadding={tabBarInset + space.section}
+          includeTabBarInset={false}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled
         >
-          <Text style={styles.kicker}>AVAILABILITY</Text>
-          <Text style={styles.title}>Set it once.</Text>
-          <Text style={styles.titleAccent}>Everyone sees it.</Text>
+          <Text style={styles.kicker}>Availability</Text>
+          <Text style={styles.title}>Set it once. Everyone sees it.</Text>
           <Text style={styles.subtitle}>
             Use arrows to change month. Select with Tap or Range, then apply.
             {defaultMode === 'available'
@@ -409,9 +423,8 @@ export default function AvailabilityScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={[styles.calendarCard, { marginHorizontal: cardGutter }]}>
+          <GlassCard style={styles.calendarCard}>
             <MonthPage
-              pageWidth={pageWidth}
               year={cursor.getFullYear()}
               monthIndex={cursor.getMonth()}
               days={days}
@@ -443,13 +456,13 @@ export default function AvailabilityScreen() {
                 <Text style={styles.legendText}>Today</Text>
               </View>
             </View>
-          </View>
+          </GlassCard>
 
           <Text style={styles.sectionLabel}>Note (optional)</Text>
           <TextInput
             style={styles.input}
             placeholder="e.g. remote only, prefer after 2pm …"
-            placeholderTextColor="rgba(255,255,255,0.28)"
+            placeholderTextColor={color.textMuted}
             value={notes}
             onChangeText={setNotes}
             multiline
@@ -463,7 +476,7 @@ export default function AvailabilityScreen() {
             disabled={saving}
           >
             {saving ? (
-              <ActivityIndicator color="#0a0a0a" />
+              <ActivityIndicator color={color.onAccent} />
             ) : (
               <Text style={styles.saveBtnText}>Save</Text>
             )}
@@ -471,196 +484,148 @@ export default function AvailabilityScreen() {
         </KeyboardAwareScrollView>
       </View>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
-  topBar: { paddingHorizontal: 12, paddingBottom: 8 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 8 },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  loadingPad: { paddingHorizontal: space.screenX, paddingTop: space.group },
+  topBar: { paddingHorizontal: space.group, paddingBottom: space.gap },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    alignSelf: 'flex-start',
+    minHeight: size.touch,
+    paddingHorizontal: space.gap,
+  },
+  backLabel: typeScale.rowTitle,
   scroll: { flex: 1 },
-  scrollContent: {},
-  kicker: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFDC00',
-    letterSpacing: 2,
-    marginBottom: 10,
-    paddingHorizontal: 20,
-  },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', letterSpacing: 0.3, paddingHorizontal: 20 },
-  titleAccent: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#FFDC00',
-    letterSpacing: 0.3,
-    marginBottom: 12,
-    paddingHorizontal: 20,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 20,
-    marginBottom: 12,
-    paddingHorizontal: 20,
-  },
+  scrollContent: { paddingBottom: space.section },
+  kicker: { ...typeScale.label, marginBottom: space.group, paddingHorizontal: space.screenX },
+  title: { ...typeScale.screenTitle, marginBottom: space.group, paddingHorizontal: space.screenX },
+  subtitle: { ...typeScale.caption, marginBottom: space.group, paddingHorizontal: space.screenX },
   modeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
-    paddingHorizontal: 20,
+    gap: space.gap,
+    marginBottom: space.group,
+    paddingHorizontal: space.screenX,
   },
   modeChip: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 999,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: '#111',
+    minHeight: size.touch,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
+    backgroundColor: color.fieldFill,
   },
-  modeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
-  },
-  modeChipText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  modeChipTextOn: { color: '#FFDC00' },
+  modeChipOn: { backgroundColor: color.selectedFill },
+  modeChipText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  modeChipTextOn: { color: color.text },
   applyBtn: {
-    marginLeft: 'auto',
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.touch,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   applyBtnDim: { opacity: 0.45 },
-  applyBtnText: { fontSize: 11, fontWeight: '800', color: '#0a0a0a' },
-  calendarCard: {
-    backgroundColor: '#111111',
-    borderRadius: 20,
-    paddingVertical: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    overflow: 'hidden',
-  },
-  monthPage: { paddingHorizontal: 8 },
+  applyBtnText: { ...typeScale.pillButton, color: color.onAccent },
+  calendarCard: { marginBottom: space.section, marginHorizontal: space.screenX },
+  monthPage: { width: '100%' },
   gridTouchLayer: { flexGrow: 0 },
   dayCellPressed: { opacity: 0.85 },
   monthTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
-    paddingHorizontal: 2,
-    gap: 4,
+    marginBottom: space.group,
+    gap: space.gap,
   },
-  monthNavHit: { paddingVertical: 4, paddingHorizontal: 2 },
-  monthTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#ffffff',
-    textAlign: 'center',
-    textTransform: 'capitalize',
-  },
-  dayHeaderRow: { flexDirection: 'row', marginBottom: 8, gap: 4 },
-  dayHeader: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 10,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.3,
-  },
-  weekRow: { flexDirection: 'row', gap: 4, marginBottom: 4 },
+  monthNavHit: { minWidth: size.touch, minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
+  monthTitle: { ...typeScale.rowTitle, flex: 1, textAlign: 'center' },
+  dayHeaderRow: { flexDirection: 'row', marginBottom: space.gap, gap: space.gap, width: '100%' },
+  dayHeader: { ...typeScale.caption, flex: 1, minWidth: 0, textAlign: 'center' },
+  weekRow: { flexDirection: 'row', gap: space.gap, marginBottom: space.gap, width: '100%' },
   dayCell: {
     flex: 1,
+    minWidth: 0,
     aspectRatio: 1,
-    maxHeight: 46,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderRadius: radius.tile,
+    backgroundColor: color.fieldFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  dayCellEmpty: { backgroundColor: 'transparent', borderWidth: 0 },
-  dayNum: { fontSize: 13, fontWeight: '700', color: '#ffffff' },
-  dayNumMuted: { color: 'rgba(255,255,255,0.35)' },
-  cellOff: { backgroundColor: '#0d0d0d' },
-  cellAvailable: { backgroundColor: '#1a3d2e', borderColor: 'rgba(80,180,120,0.25)' },
-  cellBooked: { backgroundColor: '#321818', borderColor: 'rgba(200,80,80,0.25)' },
-  cellTodayRing: { borderWidth: 2, borderColor: '#FFDC00' },
-  cellSelectionRing: { borderWidth: 2, borderColor: '#ffffff' },
-  selectionInfo: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
-    marginTop: 10,
-    marginHorizontal: 16,
+  dayCellEmpty: { backgroundColor: 'transparent' },
+  dayNum: typeScale.rowMeta,
+  dayNumMuted: { color: color.textMuted },
+  cellOff: {},
+  cellAvailable: {},
+  cellBooked: {},
+  cellTodayRing: { borderWidth: 2, borderColor: color.accent },
+  cellSelectionRing: { borderWidth: 2, borderColor: color.text },
+  stateDot: {
+    position: 'absolute',
+    bottom: space.gap / 2,
+    width: 4,
+    height: 4,
+    borderRadius: radius.pill,
   },
+  dotAvailable: { backgroundColor: color.good },
+  dotBooked: { backgroundColor: color.warn },
+  selectionInfo: { ...typeScale.caption, marginTop: space.group },
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
-    marginTop: 14,
-    marginHorizontal: 16,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    gap: space.section,
+    marginTop: space.group,
+    paddingTop: space.group,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.lineOnGlass,
     justifyContent: 'center',
   },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendAvailable: { backgroundColor: '#2a6b4a' },
-  legendBooked: { backgroundColor: '#6b2a2a' },
-  legendToday: { backgroundColor: '#FFDC00' },
-  legendText: { fontSize: 12, color: 'rgba(255,255,255,0.55)' },
-  sectionLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    textTransform: 'uppercase',
-    letterSpacing: 2,
-    marginBottom: 10,
-    paddingHorizontal: 20,
-  },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  legendDot: { width: space.gap, height: space.gap, borderRadius: radius.pill },
+  legendAvailable: { backgroundColor: color.good },
+  legendBooked: { backgroundColor: color.warn },
+  legendToday: { backgroundColor: color.accent },
+  legendText: typeScale.caption,
+  sectionLabel: { ...typeScale.label, marginBottom: space.group, paddingHorizontal: space.screenX },
   input: {
-    minHeight: 88,
-    backgroundColor: '#111111',
-    borderRadius: 16,
-    padding: 16,
-    fontSize: 15,
-    color: '#ffffff',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 20,
-    marginHorizontal: 20,
+    ...typeScale.body,
+    minHeight: size.field * 2,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    padding: space.rowY,
+    marginBottom: space.section,
+    marginHorizontal: space.screenX,
   },
   saveBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 100,
-    paddingVertical: 16,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    marginHorizontal: 20,
+    justifyContent: 'center',
+    marginHorizontal: space.screenX,
   },
   saveBtnDisabled: { opacity: 0.6 },
-  saveBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
+  saveBtnText: { ...typeScale.button, color: color.onAccent },
   errorBox: {
-    marginBottom: 20,
-    marginHorizontal: 20,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,80,80,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,80,80,0.25)',
+    marginBottom: space.section,
+    marginHorizontal: space.screenX,
+    paddingVertical: space.group,
+    paddingHorizontal: space.rowY,
+    borderLeftWidth: 4,
+    borderLeftColor: color.warn,
   },
-  errorTitle: { color: '#ff8888', fontWeight: '700', marginBottom: 6 },
-  errorText: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginBottom: 8 },
-  errorHint: { color: 'rgba(255,255,255,0.35)', fontSize: 11, lineHeight: 16 },
-  errorMono: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 10 },
-  blockedWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  blockedTitle: { fontSize: 20, fontWeight: '800', color: '#ffffff', marginBottom: 10 },
-  blockedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 20 },
+  errorTitle: { ...typeScale.rowTitle, color: color.warn, marginBottom: space.gap },
+  errorText: { ...typeScale.rowMeta, marginBottom: space.gap },
+  errorHint: typeScale.caption,
+  blockedWrap: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX },
+  blockedTitle: { ...typeScale.subScreenTitle, marginBottom: space.group },
+  blockedSub: typeScale.caption,
 })

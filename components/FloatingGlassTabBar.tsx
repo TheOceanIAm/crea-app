@@ -8,6 +8,7 @@ import {
   FLOATING_TAB_BAR_PILL_HEIGHT,
   focusedTabHasNestedDetail,
 } from '@/lib/floatingTabBarLayout'
+import { blur, color, radius, size, space } from '@/lib/theme'
 import { clearScreenReturn } from '@/lib/screenReturn'
 
 /** Only these routes may appear in the floating bar (expo-router hides others via tabBarItemStyle). */
@@ -16,6 +17,7 @@ const MAIN_TAB_ROUTE_NAMES = new Set([
   'dashboard',
   'jobs',
   'workspace-projects',
+  'talent-pool',
   'notifications',
   'profile',
 ])
@@ -52,20 +54,19 @@ export function FloatingGlassTabBar({ state, descriptors, navigation }: BottomTa
     >
       <View style={styles.pill}>
         {Platform.OS === 'ios' ? (
-          <BlurView intensity={72} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <BlurView intensity={blur.tabBar} tint="dark" style={StyleSheet.absoluteFillObject} />
         ) : (
           <BlurView
-            intensity={90}
+            intensity={blur.tabBar}
             tint="dark"
             style={StyleSheet.absoluteFillObject}
             experimentalBlurMethod="dimezisBlurView"
           />
         )}
-        <View style={styles.pillTint} pointerEvents="none" />
         <View style={styles.row}>
           {visibleRoutes.map(({ route, options }) => {
             const isFocused = state.routes[state.index]?.key === route.key
-            const color = isFocused ? '#FFDC00' : 'rgba(255,255,255,0.42)'
+            const iconColor = isFocused ? color.onAccent : color.textMuted
 
             const onPress = () => {
               clearScreenReturn()
@@ -98,7 +99,7 @@ export function FloatingGlassTabBar({ state, descriptors, navigation }: BottomTa
                 style={styles.tab}
               >
                 <View style={[styles.tabInner, isFocused && styles.tabInnerActive]}>
-                  {options.tabBarIcon?.({ focused: isFocused, color, size: 24 })}
+                  {options.tabBarIcon?.({ focused: isFocused, color: iconColor, size: 22 })}
                 </View>
               </Pressable>
             )
@@ -119,13 +120,14 @@ const styles = StyleSheet.create({
   },
   pill: {
     height: FLOATING_TAB_BAR_PILL_HEIGHT,
-    borderRadius: FLOATING_TAB_BAR_PILL_HEIGHT / 2,
+    borderRadius: radius.pill,
     overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    backgroundColor: color.glassFill,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: color.ground,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.45,
         shadowRadius: 16,
@@ -133,31 +135,27 @@ const styles = StyleSheet.create({
       android: { elevation: 12 },
     }),
   },
-  pillTint: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18,18,18,0.55)',
-  },
   row: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-evenly',
-    paddingHorizontal: 8,
+    paddingHorizontal: space.gap,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: 72,
+    minHeight: size.tabItemH,
   },
   tabInner: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 48,
-    height: 40,
-    borderRadius: 20,
+    width: size.tabItemW,
+    height: size.tabItemH,
+    borderRadius: radius.pill,
   },
   tabInnerActive: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: color.accent,
   },
 })

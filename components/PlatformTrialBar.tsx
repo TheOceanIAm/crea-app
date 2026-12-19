@@ -6,6 +6,7 @@ import {
   platformTrialDaysLeft,
   platformTrialProgressPercent,
 } from '@/lib/platformTrial'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type PlatformTrialBarProps = {
   trialEndsAt: string | null
@@ -62,10 +63,9 @@ export function PlatformTrialBar({
 const styles = StyleSheet.create({
   wrap: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#0a0a0a',
-    paddingVertical: 12,
-    paddingHorizontal: 2,
+    borderBottomColor: color.line,
+    backgroundColor: color.ground,
+    paddingVertical: space.rowY,
   },
   wrapEmbedded: {
     borderBottomWidth: 0,
@@ -76,30 +76,23 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.group,
   },
   track: {
     flex: 1,
     height: 4,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,220,0,0.6)',
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
   fillEnded: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: color.lineOnGlass,
   },
-  label: {
-    flexShrink: 0,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
-  },
-  labelStrong: {
-    color: 'rgba(255,255,255,0.85)',
-    fontWeight: '600',
-  },
+  label: { ...typeScale.caption, flexShrink: 0 },
+  labelStrong: { color: color.text, fontWeight: '600' },
 })

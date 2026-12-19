@@ -32,7 +32,7 @@ export function AppStoreScreenshotShell({ activeTab, children }: Props) {
       <View style={styles.tabBar}>
         {TAB_ITEMS.map((tab) => {
           const active = tab.id === activeTab
-          const color = active ? '#FFDC00' : 'rgba(255,255,255,0.25)'
+          const color = active ? '#ffd45c' : 'rgba(255,255,255,0.25)'
           return (
             <View key={tab.id} style={styles.tabItem}>
               <TabIcon tab={tab.id} color={color} size={22} />
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'rgba(255,255,255,0.25)',
   },
-  tabLabelActive: { color: '#FFDC00' },
+  tabLabelActive: { color: '#ffd45c' },
 })

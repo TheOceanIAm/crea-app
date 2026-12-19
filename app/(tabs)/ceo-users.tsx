@@ -18,6 +18,7 @@ import { ICON_STROKE } from '@/lib/iconTheme'
 import { useCeoAccess } from '@/lib/useCeoAccess'
 import { resolveProfileDisplayName } from '@/lib/resolveProfileDisplayName'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type UserRow = {
   id: string
@@ -99,7 +100,7 @@ export default function CeoUsersScreen() {
   if (!ready) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
+        <ActivityIndicator color={color.textOnGlass} size="large" />
       </View>
     )
   }
@@ -108,7 +109,7 @@ export default function CeoUsersScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.center}>
@@ -122,11 +123,11 @@ export default function CeoUsersScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backRow} onPress={() => returnToPreviousScreen(router)} hitSlop={12}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         <Text style={styles.backText}>Dashboard</Text>
       </TouchableOpacity>
 
-      <Text style={styles.kicker}>PLATFORM</Text>
+      <Text style={styles.kicker}>Platform</Text>
       <Text style={styles.title}>Users</Text>
 
       {recentView ? (
@@ -140,7 +141,7 @@ export default function CeoUsersScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder="Search by name…"
-        placeholderTextColor="rgba(255,255,255,0.28)"
+        placeholderTextColor={color.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
       />
@@ -153,11 +154,11 @@ export default function CeoUsersScreen() {
 
       {loading ? (
         <View style={styles.listPad}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color={color.textOnGlass} />
         </View>
       ) : (
         <FlatList
-          style={[styles.listFlex, { marginBottom: tabBarInset + 12 }]}
+          style={[styles.listFlex, { marginBottom: tabBarInset + space.group }]}
           data={rows}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
@@ -209,80 +210,51 @@ export default function CeoUsersScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a', paddingHorizontal: 20 },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10, alignSelf: 'flex-start' },
-  backText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  title: { fontSize: 26, fontWeight: '900', color: '#ffffff', marginBottom: 16 },
-  contextHint: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.42)',
-    lineHeight: 17,
-    marginBottom: 12,
-  },
+  safe: { flex: 1, backgroundColor: color.ground, paddingHorizontal: space.screenX },
+  center: { flex: 1, backgroundColor: color.ground, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch, alignSelf: 'flex-start' },
+  backText: { ...typeScale.button, color: color.text },
+  kicker: { ...typeScale.label, marginBottom: space.gap },
+  title: { ...typeScale.screenTitle, marginBottom: space.section },
+  contextHint: { ...typeScale.caption, marginBottom: space.group },
   listFlex: { flex: 1 },
   search: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#ffffff',
-    marginBottom: 12,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.group,
   },
-  hintBox: {
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
-  },
-  hintText: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
-  listPad: { paddingVertical: 24 },
-  listContent: { paddingBottom: 40 },
-  empty: { color: 'rgba(255,255,255,0.35)', fontSize: 14, textAlign: 'center', marginTop: 24 },
+  hintBox: { marginBottom: space.group },
+  hintText: typeScale.caption,
+  listPad: { paddingVertical: space.section },
+  listContent: { paddingBottom: space.sectionBreak },
+  empty: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center', marginTop: space.section },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 14,
+    gap: space.group,
+    paddingVertical: space.rowY,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: color.line,
+    minHeight: size.touch,
   },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#222' },
+  avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   avatarPh: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,220,0,0.15)',
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarLetter: { fontSize: 18, fontWeight: '800', color: '#FFDC00' },
+  avatarLetter: typeScale.rowTitle,
   rowBody: { flex: 1, minWidth: 0 },
-  rowName: { fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.92)' },
-  rowSub: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 4 },
-  rolePill: {
-    alignSelf: 'flex-start',
-    marginTop: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
-  },
-  rolePillText: { fontSize: 10, fontWeight: '700', color: '#FFDC00', textTransform: 'capitalize' },
-  deniedTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 8 },
-  deniedSub: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },
+  rowName: typeScale.rowTitle,
+  rowSub: { ...typeScale.caption, marginTop: space.gap },
+  rolePill: { alignSelf: 'flex-start', marginTop: space.gap },
+  rolePillText: typeScale.caption,
+  deniedTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  deniedSub: { ...typeScale.body, color: color.textOnGlass, textAlign: 'center' },
 })

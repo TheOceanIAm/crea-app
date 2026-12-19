@@ -167,7 +167,7 @@ export default function PlatformFlowPreviewScreen() {
                     >
                       <Text style={styles.intentKicker}>{opt.kicker}</Text>
                       <View style={styles.intentRow}>
-                        <Icon size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                        <Icon size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                         <Text style={styles.intentTitle}>{opt.title}</Text>
                       </View>
                       <Text style={styles.intentDesc}>{opt.desc}</Text>
@@ -209,7 +209,7 @@ export default function PlatformFlowPreviewScreen() {
             <>
               {header('Find work', 'Browse for free. Apply and full details need Pro.')}
               <TouchableOpacity style={styles.proBanner} onPress={() => setStep('paywall')} activeOpacity={0.9}>
-                <Lock size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <Lock size={16} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <View style={styles.proBannerText}>
                   <Text style={styles.proBannerTitle}>Unlock Pro</Text>
                   <Text style={styles.proBannerSub}>Apply to unlimited jobs · Job alerts</Text>
@@ -240,7 +240,7 @@ export default function PlatformFlowPreviewScreen() {
           {step === 'job' ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Jobs</Text>
               </TouchableOpacity>
               <Text style={styles.jobDetailTitle}>
@@ -249,7 +249,7 @@ export default function PlatformFlowPreviewScreen() {
               <Text style={styles.jobMeta}>Posted 3 hours ago · $600 – $1k</Text>
               <Text style={styles.sectionLabel}>Description</Text>
               <TouchableOpacity style={styles.lockedBox} onPress={() => setStep('paywall')} activeOpacity={0.9}>
-                <Lock size={20} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <Lock size={20} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.lockedLabel}>Unlock with Pro</Text>
               </TouchableOpacity>
               <View style={styles.applyBar}>
@@ -265,7 +265,7 @@ export default function PlatformFlowPreviewScreen() {
           {step === 'paywall' ? (
             <>
               <TouchableOpacity style={styles.backRow} onPress={goBack} hitSlop={12}>
-                <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                <ChevronLeft size={22} color="#ffd45c" strokeWidth={ICON_STROKE} />
                 <Text style={styles.backText}>Back</Text>
               </TouchableOpacity>
               <Text style={styles.paywallLogo}>CREA</Text>
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   kicker: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 2,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   sub: { color: 'rgba(255,255,255,0.45)', fontSize: 14, lineHeight: 20, marginBottom: 22 },
   landingWrap: { flex: 1, justifyContent: 'center', minHeight: 520, paddingVertical: 40 },
   logo: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 52,
     fontWeight: '900',
     letterSpacing: 6,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   primaryBtn: {
-    backgroundColor: '#FFDC00',
+    backgroundColor: '#ffd45c',
     borderRadius: 999,
     paddingVertical: 15,
     alignItems: 'center',
@@ -412,8 +412,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  intentCardSelected: { borderColor: '#FFDC00', borderWidth: 2 },
-  intentKicker: { color: '#FFDC00', fontSize: 12, fontWeight: '700', marginBottom: 10 },
+  intentCardSelected: { borderColor: '#ffd45c', borderWidth: 2 },
+  intentKicker: { color: '#ffd45c', fontSize: 12, fontWeight: '700', marginBottom: 10 },
   intentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   intentTitle: { color: '#fff', fontSize: 20, fontWeight: '800', flex: 1 },
   intentDesc: { color: 'rgba(255,255,255,0.45)', fontSize: 13, lineHeight: 18 },
@@ -432,12 +432,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
     padding: 14,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    backgroundColor: 'rgba(255,212,92,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    borderColor: 'rgba(255,212,92,0.2)',
   },
   mappingLabel: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '700', marginBottom: 4 },
-  mappingValue: { color: '#FFDC00', fontSize: 13, fontWeight: '600', lineHeight: 18 },
+  mappingValue: { color: '#ffd45c', fontSize: 13, fontWeight: '600', lineHeight: 18 },
   proBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   freePillText: { color: '#c9a0ff', fontSize: 10, fontWeight: '800' },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 16, marginTop: 4 },
-  backText: { color: '#FFDC00', fontSize: 15, fontWeight: '700' },
+  backText: { color: '#ffd45c', fontSize: 15, fontWeight: '700' },
   jobDetailTitle: { color: '#fff', fontSize: 22, fontWeight: '800', lineHeight: 28, marginBottom: 8 },
   sectionLabel: {
     color: 'rgba(255,255,255,0.45)',
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
     borderStyle: 'dashed',
   },
-  lockedLabel: { color: '#FFDC00', fontSize: 14, fontWeight: '800' },
+  lockedLabel: { color: '#ffd45c', fontSize: 14, fontWeight: '800' },
   applyBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   },
   applyBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
   paywallLogo: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 36,
     fontWeight: '900',
     letterSpacing: 4,
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  planCardSelected: { borderColor: '#FFDC00', borderWidth: 2 },
+  planCardSelected: { borderColor: '#ffd45c', borderWidth: 2 },
   planTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
   savePill: {
     alignSelf: 'flex-start',
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   legalLink: { color: 'rgba(255,255,255,0.35)', fontSize: 12, textDecorationLine: 'underline' },
   legalDot: { color: 'rgba(255,255,255,0.25)', fontSize: 12 },
   guestSub: {
-    color: '#FFDC00',
+    color: '#ffd45c',
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',

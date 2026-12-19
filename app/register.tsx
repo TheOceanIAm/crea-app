@@ -24,16 +24,19 @@ import {
 import { isMeaningfulProfileName, PROFILE_DISPLAY_NAME_MIN } from '@/lib/resolveProfileDisplayName'
 import { CreaWordmark } from '@/components/CreaWordmark'
 import { PasswordField } from '@/components/PasswordField'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 function RegisterIosWebOnly() {
   return (
+    <ScreenBackground glow style={styles.container}>
     <KeyboardAvoidingView
-      style={styles.container}
+      style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.inner}>
         <CreaWordmark style={styles.logo} />
-        <Text style={[styles.subtitle, { marginBottom: 32 }]}>
+        <Text style={[styles.subtitle, { marginBottom: space.sectionBreak }]}>
           Create your account on creaservices.de
         </Text>
         <TouchableOpacity
@@ -51,6 +54,7 @@ function RegisterIosWebOnly() {
         </Text>
       </View>
     </KeyboardAvoidingView>
+    </ScreenBackground>
   )
 }
 
@@ -128,8 +132,9 @@ function RegisterForm() {
   }
 
   return (
+    <ScreenBackground glow style={styles.container}>
     <KeyboardAvoidingView
-      style={styles.container}
+      style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.inner}>
@@ -147,7 +152,7 @@ function RegisterForm() {
           <TextInput
             style={styles.input}
             placeholder="Full name"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={color.textMuted}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
@@ -158,7 +163,7 @@ function RegisterForm() {
           <TextInput
             style={styles.input}
             placeholder="Email"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={color.textMuted}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -170,6 +175,7 @@ function RegisterForm() {
           <PasswordField
             style={styles.input}
             placeholder="Password"
+            placeholderTextColor={color.textMuted}
             value={password}
             onChangeText={setPassword}
             textContentType="newPassword"
@@ -182,7 +188,7 @@ function RegisterForm() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#0a0a0a" />
+              <ActivityIndicator color={color.onAccent} />
             ) : (
               <Text style={styles.buttonText}>Sign up</Text>
             )}
@@ -209,6 +215,7 @@ function RegisterForm() {
         </Text>
       </View>
     </KeyboardAvoidingView>
+    </ScreenBackground>
   )
 }
 
@@ -220,60 +227,37 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0a0a0a' },
-  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  logo: {
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.5,
-    marginBottom: 48,
-  },
-  purchaseBanner: {
-    marginBottom: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
-    padding: 14,
-  },
-  purchaseBannerText: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 13,
-    lineHeight: 20,
-    textAlign: 'center',
-  },
-  form: { gap: 12 },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX },
+  logo: { alignSelf: 'flex-start', marginBottom: space.gap },
+  subtitle: { ...typeScale.caption, marginBottom: space.sectionBreak },
+  purchaseBanner: { marginBottom: space.section },
+  purchaseBannerText: { ...typeScale.caption, textAlign: 'center' },
+  form: { gap: space.group },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#ffffff',
-    fontSize: 15,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    minHeight: size.field,
+    paddingHorizontal: space.rowY,
   },
   button: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingVertical: 15,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
+    minHeight: size.button,
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
+    marginTop: space.gap,
   },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#0a0a0a', fontSize: 15, fontWeight: '800' },
+  buttonText: { ...typeScale.button, color: color.onAccent },
   legalFooter: {
-    color: 'rgba(255,255,255,0.28)',
-    fontSize: 12,
+    ...typeScale.caption,
     textAlign: 'center',
-    lineHeight: 18,
-    marginTop: 20,
-    paddingHorizontal: 8,
+    marginTop: space.section,
+    paddingHorizontal: space.gap,
   },
-  footer: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 16 },
-  link: { color: '#FFDC00' },
+  footer: { ...typeScale.rowMeta, textAlign: 'center', marginTop: space.section },
+  link: { color: color.text },
 })

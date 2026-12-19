@@ -8,7 +8,8 @@ import type { BookingDmPayloadV1, BookingReplyStatus } from '@/lib/bookingDm'
 import { getBookingNavigationHref, navigateBookingContext } from '@/lib/bookingNavigation'
 import { resolveBookingWorkspaceJobId } from '@/lib/bookingWorkspaceResolve'
 import { supabase } from '@/lib/supabase'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 function formatShortRange(start: string, end: string): string {
   if (start === end) return start
@@ -101,7 +102,7 @@ export function BookingRequestCard({
       </View>
 
       <View style={styles.rangeRow}>
-        <CalendarRange size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <CalendarRange size={16} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
         <Text style={styles.rangeText}>{rangeLabel}</Text>
         <Text style={styles.dayCount}>
           {days.length} day{days.length === 1 ? '' : 's'}
@@ -132,7 +133,7 @@ export function BookingRequestCard({
         accessibilityRole="link"
         accessibilityLabel="Open job or project workspace"
       >
-        <ExternalLink size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ExternalLink size={16} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
         <Text style={styles.linkBtnText}>Open job / project</Text>
       </TouchableOpacity>
 
@@ -165,7 +166,7 @@ export function BookingRequestCard({
             style={[styles.declineBtn, replyBusy && styles.actionDisabled]}
           >
             {replyBusy ? (
-              <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
+              <ActivityIndicator color={color.text} size="small" />
             ) : (
               <Text style={styles.declineBtnText}>Decline</Text>
             )}
@@ -177,7 +178,7 @@ export function BookingRequestCard({
             style={[styles.acceptBtn, replyBusy && styles.actionDisabled]}
           >
             {replyBusy ? (
-              <ActivityIndicator color="#0a0a0a" size="small" />
+              <ActivityIndicator color={color.onAccent} size="small" />
             ) : (
               <Text style={styles.acceptBtnText}>Accept</Text>
             )}
@@ -191,153 +192,73 @@ export function BookingRequestCard({
 const styles = StyleSheet.create({
   card: {
     maxWidth: '92%',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    gap: 10,
+    borderRadius: radius.control,
+    padding: space.rowY,
+    gap: space.rowY,
+    backgroundColor: color.bubbleTheirs,
   },
-  cardMine: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#141414',
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  cardTheirs: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#121212',
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  cardHeader: { gap: 4 },
-  kicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1,
-    color: 'rgba(255,220,0,0.85)',
-    textTransform: 'uppercase',
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#fff',
-    lineHeight: 22,
-  },
-  rangeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  rangeText: {
-    flex: 1,
-    minWidth: 120,
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.72)',
-  },
-  dayCount: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.38)',
-  },
-  dateChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  cardMine: { alignSelf: 'flex-end' },
+  cardTheirs: { alignSelf: 'flex-start' },
+  cardHeader: { gap: space.gap },
+  kicker: typeScale.label,
+  title: typeScale.subScreenTitle,
+  rangeRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap, flexWrap: 'wrap' },
+  rangeText: { ...typeScale.rowMeta, color: color.text, flex: 1, minWidth: 120 },
+  dayCount: typeScale.caption,
+  dateChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  chipText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.65)',
-  },
-  noteBox: {
-    borderRadius: 10,
-    padding: 10,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    gap: 4,
-  },
-  noteLabel: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    color: 'rgba(255,255,255,0.35)',
-    textTransform: 'uppercase',
-  },
-  noteBody: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: 'rgba(255,255,255,0.88)',
-  },
+  chipText: { ...typeScale.caption, color: color.text },
+  noteBox: { borderRadius: radius.field, padding: space.rowY, backgroundColor: color.fieldFill, gap: space.gap },
+  noteLabel: typeScale.label,
+  noteBody: typeScale.body,
   linkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: space.gap,
     alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    minHeight: 44,
+    minHeight: size.touch,
   },
-  linkBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#FFDC00',
-  },
+  linkBtnText: { ...typeScale.pillButton, color: color.text },
   statusPill: {
     alignSelf: 'flex-start',
-    marginTop: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,220,0,0.1)',
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  statusPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,220,0,0.85)',
-  },
+  statusPillText: typeScale.caption,
   resolvedPill: {
     alignSelf: 'flex-start',
-    marginTop: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.gap,
+    borderRadius: radius.pill,
   },
-  resolvedAccepted: { backgroundColor: 'rgba(21,128,61,0.25)' },
-  resolvedDeclined: { backgroundColor: 'rgba(180,83,9,0.22)' },
-  resolvedText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.88)',
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
-  },
+  resolvedAccepted: { backgroundColor: color.goodFill },
+  resolvedDeclined: { backgroundColor: color.warnFill },
+  resolvedText: { ...typeScale.caption, color: color.text },
+  actions: { flexDirection: 'row', gap: space.gap },
   declineBtn: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
   },
-  declineBtnText: { fontSize: 14, fontWeight: '800', color: 'rgba(255,255,255,0.85)' },
+  declineBtnText: { ...typeScale.button, color: color.text },
   acceptBtn: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: '#FFDC00',
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
   },
-  acceptBtnText: { fontSize: 14, fontWeight: '800', color: '#0a0a0a' },
+  acceptBtnText: { ...typeScale.button, color: color.onAccent },
   actionDisabled: { opacity: 0.55 },
 })

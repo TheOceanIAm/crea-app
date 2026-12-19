@@ -10,7 +10,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import type { AvailabilityCalendarPayload } from '@/lib/availabilityCalendar'
 import { displayCellState, toISODateLocal } from '@/lib/availabilityCalendar'
 import type { CellState } from '@/lib/availabilityCalendar'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 import { buildMonthSlotMatrix } from '@/lib/calendarMonth'
 import { isIsoBookable } from '@/lib/availabilityBookingSelection'
 
@@ -201,11 +202,11 @@ export function AvailabilityMonthPreview({
       </View>
       <View style={styles.monthNav}>
         <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronLeft size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
         </TouchableOpacity>
         <Text style={styles.month}>{monthLabel}</Text>
         <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12} accessibilityLabel="Next month">
-          <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={18} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
         </TouchableOpacity>
       </View>
       {interactive ? (
@@ -313,10 +314,10 @@ export function AvailabilityMonthPreview({
       </View>
 
       <View style={styles.legend}>
-        <LegendDot color="rgba(34,197,94,0.85)" label="Available" />
-        <LegendDot color="rgba(239,68,68,0.85)" label="Busy" />
-        <LegendDot color="rgba(255,255,255,0.2)" label="Off" />
-        <LegendDot color="#FFDC00" label="Today" small />
+        <LegendDot color={color.good} label="Available" />
+        <LegendDot color={color.warn} label="Busy" />
+        <LegendDot color={color.textDisabled} label="Off" />
+        <LegendDot color={color.text} label="Today" small />
       </View>
       {interactive ? (
         <View style={styles.commitRow}>
@@ -351,123 +352,73 @@ function LegendDot({ color, label, small }: { color: string; label: string; smal
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 22 },
-  headRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  headHint: { flex: 1, fontSize: 11, color: 'rgba(255,255,255,0.32)', textAlign: 'right' },
-  monthNav: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  month: { fontSize: 14, fontWeight: '800', color: '#fff', flex: 1, textAlign: 'center' },
-  weekRow: { flexDirection: 'row', marginBottom: 4 },
+  wrap: { marginBottom: space.section, gap: space.rowY },
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.rowY },
+  title: typeScale.label,
+  headHint: { ...typeScale.caption, flex: 1, textAlign: 'right' },
+  monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  month: { ...typeScale.rowTitle, flex: 1, textAlign: 'center' },
+  weekRow: { flexDirection: 'row' },
   weekCell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  gridTouchLayer: { marginBottom: 0 },
-  weekLbl: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.28)',
-  },
-  dayWrap: {
-    width: '100%',
-    maxWidth: 44,
-    minHeight: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  gridTouchLayer: {},
+  weekLbl: typeScale.caption,
+  dayWrap: { width: '100%', maxWidth: 44, minHeight: 36, justifyContent: 'center', alignItems: 'center' },
   todayDot: {
     position: 'absolute',
     top: 0,
     right: 4,
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.text,
     zIndex: 2,
   },
   dayBox: {
     width: '100%',
     minHeight: 32,
     maxWidth: 44,
-    borderRadius: 6,
+    borderRadius: radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: color.fieldFill,
   },
-  dayAvail: { backgroundColor: 'rgba(34,197,94,0.18)', borderColor: 'rgba(34,197,94,0.45)' },
-  dayBooked: { backgroundColor: 'rgba(239,68,68,0.2)', borderColor: 'rgba(239,68,68,0.4)' },
-  dayOff: { backgroundColor: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.06)' },
-  daySelected: {
-    borderColor: '#FFDC00',
-    borderWidth: 2,
-  },
-  cellNum: { fontSize: 11, color: 'rgba(255,255,255,0.25)', fontWeight: '600' },
-  cellNumAvail: { color: 'rgba(134,239,172,0.95)' },
-  cellNumBooked: { color: 'rgba(252,165,165,0.95)' },
-  cellNumOff: { color: 'rgba(255,255,255,0.35)' },
-  legend: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 14,
-    alignItems: 'center',
-  },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
-  legendDotSmall: { width: 8, height: 8, borderRadius: 4 },
-  legendLbl: { fontSize: 10, color: 'rgba(255,255,255,0.38)', fontWeight: '600' },
-  selectModeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 10,
-  },
+  dayAvail: { backgroundColor: color.goodFill },
+  dayBooked: { backgroundColor: color.warnFill },
+  dayOff: { backgroundColor: 'transparent' },
+  daySelected: { borderColor: color.accent, borderWidth: 1.5 },
+  cellNum: { ...typeScale.pillButton, fontWeight: '500', color: color.textDisabled },
+  cellNumAvail: { color: color.text, fontWeight: '600' },
+  cellNumBooked: { color: color.warn },
+  cellNumOff: { color: color.textDisabled },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.rowY, alignItems: 'center' },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  legendDot: { width: 10, height: 10, borderRadius: radius.pill },
+  legendDotSmall: { width: 8, height: 8 },
+  legendLbl: typeScale.caption,
+  selectModeRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
   selectModeChip: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 999,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: '#111',
+    borderRadius: radius.pill,
+    paddingVertical: space.gap,
+    paddingHorizontal: space.rowY,
+    backgroundColor: color.fieldFill,
+    minHeight: 34,
+    justifyContent: 'center',
   },
-  selectModeChipOn: {
-    borderColor: '#FFDC00',
-    backgroundColor: 'rgba(255,220,0,0.12)',
-  },
-  selectModeText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  selectModeTextOn: { color: '#FFDC00' },
-  selectModeClear: { marginLeft: 'auto', paddingVertical: 6, paddingHorizontal: 10 },
-  selectModeClearText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.45)' },
-  commitRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  commitInfo: { flex: 1, fontSize: 11, color: 'rgba(255,255,255,0.4)' },
+  selectModeChipOn: { backgroundColor: color.selectedFill },
+  selectModeText: { ...typeScale.caption, color: color.textOnGlass },
+  selectModeTextOn: { color: color.text },
+  selectModeClear: { marginLeft: 'auto', minHeight: 44, justifyContent: 'center', paddingHorizontal: space.gap },
+  selectModeClearText: { ...typeScale.caption, color: color.text },
+  commitRow: { flexDirection: 'row', alignItems: 'center', gap: space.rowY },
+  commitInfo: { ...typeScale.caption, flex: 1 },
   commitBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: 44,
+    paddingHorizontal: space.rowY,
+    justifyContent: 'center',
   },
   commitBtnDim: { opacity: 0.45 },
-  commitBtnText: { fontSize: 11, fontWeight: '800', color: '#0a0a0a' },
-  notes: { marginTop: 10, fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 17 },
+  commitBtnText: { ...typeScale.pillButton, color: color.onAccent },
+  notes: typeScale.caption,
 })

@@ -6,12 +6,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  TextInput,
   Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { ChevronLeft } from 'lucide-react-native'
+import { Button } from '@/components/ui/Button'
+import { Field } from '@/components/ui/Field'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { supabase } from '@/lib/supabase'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { isFreelancerProfile, resolveAppRole } from '@/lib/profileRole'
@@ -20,11 +22,14 @@ import { freelancerHasInvoicing } from '@/lib/freelancerPlan'
 import { loadProToolsPlan } from '@/lib/proEntitlement'
 import { ACCOUNT_ROLE_COPY } from '@/lib/accountRoleCopy'
 import { loadInvoiceBookedFeeForJob } from '@/lib/invoiceBookedFee'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type CompanyOption = { id: string; name: string }
 
 export default function NewInvoiceScreen() {
   const router = useRouter()
+  const tabBarInset = useFloatingTabBarBottomInset()
   const params = useLocalSearchParams<{ jobId?: string }>()
   const jobIdParam = useMemo(() => {
     const j = params.jobId
@@ -254,49 +259,56 @@ export default function NewInvoiceScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <View style={styles.center}>
+          <ActivityIndicator color={color.text} size="large" />
+        </View>
+      </ScreenBackground>
     )
   }
 
   if (!allowed) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel}>Invoices</Text>
-        </TouchableOpacity>
-        <View style={styles.center}>
-          {needsProPlan ? (
-            <>
-              <Text style={styles.blockTitle}>Pro required</Text>
-              <Text style={styles.blockSub}>
-                Invoicing is included with Pro. Upgrade to create and send invoices from the app.
-              </Text>
-              <TouchableOpacity style={styles.upgradeBtn} onPress={() => router.push('/paywall')} activeOpacity={0.85}>
-                <Text style={styles.upgradeBtnText}>Upgrade to Pro</Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <Text style={styles.blockTitle}>{ACCOUNT_ROLE_COPY.invoiceHireOnlyTitle}</Text>
-              <Text style={styles.blockSub}>{ACCOUNT_ROLE_COPY.invoiceHireOnlyBody}</Text>
-            </>
-          )}
-        </View>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
+            <Text style={styles.backLabel}>Invoices</Text>
+          </TouchableOpacity>
+          <View style={styles.blocked}>
+            {needsProPlan ? (
+              <>
+                <Text style={styles.blockTitle}>Pro required</Text>
+                <Text style={styles.blockSub}>
+                  Invoicing is included with Pro. Upgrade to create and send invoices from the app.
+                </Text>
+                <Button label="Upgrade to Pro" onPress={() => router.push('/paywall')} />
+              </>
+            ) : (
+              <>
+                <Text style={styles.blockTitle}>{ACCOUNT_ROLE_COPY.invoiceHireOnlyTitle}</Text>
+                <Text style={styles.blockSub}>{ACCOUNT_ROLE_COPY.invoiceHireOnlyBody}</Text>
+              </>
+            )}
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   return (
+    <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-        <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
+        <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
         <Text style={styles.backLabel}>Invoices</Text>
       </TouchableOpacity>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + space.section }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.title}>New invoice</Text>
         <Text style={styles.sub}>
           {linkedJobId
@@ -311,176 +323,131 @@ export default function NewInvoiceScreen() {
         ) : (
           <View style={styles.card}>
             <Text style={styles.label}>Client (company)</Text>
-            {companies.map((c) => {
-              const sel = selectedCompany === c.id
-              return (
-                <TouchableOpacity
-                  key={c.id}
-                  style={[styles.chip, sel && styles.chipSelected]}
-                  onPress={() => setSelectedCompany(c.id)}
-                >
-                  <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{c.name}</Text>
-                </TouchableOpacity>
-              )
-            })}
+            <View style={styles.chips}>
+              {companies.map((c) => {
+                const sel = selectedCompany === c.id
+                return (
+                  <TouchableOpacity
+                    key={c.id}
+                    style={[styles.chip, sel && styles.chipSelected]}
+                    onPress={() => setSelectedCompany(c.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: sel }}
+                  >
+                    <Text style={styles.chipText}>{c.name}</Text>
+                  </TouchableOpacity>
+                )
+              })}
+            </View>
           </View>
         )}
 
-        <Text style={styles.label}>Project title (on invoice)</Text>
+        <Field
+          label="Project title"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. Spring campaign — director fee"
+        />
         {linkedJobId ? (
           <Text style={styles.hintInline}>
             Prefilled from the project / listing; edit if the client expects a different wording.
           </Text>
         ) : null}
-        <TextInput
-          style={styles.input}
-          value={title}
-          onChangeText={setTitle}
-          placeholder="e.g. Spring campaign — director fee"
-          placeholderTextColor="rgba(255,255,255,0.28)"
-        />
 
-        <Text style={styles.label}>Amount</Text>
         {bookedFeeHint ? <Text style={styles.bookedHint}>{bookedFeeHint}</Text> : null}
         <View style={styles.row2}>
-          <TextInput
-            style={[styles.input, styles.inputFlex]}
-            value={amount}
-            onChangeText={setAmount}
-            placeholder="0.00"
-            placeholderTextColor="rgba(255,255,255,0.28)"
-            keyboardType="decimal-pad"
-          />
-          <TextInput
-            style={[styles.input, styles.curInput]}
-            value={currency}
-            onChangeText={setCurrency}
-            placeholder="EUR"
-            placeholderTextColor="rgba(255,255,255,0.28)"
-            autoCapitalize="characters"
-          />
+          <View style={styles.inputFlex}>
+            <Field
+              flush
+              label="Amount"
+              value={amount}
+              onChangeText={setAmount}
+              placeholder="0.00"
+              keyboardType="decimal-pad"
+            />
+          </View>
+          <View style={styles.curInput}>
+            <Field
+              flush
+              label="Currency"
+              value={currency}
+              onChangeText={setCurrency}
+              placeholder="EUR"
+              autoCapitalize="characters"
+            />
+          </View>
         </View>
 
-        <Text style={styles.label}>Due date (YYYY-MM-DD)</Text>
-        <TextInput
-          style={styles.input}
+        <Field
+          label="Due date (YYYY-MM-DD)"
           value={dueDate}
           onChangeText={setDueDate}
           placeholder="2026-04-30"
-          placeholderTextColor="rgba(255,255,255,0.28)"
         />
 
-        <Text style={styles.label}>Invoice no. (optional)</Text>
-        <TextInput
-          style={styles.input}
+        <Field
+          label="Invoice no. (optional)"
           value={invoiceNumber}
           onChangeText={setInvoiceNumber}
           placeholder="INV-2026-001"
-          placeholderTextColor="rgba(255,255,255,0.28)"
         />
 
-        <Text style={styles.label}>Description (optional)</Text>
-        <TextInput
-          style={[styles.input, styles.bio]}
+        <Field
+          label="Description (optional)"
           value={description}
           onChangeText={setDescription}
           multiline
-          textAlignVertical="top"
           placeholder="Line items, VAT note, PO number…"
-          placeholderTextColor="rgba(255,255,255,0.28)"
         />
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, (saving || !selectedCompany || companies.length === 0) && styles.dim]}
+        <Button
+          label={saving ? 'Saving…' : 'Create invoice'}
           onPress={onSave}
           disabled={saving || !selectedCompany || companies.length === 0}
-        >
-          {saving ? (
-            <ActivityIndicator color="#0a0a0a" />
-          ) : (
-            <Text style={styles.primaryBtnText}>Create invoice</Text>
-          )}
-        </TouchableOpacity>
+          style={styles.saveBtn}
+        />
       </ScrollView>
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0a0a0a' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 12, alignSelf: 'flex-start' },
-  backLabel: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: '900', color: '#fff', marginBottom: 8 },
-  sub: { fontSize: 13, color: 'rgba(255,255,255,0.35)', marginBottom: 20, lineHeight: 18 },
-  warn: { fontSize: 14, color: 'rgba(255,220,0,0.75)', lineHeight: 20, marginBottom: 16 },
-  card: { marginBottom: 20 },
-  label: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 1.2,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-  },
-  bookedHint: {
-    fontSize: 12,
-    color: 'rgba(255,220,0,0.85)',
-    marginTop: -4,
-    marginBottom: 10,
-    lineHeight: 17,
-  },
-  hintInline: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.28)',
-    marginTop: -4,
-    marginBottom: 10,
-    lineHeight: 17,
-  },
-  chip: {
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 8,
-    backgroundColor: '#111',
-  },
-  chipSelected: { borderColor: 'rgba(255,220,0,0.5)', backgroundColor: 'rgba(255,220,0,0.08)' },
-  chipText: { color: 'rgba(255,255,255,0.75)', fontWeight: '600' },
-  chipTextSelected: { color: '#FFDC00' },
-  input: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    color: '#fff',
-    fontSize: 15,
-    marginBottom: 16,
-  },
-  row2: { flexDirection: 'row', gap: 10, marginBottom: 0 },
-  inputFlex: { flex: 1 },
-  curInput: { width: 88 },
-  bio: { minHeight: 100 },
-  primaryBtn: {
-    backgroundColor: '#FFDC00',
-    borderRadius: 14,
-    paddingVertical: 16,
+  safe: { flex: 1, backgroundColor: 'transparent' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.screenX },
+  blocked: { flex: 1, justifyContent: 'center', paddingHorizontal: space.screenX, gap: space.group },
+  backBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    gap: 2,
+    minHeight: size.touch,
+    paddingHorizontal: space.group,
+    alignSelf: 'flex-start',
   },
-  primaryBtnText: { fontSize: 16, fontWeight: '800', color: '#0a0a0a' },
-  dim: { opacity: 0.5 },
-  blockTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 8 },
-  blockSub: { fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  upgradeBtn: {
-    marginTop: 20,
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+  backLabel: { ...typeScale.button, color: color.text },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: space.screenX },
+  title: { ...typeScale.subScreenTitle },
+  sub: { ...typeScale.caption, marginTop: space.gap },
+  warn: { ...typeScale.caption, color: color.warn, marginTop: space.section },
+  card: { gap: space.group, marginTop: space.section },
+  label: { ...typeScale.label },
+  bookedHint: { ...typeScale.caption, marginTop: space.gap },
+  hintInline: { ...typeScale.caption, marginTop: space.gap },
+  chips: { gap: space.gap },
+  chip: {
+    minHeight: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
   },
-  upgradeBtnText: { fontSize: 14, fontWeight: '800', color: '#0a0a0a' },
+  chipSelected: { backgroundColor: color.selectedFill },
+  chipText: { ...typeScale.body },
+  row2: { flexDirection: 'row', alignItems: 'flex-start', gap: space.group, marginTop: space.section },
+  inputFlex: { flex: 1 },
+  curInput: { width: 110 },
+  saveBtn: { marginTop: space.section },
+  blockTitle: { ...typeScale.subScreenTitle },
+  blockSub: { ...typeScale.caption },
 })

@@ -1,6 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { CREA_WORDMARK_PATH, CREA_WORDMARK_VIEWBOX } from '@/lib/creaWordmark'
+import { color as themeColor } from '@/lib/theme'
 
 const VIEWBOX_WIDTH = 4132
 const VIEWBOX_HEIGHT = 810
@@ -12,7 +13,7 @@ type Props = {
 }
 
 /** Climate Crisis CREA outlines. Same path as the website wordmark. */
-export function CreaWordmark({ width = 248, color = '#FFDC00', style }: Props) {
+export function CreaWordmark({ width = 248, color = themeColor.text, style }: Props) {
   const height = width * (VIEWBOX_HEIGHT / VIEWBOX_WIDTH)
   return (
     <View

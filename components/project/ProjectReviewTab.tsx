@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Linking } from 'react-native'
+import { Button } from '@/components/ui/Button'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { SectionLabel } from '@/components/ui/SectionLabel'
+import { Segmented } from '@/components/ui/Segmented'
 import { supabase } from '@/lib/supabase'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { detectReviewLinkKind, reviewLinkOpenLabel } from '@/lib/reviewLinkKind'
 import { fetchWorkspaceMilestones, type WorkspaceMilestoneUi } from '@/lib/workspaceMilestones'
@@ -30,6 +35,7 @@ export function ProjectReviewTab({ projectId, jobId, frameIoUrl, picdropUrl, can
   const [savingFrame, setSavingFrame] = useState(false)
   const [savingPic, setSavingPic] = useState(false)
   const [milestones, setMilestones] = useState<WorkspaceMilestoneUi[]>([])
+  const [provider, setProvider] = useState<'frame' | 'pic'>('frame')
 
   useEffect(() => {
     setFrameDraft(frameIoUrl ?? '')
@@ -115,183 +121,96 @@ export function ProjectReviewTab({ projectId, jobId, frameIoUrl, picdropUrl, can
     Alert.alert('Saved', 'PicDrop link updated for the crew.')
   }
 
+  const frame = provider === 'frame'
+  const savedUrl = frame ? frameIoUrl : picdropUrl
+  const draft = frame ? frameDraft : picDraft
+  const milestoneRows = frame ? frameioMilestones : picdropMilestones
+  const brand = frame ? 'Frame.io' : 'PicDrop'
+
   return (
     <View style={styles.wrap}>
-      <Text style={styles.lead}>
-        Central place for review and delivery links. Company or lead can edit; everyone on the project can open them in
-        the browser.
-      </Text>
-
-      <View style={styles.card}>
-        <Text style={styles.brand}>Frame.io</Text>
-        <Text style={styles.hint}>Comments, versions, and approvals in Frame.io (or paste any review URL).</Text>
-        {canEdit ? (
-          <>
-            <Text style={styles.label}>Link</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="https://app.frame.io/…"
-              placeholderTextColor="rgba(255,255,255,0.25)"
-              value={frameDraft}
-              onChangeText={setFrameDraft}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <TouchableOpacity style={[styles.primary, savingFrame && styles.dim]} onPress={saveFrame} disabled={savingFrame}>
-              <Text style={styles.primaryText}>{savingFrame ? 'Saving…' : 'Save Frame.io link'}</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <Text style={styles.readonly}>
-            {frameIoUrl?.trim()
-              ? 'A link is set. Tap below to open.'
-              : 'No Frame.io link yet. The client or lead can add one.'}
+      <Segmented
+        options={[
+          { value: 'frame', label: 'Frame.io' },
+          { value: 'pic', label: 'PicDrop' },
+        ]}
+        value={provider}
+        onChange={(value) => setProvider(value === 'pic' ? 'pic' : 'frame')}
+      />
+      <Text style={styles.lead}>Company or lead can edit. Everyone else can open the link.</Text>
+      {savedUrl?.trim() ? (
+        <GlassCard>
+          <Text style={styles.kicker}>{brand}</Text>
+          <Text style={styles.hero} numberOfLines={2}>
+            {savedUrl.trim()}
           </Text>
-        )}
-        <TouchableOpacity style={styles.secondary} onPress={() => openUrl(frameIoUrl, canEdit, frameDraft)}>
-          <Text style={styles.secondaryText}>Open Frame.io</Text>
-        </TouchableOpacity>
-        {frameioMilestones.length > 0 ? (
-          <View style={styles.milestoneBlock}>
-            <Text style={styles.milestoneLabel}>From milestones</Text>
-            {frameioMilestones.map((m) => (
-              <TouchableOpacity
-                key={m.id}
-                style={styles.milestoneRow}
-                onPress={() => openUrl(m.frameioUrl, false, '')}
-              >
+          <Button label={`Open ${brand}`} onPress={() => openUrl(savedUrl, canEdit, draft)} />
+        </GlassCard>
+      ) : null}
+      {milestoneRows.length > 0 ? (
+        <View>
+          <SectionLabel label={`${brand} links`} />
+          {milestoneRows.map((m) => (
+            <TouchableOpacity key={m.id} style={styles.milestoneRow} onPress={() => openUrl(m.frameioUrl, false, '')}>
+              <View style={styles.milestoneCopy}>
                 <Text style={styles.milestoneTitle}>{m.title}</Text>
-                <Text style={styles.milestoneOpen}>
-                  {reviewLinkOpenLabel(detectReviewLinkKind(m.frameioUrl))}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.brand}>PicDrop</Text>
-        <Text style={styles.hint}>Galleries and file delivery via PicDrop (or compatible link).</Text>
-        {canEdit ? (
-          <>
-            <Text style={styles.label}>Link</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="https://…"
-              placeholderTextColor="rgba(255,255,255,0.25)"
-              value={picDraft}
-              onChangeText={setPicDraft}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <TouchableOpacity style={[styles.primary, savingPic && styles.dim]} onPress={savePic} disabled={savingPic}>
-              <Text style={styles.primaryText}>{savingPic ? 'Saving…' : 'Save PicDrop link'}</Text>
+                <Text style={styles.milestoneOpen}>{reviewLinkOpenLabel(detectReviewLinkKind(m.frameioUrl))}</Text>
+              </View>
             </TouchableOpacity>
-          </>
-        ) : (
-          <Text style={styles.readonly}>
-            {picdropUrl?.trim()
-              ? 'A link is set. Tap below to open.'
-              : 'No PicDrop link yet. The client or lead can add one.'}
-          </Text>
-        )}
-        <TouchableOpacity style={styles.secondary} onPress={() => openUrl(picdropUrl, canEdit, picDraft)}>
-          <Text style={styles.secondaryText}>Open PicDrop</Text>
-        </TouchableOpacity>
-        {picdropMilestones.length > 0 ? (
-          <View style={styles.milestoneBlock}>
-            <Text style={styles.milestoneLabel}>From milestones</Text>
-            {picdropMilestones.map((m) => (
-              <TouchableOpacity
-                key={m.id}
-                style={styles.milestoneRow}
-                onPress={() => openUrl(m.frameioUrl, false, '')}
-              >
-                <Text style={styles.milestoneTitle}>{m.title}</Text>
-                <Text style={styles.milestoneOpen}>
-                  {reviewLinkOpenLabel(detectReviewLinkKind(m.frameioUrl))}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : null}
-      </View>
+          ))}
+        </View>
+      ) : null}
+      {canEdit ? (
+        <>
+          <Text style={styles.label}>Review link</Text>
+          <TextInput
+            style={styles.input}
+            placeholder={frame ? 'https://app.frame.io/' : 'https://'}
+            placeholderTextColor={color.textMuted}
+            value={draft}
+            onChangeText={frame ? setFrameDraft : setPicDraft}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <Button
+            label={frame ? (savingFrame ? 'Saving…' : 'Save Frame.io link') : savingPic ? 'Saving…' : 'Save PicDrop link'}
+            variant="secondary"
+            onPress={frame ? saveFrame : savePic}
+            disabled={frame ? savingFrame : savingPic}
+          />
+        </>
+      ) : (
+        <Text style={styles.readonly}>
+          {savedUrl?.trim() ? 'A link is set. Open it above.' : `No ${brand} link yet. The client or lead can add one.`}
+        </Text>
+      )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingBottom: 24 },
-  lead: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 20 },
-  card: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    padding: 16,
-    marginBottom: 16,
-  },
-  brand: { fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.38)', lineHeight: 17, marginBottom: 14 },
-  label: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
+  wrap: { paddingBottom: 24, gap: space.section },
+  lead: { ...typeScale.caption },
+  kicker: { ...typeScale.caption, color: color.textOnGlass },
+  hero: { ...typeScale.hero },
+  label: { ...typeScale.label },
   input: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
-    marginBottom: 12,
+    ...typeScale.body,
+    minHeight: size.field,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    color: color.text,
   },
-  primary: {
-    backgroundColor: '#FFDC00',
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  primaryText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
-  secondary: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  secondaryText: { color: '#FFDC00', fontWeight: '700', fontSize: 14 },
-  readonly: { fontSize: 14, color: 'rgba(255,255,255,0.55)', marginBottom: 12, lineHeight: 20 },
-  dim: { opacity: 0.6 },
-  milestoneBlock: {
-    marginTop: 14,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    gap: 8,
-  },
-  milestoneLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
+  readonly: { ...typeScale.body, color: color.textOnGlass },
   milestoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingVertical: 8,
+    minHeight: size.touch,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+    paddingVertical: space.rowY,
   },
-  milestoneTitle: { flex: 1, fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
-  milestoneOpen: { fontSize: 12, fontWeight: '700', color: '#FFDC00' },
+  milestoneCopy: { gap: 3 },
+  milestoneTitle: { ...typeScale.rowTitle },
+  milestoneOpen: { ...typeScale.rowMeta },
 })

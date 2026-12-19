@@ -5,24 +5,28 @@ import {
   ScrollView,
   StyleSheet,
   ActivityIndicator,
-  TouchableOpacity,
+  Pressable,
   Platform,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { ChevronLeft, Share2 } from 'lucide-react-native'
+import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { color, size, space, type as typeScale } from '@/lib/theme'
 import { CeoPublicProfileView } from '@/components/CeoPublicProfileView'
 import { FreelancerPublicProfileContent } from '@/components/profile/FreelancerPublicProfileContent'
 import { supabase } from '@/lib/supabase'
 import { loadPublicProfile } from '@/lib/loadPublicProfile'
 import { firstRouteParam } from '@/lib/routeParams'
-import { ICON_STROKE } from '@/lib/iconTheme'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
 import { isCeoProfile, isFreelancerProfile } from '@/lib/profileRole'
 import { parsePublicProfileWidgets } from '@/lib/publicProfileWidgets'
 import type { PublicProfileWidgets } from '@/lib/publicProfileWidgets'
 import { loadLiveCeoWidgets } from '@/lib/ceoLiveWidgets'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
+import { FloatingTabBarOverlay } from '@/components/FloatingTabBarOverlay'
+import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 
 function strTrim(v: string | null | undefined): string {
   if (v == null) return ''
@@ -34,6 +38,7 @@ export default function PublicProfileShareScreen() {
   const params = useLocalSearchParams<{ userId: string | string[] }>()
   const userId = useMemo(() => firstRouteParam(params.userId), [params.userId])
   const { contentMaxWidth, horizontalPadding, isTablet } = useResponsiveLayout('wide')
+  const tabBarInset = useFloatingTabBarBottomInset()
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState<FreelancerPublicProfilePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -97,33 +102,39 @@ export default function PublicProfileShareScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#FFDC00" size="large" />
-      </View>
+      <ScreenBackground glow>
+        <View style={styles.center}>
+          <ActivityIndicator color={color.text} size="large" />
+        </View>
+      </ScreenBackground>
     )
   }
 
   if (error) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.scrollPad}>
-          <Text style={styles.brand}>Crea</Text>
-          <Text style={styles.title}>Couldn’t load this profile</Text>
-          <Text style={styles.body}>This profile isn’t available right now. Try again in a moment.</Text>
-        </ScrollView>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <ScrollView contentContainerStyle={styles.scrollPad}>
+            <Text style={styles.brand}>Crea</Text>
+            <Text style={styles.title}>Couldn’t load this profile</Text>
+            <Text style={styles.body}>This profile isn’t available right now. Try again in a moment.</Text>
+          </ScrollView>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
   if (!profile) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.scrollPad}>
-          <Text style={styles.brand}>Crea</Text>
-          <Text style={styles.title}>Profile not found</Text>
-          <Text style={styles.body}>This user may not exist or the link is invalid.</Text>
-        </ScrollView>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <ScrollView contentContainerStyle={styles.scrollPad}>
+            <Text style={styles.brand}>Crea</Text>
+            <Text style={styles.title}>Profile not found</Text>
+            <Text style={styles.body}>This user may not exist or the link is invalid.</Text>
+          </ScrollView>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -132,20 +143,22 @@ export default function PublicProfileShareScreen() {
 
   if (ceo) {
     return (
-      <SafeAreaView style={styles.ceoSafe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.ceoScrollPad} showsVerticalScrollIndicator={false}>
-          <Text style={styles.ceoBrand}>Crea</Text>
-          <Text style={styles.ceoKicker}>Public CEO profile</Text>
-          <CeoPublicProfileView
-            name={name}
-            headline={profile.headline}
-            location={profile.location}
-            bio={profile.bio}
-            avatarUrl={avatarUri}
-            widgets={widgets}
-          />
-        </ScrollView>
-      </SafeAreaView>
+      <ScreenBackground glow>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <ScrollView contentContainerStyle={styles.ceoScrollPad} showsVerticalScrollIndicator={false}>
+            <Text style={styles.brand}>Crea</Text>
+            <Text style={styles.kicker}>Public CEO profile</Text>
+            <CeoPublicProfileView
+              name={name}
+              headline={profile.headline}
+              location={profile.location}
+              bio={profile.bio}
+              avatarUrl={avatarUri}
+              widgets={widgets}
+            />
+          </ScrollView>
+        </SafeAreaView>
+      </ScreenBackground>
     )
   }
 
@@ -153,33 +166,39 @@ export default function PublicProfileShareScreen() {
   const topBarStyle = [
     styles.topBar,
     contentMaxWidth != null ? { maxWidth: contentMaxWidth, alignSelf: 'center' as const, width: '100%' as const } : null,
-    isTablet ? { paddingHorizontal: horizontalPadding, paddingBottom: 32 } : null,
+    isTablet ? { paddingHorizontal: horizontalPadding } : null,
   ]
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <ScreenBackground glow>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         style={styles.pageScroll}
-        contentContainerStyle={styles.pageScrollContent}
+        contentContainerStyle={[styles.pageScrollContent, { paddingBottom: tabBarInset + space.section }]}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
         showsVerticalScrollIndicator={Platform.OS !== 'web'}
       >
         <View style={topBarStyle}>
-          <TouchableOpacity style={styles.topBarSide} onPress={() => router.back()} hitSlop={12}>
-            <ChevronLeft size={22} color="#fff" strokeWidth={ICON_STROKE} />
-          </TouchableOpacity>
+          <Pressable
+            style={styles.topBarSide}
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+          </Pressable>
           <Text style={styles.topBarTitle} numberOfLines={1}>
             {name}
           </Text>
-          <TouchableOpacity
-            style={[styles.topBarSide, styles.topBarSideRight]}
+          <Pressable
+            style={styles.topBarSide}
             onPress={() => setShareOpen(true)}
-            hitSlop={12}
+            accessibilityRole="button"
             accessibilityLabel="Share profile"
           >
-            <Share2 size={22} color="#fff" strokeWidth={ICON_STROKE} />
-          </TouchableOpacity>
+            <Share2 size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
+          </Pressable>
         </View>
 
         <FreelancerPublicProfileContent
@@ -192,54 +211,38 @@ export default function PublicProfileShareScreen() {
           scrollMode="none"
         />
       </ScrollView>
+      <FloatingTabBarOverlay />
     </SafeAreaView>
+    </ScreenBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#000000' },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   pageScroll: { flex: 1 },
-  pageScrollContent: { flexGrow: 1, paddingBottom: 24 },
-  ceoSafe: { flex: 1, backgroundColor: '#000000' },
-  center: { flex: 1, backgroundColor: '#0a0a0a', justifyContent: 'center', alignItems: 'center' },
+  pageScrollContent: { flexGrow: 1, paddingBottom: space.section },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
+    paddingHorizontal: space.screenX,
+    minHeight: size.touch,
     width: '100%',
+    gap: space.gap,
   },
-  topBarSide: { width: 40, alignItems: 'flex-start', justifyContent: 'center' },
-  topBarSideRight: { alignItems: 'flex-end' },
-  topBarTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    paddingHorizontal: 8,
-  },
-  scrollPad: { paddingHorizontal: 24, paddingBottom: 40, width: '100%' },
+  topBarSide: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  topBarTitle: { ...typeScale.subScreenTitle, flex: 1, textAlign: 'center' },
+  scrollPad: { paddingHorizontal: space.screenX, paddingBottom: space.section, width: '100%', gap: space.rowY },
   ceoScrollPad: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
     maxWidth: 420,
     alignSelf: 'center',
     width: '100%',
+    gap: space.rowY,
   },
-  ceoBrand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1, marginBottom: 10 },
-  ceoKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 2,
-    marginBottom: 24,
-    textTransform: 'uppercase',
-  },
-  brand: { fontSize: 22, fontWeight: '900', color: '#FFDC00', letterSpacing: 1, marginBottom: 16 },
-  title: { fontSize: 22, fontWeight: '800', color: '#ffffff', marginBottom: 12 },
-  body: { fontSize: 15, color: 'rgba(255,255,255,0.7)', lineHeight: 22, marginBottom: 12 },
-  muted: { fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  mono: { fontFamily: 'monospace', fontSize: 13, color: '#FFDC00' },
+  brand: typeScale.subScreenTitle,
+  kicker: typeScale.label,
+  title: typeScale.subScreenTitle,
+  body: { ...typeScale.body, color: color.textMuted },
 })

@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { isImageCropFailure, requestImageCrop } from '@/lib/imageCropSession'
 import { supabase } from '@/lib/supabase'
+import { color, radius, space, type as typeScale } from '@/lib/theme'
 
 type ShotPhoto = { id: string; uri: string; path: string }
 
@@ -212,9 +213,9 @@ export function ShotPhotos({
         {readOnly ? null : (
           <TouchableOpacity style={styles.add} onPress={() => void addPhotos()} activeOpacity={0.85} disabled={saving}>
             {saving ? (
-              <ActivityIndicator color="#FFDC00" />
+              <ActivityIndicator color={color.text} />
             ) : (
-              <Plus size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
+              <Plus size={18} color={color.text} strokeWidth={ICON_STROKE} />
             )}
           </TouchableOpacity>
         )}
@@ -228,7 +229,7 @@ export function ShotPhotos({
             hitSlop={10}
             accessibilityLabel="Close"
           >
-            <X size={22} color="#fff" strokeWidth={ICON_STROKE} />
+            <X size={22} color={color.text} strokeWidth={ICON_STROKE} />
           </TouchableOpacity>
 
           <View style={styles.stage}>
@@ -279,36 +280,34 @@ export function ShotPhotos({
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 12 },
+  wrap: { marginTop: space.group },
   label: {
-    color: 'rgba(255,255,255,0.38)',
-    fontSize: 10,
+    color: color.textOnGlass,
+    ...typeScale.caption,
     fontWeight: '800',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
     marginBottom: 8,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: {
     width: 56,
     height: 56,
-    borderRadius: 12,
-    backgroundColor: '#1a1a1a',
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
   },
   add: {
     width: 56,
     height: 56,
-    borderRadius: 12,
+    borderRadius: radius.field,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(255,220,0,0.55)',
+    borderColor: color.line,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,220,0,0.06)',
+    backgroundColor: color.fieldFill,
   },
   backdrop: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: color.ground,
   },
   stage: {
     flex: 1,
@@ -325,14 +324,14 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: color.fieldFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   footer: { alignItems: 'center', gap: 10, paddingTop: 8 },
-  counter: { color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '700' },
+  counter: { ...typeScale.rowMeta, fontWeight: '700' },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' },
-  dotActive: { width: 18, backgroundColor: '#FFDC00' },
-  remove: { color: 'rgba(255,255,255,0.45)', fontSize: 13, fontWeight: '700' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.fieldFill },
+  dotActive: { width: 18, backgroundColor: color.fieldFill },
+  remove: { ...typeScale.rowMeta, fontWeight: '700' },
 })

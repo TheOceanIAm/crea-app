@@ -1,4 +1,3 @@
-import Constants from 'expo-constants'
 import { NativeModules, Platform } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import {
@@ -68,10 +67,6 @@ export function getDeviceRegionCode(): string | null {
 export function getRevenueCatPreferredLocale(): string {
   if (getDeviceRegionCode() === 'DE') return 'de-DE'
   return getDeviceLocaleTag()
-}
-
-function isTestFlightBuild(): boolean {
-  return Constants.executionEnvironment === 'storeClient'
 }
 
 const EU_REGIONS = new Set([
@@ -162,10 +157,12 @@ export function formatPackagePrice(pkg: PurchasesPackage, cadence: 'monthly' | '
 }
 
 /**
- * TestFlight/Sandbox often returns USD from StoreKit while the payment sheet uses the real storefront (EUR in DE).
- * Sandbox tester country ≠ iPhone region — TestFlight builds use catalog EUR when StoreKit still reports USD.
+ * Dev builds only. The simulator often returns USD while the device region expects EUR,
+ * so the catalog amount is shown instead. Release builds, including TestFlight, keep the store string.
  */
 export function shouldUseCatalogPriceFallback(product: StorePriceProduct): boolean {
+  if (!__DEV__) return false
+
   const actual = (product.currencyCode || '').toUpperCase()
   if (actual !== 'USD') return false
 
@@ -173,8 +170,6 @@ export function shouldUseCatalogPriceFallback(product: StorePriceProduct): boole
 
   const region = getDeviceRegionCode()
   if (region && EU_REGIONS.has(region)) return true
-
-  if (isTestFlightBuild()) return true
 
   return false
 }
@@ -246,16 +241,14 @@ export function formatMonthlyYearlyPriceLine(
   }
 }
 
-/** Hint when StoreKit currency does not match device region (common in TestFlight/Sandbox). */
+/** Dev-only note when the catalog amount replaces a USD store price. */
 export function storeCurrencyRegionHint(
   productCurrency: string,
   opts?: { usesCatalogFallback?: boolean }
 ): string | null {
+  if (!__DEV__) return null
   if (opts?.usesCatalogFallback) {
-    if (getDeviceRegionCode() === 'DE') {
-      return 'In TestFlight zeigt die App manchmal USD; beim Bezahlen gilt der Preis aus dem Apple-Dialog (z. B. 8,99 € in Deutschland).'
-    }
-    return 'TestFlight often shows USD in the app; the Apple payment sheet shows your real price (e.g. €8.99 in Germany).'
+    return 'Dev build: catalog price shown. The store returned USD.'
   }
   const expected = expectedCurrencyForDeviceLocale()
   const actual = (productCurrency || '').toUpperCase()

@@ -8,9 +8,6 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
-  Modal,
-  Pressable,
-  FlatList,
   AppState,
 } from 'react-native'
 import * as Print from 'expo-print'
@@ -23,13 +20,15 @@ import {
   Clock,
   MapPin,
   Pencil,
-  Plus,
   Trash2,
   Users,
 } from 'lucide-react-native'
+import { Dropdown } from '@/components/ui/Dropdown'
 import { KeyboardFormModal } from '@/components/KeyboardFormModal'
 import { supabase } from '@/lib/supabase'
-import { formatShootDayOptionLabel, listProductionWindowYmd } from '@/lib/projectProductionWindow'
+import { formatShootDayOptionLabel, listProductionWindowYmd, parseLocalYmd } from '@/lib/projectProductionWindow'
+import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { ProductionSunPlannerSection } from '@/components/project/ProductionSunPlannerSection'
 import { ProductionEquipmentSection, ProductionTasksSection } from '@/components/project/ProductionManualLists'
@@ -40,6 +39,10 @@ import { ShotPhotos } from '@/components/project/ShotPhotos'
 import type { ProductionEquipmentItem, ProductionTask } from '@/lib/productionLists'
 import { OfflinePackBanner } from '@/components/project/OfflinePackBanner'
 import { OfflinePackCard } from '@/components/project/OfflinePackCard'
+import { CardHero } from '@/components/ui/CardHero'
+import { GlassCard } from '@/components/ui/GlassCard'
+import { IndexRow } from '@/components/ui/IndexRow'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import {
   OFFLINE_READ_ONLY_MESSAGE,
   OFFLINE_READ_ONLY_TITLE,
@@ -79,6 +82,12 @@ import {
   EMPTY_CALL_SHEET_DEPARTMENTS,
   EMPTY_CALL_SHEET_PLACES,
 } from '@/lib/callSheet'
+
+function formatShotlistDayLabel(ymd: string): string {
+  const d = parseLocalYmd(ymd)
+  if (!d) return ymd
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
 
 type ShotStatus = 'open' | 'rolling' | 'done' | 'pick'
 
@@ -169,7 +178,7 @@ function CrewCallCard({
           <View style={styles.csNameRow}>
             {mine ? (
               <View style={styles.csYouPill}>
-                <Text style={styles.csYouPillText}>YOU</Text>
+                <Text style={styles.csYouPillText}>You</Text>
               </View>
             ) : null}
             <Text style={styles.csName}>
@@ -188,7 +197,7 @@ function CrewCallCard({
         </View>
         <ChevronDown
           size={18}
-          color="rgba(255,255,255,0.4)"
+          color={color.textOnGlass}
           strokeWidth={ICON_STROKE}
           style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
         />
@@ -196,13 +205,13 @@ function CrewCallCard({
       {open ? (
         <>
           <View style={styles.csFieldRow}>
-            <Clock size={14} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+            <Clock size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <View style={styles.csFieldGrow}>
               <Text style={styles.csFieldLabel}>Call time</Text>
               <TextInput
                 style={styles.csInputBlock}
                 placeholder={callPlaceholder}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={callVal}
                 editable={editable}
                 onChangeText={onCallChange}
@@ -210,13 +219,13 @@ function CrewCallCard({
             </View>
           </View>
           <View style={[styles.csFieldRow, { marginBottom: 0 }]}>
-            <MapPin size={14} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+            <MapPin size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <View style={styles.csFieldGrow}>
               <Text style={styles.csFieldLabel}>Location / set</Text>
               <TextInput
                 style={[styles.csInputBlock, styles.csInputBlockTall]}
                 placeholder={locPlaceholder}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={locVal}
                 editable={editable}
                 multiline
@@ -248,6 +257,23 @@ const STATUS_LABEL: Record<ShotStatus, string> = {
   done: 'Done',
   pick: 'Pick',
 }
+
+function shortShootDay(ymd: string): string {
+  const d = new Date(`${ymd}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return ymd
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+function dayChipParts(ymd: string): { weekday: string; day: string } {
+  const d = new Date(`${ymd}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return { weekday: '', day: ymd }
+  return {
+    weekday: d.toLocaleDateString(undefined, { weekday: 'short' }),
+    day: String(d.getDate()),
+  }
+}
+
+const HUB_ORDER: ProductionSectionId[] = ['call_sheet', 'shotlist', 'sun', 'tasks', 'equipment']
 
 function todayLocalISODate(): string {
   const t = new Date()
@@ -312,17 +338,12 @@ function normalizeShotRow(raw: Record<string, unknown>): ProductionShot {
   }
 }
 
-const statusStyle = (s: ShotStatus) =>
-  s === 'open'
-    ? styles.st_open
-    : s === 'rolling'
-      ? styles.st_rolling
-      : s === 'done'
-        ? styles.st_done
-        : styles.st_pick
-
-const statusTextStyle = (s: ShotStatus) =>
-  s === 'open' || s === 'rolling' ? styles.statusTxtLight : styles.statusTxtDark
+function statusDotColor(s: ShotStatus): string | null {
+  if (s === 'done') return color.good
+  if (s === 'pick') return color.pick
+  if (s === 'rolling') return color.textOnGlass
+  return null
+}
 
 type Props = {
   projectId: string
@@ -400,7 +421,6 @@ export function ProductionTab({
       : todayLocalISODate()
   const [shootDay, setShootDay] = useState(bootDay)
   const [dayInput, setDayInput] = useState(bootDay)
-  const [dayPickerOpen, setDayPickerOpen] = useState(false)
   const [windowStart, setWindowStart] = useState(productionWindowStart?.trim().slice(0, 10) ?? '')
   const [windowEnd, setWindowEnd] = useState(productionWindowEnd?.trim().slice(0, 10) ?? '')
 
@@ -1216,8 +1236,88 @@ export function ProductionTab({
   const activeMeta = openFeature ? PRODUCTION_SECTIONS.find((s) => s.id === openFeature) : null
 
   if (openFeature === null) {
+    const dayIndex = productionDays.indexOf(shootDay)
+    const dayNumber = dayIndex >= 0 ? dayIndex + 1 : null
+    const dayCount = productionDays.length || null
+    const dayLabel = callSheetDayLabel(dayNumber, dayCount)
+    const hubKicker = [dayLabel ? `Shoot day ${dayLabel.replace(/^Day /, '')}` : null, shortShootDay(shootDay)]
+      .filter(Boolean)
+      .join(' · ')
+    const generalCall = dayTimesDraft.general_call.trim()
+    const hubLocation = [locationsDraft[0]?.name, placesDraft.basecamp, projectLocation]
+      .map((value) => value?.trim())
+      .find(Boolean)
+    const hubSections = HUB_ORDER.map((id) => PRODUCTION_SECTIONS.find((section) => section.id === id)).filter(
+      (section): section is (typeof PRODUCTION_SECTIONS)[number] => Boolean(section)
+    )
+    const hubDetail = (id: ProductionSectionId): string | undefined => {
+      if (id === 'call_sheet' && scenesDraft.length > 0) {
+        return scenesDraft.length === 1 ? '1 scene' : `${scenesDraft.length} scenes`
+      }
+      if (id === 'shotlist' && shots.length > 0) {
+        const done = shots.filter((shot) => shot.status === 'done').length
+        return `${done} of ${shots.length} done`
+      }
+      if (id === 'tasks' && packTasks) {
+        const open = packTasks.filter((task) => !task.done).length
+        return `${open} open`
+      }
+      if (id === 'equipment' && packEquipment) {
+        const count = packEquipment.length
+        return count === 1 ? '1 item' : `${count} items`
+      }
+      return undefined
+    }
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.hubContent} showsVerticalScrollIndicator={false}>
+        {usingOfflinePack ? (
+          <OfflinePackBanner downloadedAt={packDownloadedAt} pendingStatuses={pendingStatuses} />
+        ) : null}
+        {productionDays.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.dayStripScroll}
+            contentContainerStyle={styles.dayStrip}
+          >
+            {productionDays.map((day) => {
+              const active = day === shootDay
+              const parts = dayChipParts(day)
+              return (
+                <TouchableOpacity
+                  key={day}
+                  style={[styles.dayChip, active && styles.dayChipOn]}
+                  onPress={() => setShootDay(day)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={shortShootDay(day)}
+                >
+                  <Text style={styles.dayChipWeek}>{parts.weekday}</Text>
+                  <Text style={styles.dayChipNum}>{parts.day}</Text>
+                </TouchableOpacity>
+              )
+            })}
+          </ScrollView>
+        ) : null}
+        <GlassCard>
+          <CardHero
+            kicker={hubKicker}
+            hero={generalCall ? `Call ${generalCall}` : 'No call time yet'}
+            heroQuiet={!generalCall}
+            supportLabel={hubLocation || undefined}
+          />
+        </GlassCard>
+        <View>
+          {hubSections.map((section, index) => (
+            <IndexRow
+              key={section.id}
+              title={section.id === 'call_sheet' ? 'Call sheet' : section.label}
+              detail={hubDetail(section.id)}
+              divider={index < hubSections.length - 1}
+              onPress={() => setOpenFeature(section.id)}
+            />
+          ))}
+        </View>
         <OfflinePackCard
           projectId={projectId}
           projectTitle={projectTitle}
@@ -1225,26 +1325,6 @@ export function ProductionTab({
           shootDates={productionDays}
           projectLocation={projectLocation}
         />
-        {usingOfflinePack ? (
-          <OfflinePackBanner downloadedAt={packDownloadedAt} pendingStatuses={pendingStatuses} />
-        ) : null}
-        <Text style={styles.hint}>
-          Choose a category to open sun planner, shotlist, call sheet, tasks, or equipment. Visible to the whole team.
-        </Text>
-        {PRODUCTION_SECTIONS.map((s) => (
-          <TouchableOpacity
-            key={s.id}
-            style={styles.categoryCard}
-            onPress={() => setOpenFeature(s.id)}
-            activeOpacity={0.88}
-          >
-            <View style={styles.categoryCardText}>
-              <Text style={styles.categoryTitle}>{s.label}</Text>
-              <Text style={styles.categorySub}>{s.sub}</Text>
-            </View>
-            <ChevronRight size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          </TouchableOpacity>
-        ))}
       </ScrollView>
     )
   }
@@ -1253,8 +1333,8 @@ export function ProductionTab({
     <View style={styles.detailRoot}>
       <View style={styles.detailHeader}>
         <TouchableOpacity style={styles.detailBack} onPress={() => setOpenFeature(null)} hitSlop={10}>
-          <ChevronLeft size={22} color="#FFDC00" strokeWidth={ICON_STROKE} />
-          <Text style={styles.detailBackText}>Categories</Text>
+          <ChevronLeft size={22} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+          <Text style={styles.detailBackText}>Production</Text>
         </TouchableOpacity>
         <Text style={styles.detailTitle} numberOfLines={1}>
           {activeMeta?.label ?? 'Production'}
@@ -1267,18 +1347,34 @@ export function ProductionTab({
       ) : null}
       {openFeature === 'shotlist' || openFeature === 'call_sheet' ? (
         <View style={styles.shootDayRow}>
-          <Text style={styles.shootDayLabel}>Shoot day</Text>
           {productionDays.length > 0 ? (
-            <TouchableOpacity
-              style={styles.shootDaySelect}
-              onPress={() => setDayPickerOpen(true)}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.shootDaySelectText} numberOfLines={1}>
-                {formatShootDayOptionLabel(shootDay)}
-              </Text>
-              <ChevronDown size={18} color="#FFDC00" strokeWidth={ICON_STROKE} />
-            </TouchableOpacity>
+            <>
+            <Dropdown
+              accessibilityLabel="Shoot day"
+              value={shootDay}
+              options={productionDays.map((item) => ({
+                value: item,
+                label: openFeature === 'shotlist' ? formatShotlistDayLabel(item) : formatShootDayOptionLabel(item),
+              }))}
+              onChange={(next) => {
+                setDayInput(next)
+                setShootDay(next)
+              }}
+              trigger={({ open }) => (
+                <View style={styles.shootDaySelect}>
+                  <Text style={styles.shootDaySelectText} numberOfLines={1}>
+                    {openFeature === 'shotlist' ? formatShotlistDayLabel(shootDay) : formatShootDayOptionLabel(shootDay)}
+                  </Text>
+                  <ChevronDown
+                    size={18}
+                    color={color.text}
+                    strokeWidth={ICON_STROKE}
+                    style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
+                  />
+                </View>
+              )}
+            />
+            </>
           ) : (
             <View style={styles.shootDayControls}>
               <TextInput
@@ -1286,68 +1382,26 @@ export function ProductionTab({
                 value={dayInput}
                 onChangeText={setDayInput}
                 placeholder={todayLocalISODate()}
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => {
+                  const v = parseIsoDateInput(dayInput)
+                  if (!v) {
+                    Alert.alert('Date', 'Use a valid date: YYYY-MM-DD')
+                    return
+                  }
+                  setShootDay(v)
+                }}
               />
             </View>
           )}
-          <TouchableOpacity
-            style={styles.shootDayBtn}
-            onPress={() => {
-              if (productionDays.length > 0) {
-                void load()
-                return
-              }
-              const v = parseIsoDateInput(dayInput)
-              if (!v) {
-                Alert.alert('Date', 'Use a valid date: YYYY-MM-DD')
-                return
-              }
-              setShootDay(v)
-            }}
-          >
-            <Text style={styles.shootDayBtnText}>Load day</Text>
-          </TouchableOpacity>
-          <Text style={styles.shootDayHint}>
-            {productionDays.length > 0
-              ? 'Days from the workspace production window. Pick a day, then Load day to refresh.'
-              : 'Set the production window on Overview for a day list, or enter YYYY-MM-DD manually.'}
-          </Text>
-          <Modal
-            visible={dayPickerOpen}
-            transparent
-            animationType="fade"
-            onRequestClose={() => setDayPickerOpen(false)}
-          >
-            <Pressable style={styles.dayPickerBackdrop} onPress={() => setDayPickerOpen(false)}>
-              <Pressable style={styles.dayPickerSheet} onPress={(e) => e.stopPropagation()}>
-                <Text style={styles.dayPickerTitle}>Production days</Text>
-                <FlatList
-                  data={productionDays}
-                  keyExtractor={(d) => d}
-                  style={styles.dayPickerList}
-                  renderItem={({ item }) => {
-                    const active = item === shootDay
-                    return (
-                      <TouchableOpacity
-                        style={[styles.dayPickerRow, active && styles.dayPickerRowActive]}
-                        onPress={() => {
-                          setDayPickerOpen(false)
-                          setDayInput(item)
-                          setShootDay(item)
-                        }}
-                      >
-                        <Text style={[styles.dayPickerRowText, active && styles.dayPickerRowTextActive]}>
-                          {formatShootDayOptionLabel(item)}
-                        </Text>
-                      </TouchableOpacity>
-                    )
-                  }}
-                />
-              </Pressable>
-            </Pressable>
-          </Modal>
+          {productionDays.length === 0 ? (
+            <Text style={styles.shootDayHint}>
+              Set the production window on Overview for a day list, or enter YYYY-MM-DD.
+            </Text>
+          ) : null}
         </View>
       ) : null}
       {openFeature === 'sun' ? (
@@ -1381,7 +1435,7 @@ export function ProductionTab({
 
       {showDataLoading ? (
         <View style={styles.loadingBlock}>
-          <ActivityIndicator color="#FFDC00" />
+          <ActivityIndicator color={color.textOnGlass} />
           <Text style={styles.loadingHint}>Loading shots, crew, and day data…</Text>
         </View>
       ) : null}
@@ -1390,15 +1444,19 @@ export function ProductionTab({
         <FlexibleShotList projectId={projectId} shootDay={shootDay} readOnly={usingOfflinePack}>
         <>
       {/* —— Shot list —— */}
-      <Text style={[styles.sectionHead, styles.sectionSp]}>SHOT LIST</Text>
-      <Text style={styles.shotListSub}>
-        Scene, location, framing, action, lens, and audio — tap status to cycle (Open → Rolling → Done → Pick).
-      </Text>
+      <SectionLabel
+        label="Shots"
+        trailing={
+          usingOfflinePack ? null : (
+            <PillButton label="Add shot" onPress={openAddShotModal} disabled={!!busyShot} />
+          )
+        }
+      />
       <View style={styles.progressTrack}>
         <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
       </View>
       <Text style={styles.progressLabel}>
-        {doneToday} / {totalToday} shots marked done for {shootDay}
+        {doneToday} of {totalToday} done
       </Text>
 
       {shots.map((s, idx) => (
@@ -1420,9 +1478,9 @@ export function ProductionTab({
                 disabled={busyShot === s.id}
               >
                 {editingShotId === s.id ? (
-                  <Check size={16} color="#0a0a0a" strokeWidth={ICON_STROKE} />
+                  <Check size={16} color={color.text} strokeWidth={ICON_STROKE} />
                 ) : (
-                  <Pencil size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+                  <Pencil size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
                 )}
               </TouchableOpacity>
               <TouchableOpacity
@@ -1430,14 +1488,17 @@ export function ProductionTab({
                 onPress={() => deleteShot(s)}
                 disabled={busyShot === s.id}
               >
-                <Trash2 size={16} color="#f87171" strokeWidth={ICON_STROKE} />
+                <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.statusBtn, statusStyle(s.status)]}
+                style={styles.statusBtn}
                 onPress={() => cycleStatus(s)}
                 disabled={busyShot === s.id}
               >
-                <Text style={[styles.statusBtnText, statusTextStyle(s.status)]}>{STATUS_LABEL[s.status]}</Text>
+                {statusDotColor(s.status) ? (
+                  <View style={[styles.statusDot, { backgroundColor: statusDotColor(s.status) ?? color.textOnGlass }]} />
+                ) : null}
+                <Text style={styles.statusBtnText}>{STATUS_LABEL[s.status]}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1448,7 +1509,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. 3A"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.scene_nr ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1460,7 +1521,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="Set, room, stage…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.location ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1472,7 +1533,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. Wide est., MCU, product insert"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.framing ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1484,7 +1545,7 @@ export function ProductionTab({
               <TextInput
                 style={[styles.shotInput, styles.shotInputTall]}
                 placeholder="What happens in the shot, blocking, talent…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.description ?? ''}
                 multiline
                 textAlignVertical="top"
@@ -1498,7 +1559,7 @@ export function ProductionTab({
               <TextInput
                 style={styles.shotInput}
                 placeholder="e.g. 35mm, 85mm / FX6"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.lens ?? ''}
                 editable={busyShot !== s.id}
                 onChangeText={(v) =>
@@ -1510,7 +1571,7 @@ export function ProductionTab({
               <TextInput
                 style={[styles.shotInput, styles.shotInputTall]}
                 placeholder="Boom, lavs, ambient, music playback…"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={shotDrafts[s.id]?.audio_notes ?? ''}
                 multiline
                 textAlignVertical="top"
@@ -1546,25 +1607,15 @@ export function ProductionTab({
         </View>
       ))}
 
-      <TouchableOpacity
-        style={[styles.addRowBtn, busyShot && styles.dim]}
-        onPress={openAddShotModal}
-        disabled={!!busyShot}
-      >
-        <Plus size={20} color="#0a0a0a" strokeWidth={ICON_STROKE} />
-        <Text style={styles.addRowBtnText}>Add shot</Text>
-      </TouchableOpacity>
         </>
         </FlexibleShotList>
       ) : null}
 
       {openFeature === 'call_sheet' && !loading ? (
         <>
-      {/* —— Call sheet —— */}
-      <Text style={[styles.sectionHead, styles.sectionSp]}>CALL SHEET</Text>
       {!prodDay && (
         <Text style={styles.banner}>
-          Call sheet and daily wrap are saved once the client creates a production day for the loaded calendar day.
+          Saved once a production day exists for this date.
         </Text>
       )}
       {isCompany && !prodDay ? (
@@ -1640,7 +1691,7 @@ export function ProductionTab({
       {(crew.length > 0 || (prodDay && isCompany)) ? (
         <View style={styles.csCrewSection}>
           <View style={styles.csCrewSectionHead}>
-            <Users size={18} color="rgba(255,255,255,0.45)" strokeWidth={ICON_STROKE} />
+            <Users size={18} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
             <Text style={styles.csCrewSectionTitle}>Crew calls</Text>
             {prodDay && isCompany ? (
               <TouchableOpacity
@@ -1655,12 +1706,12 @@ export function ProductionTab({
             ) : null}
           </View>
           {addManualOpen && prodDay && isCompany ? (
-            <View style={[styles.csMemberCard, { marginBottom: 12 }]}>
+            <View style={[styles.csMemberCard, { marginBottom: space.group }]}>
               <Text style={styles.csFieldLabel}>Name</Text>
               <TextInput
                 style={styles.csInputBlock}
                 placeholder="Name"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={manualName}
                 onChangeText={setManualName}
               />
@@ -1668,12 +1719,12 @@ export function ProductionTab({
               <TextInput
                 style={styles.csInputBlock}
                 placeholder="e.g. Gaffer"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={color.textDisabled}
                 value={manualRole}
                 onChangeText={setManualRole}
               />
               <TouchableOpacity
-                style={[styles.accentBtn, { marginTop: 12, marginBottom: 0 }, addingManual && styles.dim]}
+                style={[styles.accentBtn, { marginTop: space.group, marginBottom: 0 }, addingManual && styles.dim]}
                 onPress={() => void addManualToCallSheet()}
                 disabled={addingManual}
               >
@@ -1812,13 +1863,13 @@ export function ProductionTab({
 
       <KeyboardFormModal visible={addShotOpen} onClose={closeAddShotModal}>
         <Text style={styles.modalTitle}>New shot</Text>
-        <Text style={styles.modalSub}>Shoot day {formatShootDayOptionLabel(shootDay)}</Text>
+        <Text style={styles.modalSub}>Shoot day {formatShotlistDayLabel(shootDay)}</Text>
 
         <Text style={styles.shotFieldLabel}>Scene / slate</Text>
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. 3A"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.scene_nr}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, scene_nr: v }))}
         />
@@ -1827,7 +1878,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="Set, room, stage…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.location}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, location: v }))}
         />
@@ -1836,7 +1887,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. Wide est., MCU, product insert"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.framing}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, framing: v }))}
         />
@@ -1845,7 +1896,7 @@ export function ProductionTab({
         <TextInput
           style={[styles.shotInput, styles.shotInputTall]}
           placeholder="What happens in the shot, blocking, talent…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.description}
           multiline
           textAlignVertical="top"
@@ -1856,7 +1907,7 @@ export function ProductionTab({
         <TextInput
           style={styles.shotInput}
           placeholder="e.g. 35mm, 85mm / FX6"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.lens}
           onChangeText={(v) => setNewShotDraft((prev) => ({ ...prev, lens: v }))}
         />
@@ -1865,7 +1916,7 @@ export function ProductionTab({
         <TextInput
           style={[styles.shotInput, styles.shotInputTall]}
           placeholder="Boom, lavs, ambient, music playback…"
-          placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholderTextColor={color.textMuted}
           value={newShotDraft.audio_notes}
           multiline
           textAlignVertical="top"
@@ -1898,23 +1949,33 @@ export default ProductionTab
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
-  hubContent: { paddingBottom: 40, flexGrow: 1 },
-  hint: { fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 18, marginBottom: 20 },
+  hubContent: { paddingBottom: 40, gap: space.section },
+  dayStripScroll: { flexGrow: 0, height: 60 },
+  dayStrip: { gap: space.group },
+  dayChip: {
+    width: 64,
+    height: 60,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  dayChipOn: { backgroundColor: color.selectedFill },
+  dayChipWeek: { ...typeScale.caption, color: color.textOnGlass },
+  dayChipNum: { ...typeScale.rowTitle, fontWeight: '600' },
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    marginBottom: 12,
-    gap: 12,
+    paddingVertical: space.rowY,
+    marginBottom: space.group,
+    gap: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   categoryCardText: { flex: 1 },
-  categoryTitle: { fontSize: 17, fontWeight: '800', color: '#fff', marginBottom: 4 },
-  categorySub: { fontSize: 13, color: 'rgba(255,255,255,0.42)', lineHeight: 18 },
+  categoryTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  categorySub: typeScale.caption,
   detailRoot: { flex: 1 },
   detailHeader: {
     flexDirection: 'row',
@@ -1922,156 +1983,71 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingBottom: 10,
     paddingHorizontal: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   detailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6, paddingRight: 8 },
-  detailBackText: { color: '#FFDC00', fontSize: 16, fontWeight: '600' },
-  detailTitle: {
-    flex: 1,
-    fontSize: 17,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.92)',
-    textAlign: 'right',
-  },
+  detailBackText: { ...typeScale.rowTitle, color: color.textOnGlass, fontWeight: '600' },
+  detailTitle: { ...typeScale.rowTitle, flex: 1, fontWeight: '600', textAlign: 'right' },
+  featureTitle: { ...typeScale.subScreenTitle, marginTop: space.section, marginBottom: space.rowY },
   shootDayRow: {
     marginBottom: 16,
     paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    zIndex: 20,
+    overflow: 'visible',
   },
-  shootDayLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
+  shootDayLabel: { ...typeScale.label, marginBottom: space.gap },
   shootDaySelect: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 10,
+    minHeight: size.touch,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
   },
-  shootDaySelectText: {
-    flex: 1,
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  shootDayControls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shootDaySelectText: { ...typeScale.rowTitle, flex: 1 },
+  shootDayControls: { flexDirection: 'row', alignItems: 'center', gap: space.group },
   shootDayInput: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    backgroundColor: '#111',
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    backgroundColor: color.fieldFill,
   },
-  shootDayBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,220,0,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  shootDayBtnText: { color: '#FFDC00', fontWeight: '800', fontSize: 13 },
-  shootDayHint: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.32)',
-    marginTop: 8,
-    lineHeight: 16,
-  },
-  dayPickerBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'flex-end',
-  },
-  dayPickerSheet: {
-    maxHeight: '55%',
-    backgroundColor: '#141414',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  dayPickerTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    paddingHorizontal: 18,
-    marginBottom: 8,
-  },
-  dayPickerList: { paddingHorizontal: 12 },
-  dayPickerRow: {
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    marginBottom: 6,
-  },
-  dayPickerRowActive: {
-    backgroundColor: 'rgba(255,220,0,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-  },
-  dayPickerRowText: { color: 'rgba(255,255,255,0.85)', fontSize: 16, fontWeight: '600' },
-  dayPickerRowTextActive: { color: '#FFDC00' },
-  sectionHead: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#ffffff',
-    letterSpacing: 2,
-    marginBottom: 12,
-  },
-  sectionSp: { marginTop: 28 },
+  shootDayHint: { ...typeScale.caption, marginTop: space.gap },
+  sectionHead: { ...typeScale.subScreenTitle, marginBottom: space.group },
+  sectionSp: { marginTop: space.sectionBreak },
   progressTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#1a1a1a',
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
     overflow: 'hidden',
-    marginBottom: 8,
+    marginBottom: space.gap,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#FFDC00',
-    borderRadius: 4,
+    backgroundColor: color.accent,
+    borderRadius: radius.pill,
   },
-  progressLabel: { fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16 },
-  shotListSub: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 17,
-    marginBottom: 14,
-  },
+  progressLabel: { ...typeScale.caption, marginBottom: space.section },
+  shotListSub: { ...typeScale.caption, marginBottom: space.section },
   shotCard: {
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    padding: 14,
-    marginBottom: 12,
+    paddingVertical: space.rowY,
+    marginBottom: space.group,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   shotCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
-    gap: 12,
+    marginBottom: space.group,
+    gap: space.group,
   },
   shotCardTopLeft: {
     flexDirection: 'row',
@@ -2085,209 +2061,156 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  shotCardIndex: { fontSize: 15, fontWeight: '800', color: '#FFDC00', letterSpacing: 0.3 },
+  shotCardIndex: { ...typeScale.rowTitle, fontWeight: '600' },
   syncedBadge: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#0a0a0a',
-    backgroundColor: '#FFDC00',
-    borderRadius: 999,
-    paddingHorizontal: 8,
+    ...typeScale.caption,
+    color: color.textOnGlass,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.gap,
     paddingVertical: 4,
     overflow: 'hidden',
   },
   editBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: 'rgba(255,220,0,0.08)',
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
   deleteBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(248,113,113,0.35)',
-    backgroundColor: 'rgba(248,113,113,0.1)',
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalTitle: { fontSize: 30, fontWeight: '900', color: '#FFDC00', textTransform: 'uppercase', marginBottom: 6 },
-  modalSub: { fontSize: 13, color: 'rgba(255,255,255,0.4)', marginBottom: 16, lineHeight: 18 },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+  modalTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  modalSub: { ...typeScale.caption, marginBottom: space.section },
+  modalActions: { flexDirection: 'row', gap: 10, marginTop: space.section },
   modalBtn: {
     flex: 1,
-    borderRadius: 999,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalBtnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  modalBtnGhostText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14, textAlign: 'center' },
-  modalBtnAccent: { backgroundColor: '#FFDC00' },
-  modalBtnAccentText: { color: '#0a0a0a', fontWeight: '800', fontSize: 14, textAlign: 'center' },
-  shotFieldLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.38)',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-    marginTop: 4,
-  },
+  modalBtnGhost: { backgroundColor: color.fieldFill },
+  modalBtnGhostText: { ...typeScale.button, color: color.text, textAlign: 'center' },
+  modalBtnAccent: { backgroundColor: color.accent },
+  modalBtnAccentText: { ...typeScale.button, color: color.onAccent, textAlign: 'center' },
+  shotFieldLabel: { ...typeScale.label, marginBottom: space.gap, marginTop: space.gap },
   shotInput: {
-    backgroundColor: '#0d0d0d',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#fff',
-    fontSize: 14,
-    marginBottom: 4,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.gap,
   },
   shotInputTall: { minHeight: 72, paddingTop: 10, marginBottom: 8 },
   shotSummary: { gap: 6 },
-  shotSummaryLine: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.86)',
-    lineHeight: 19,
-  },
-  shotSummaryLabel: {
-    color: 'rgba(255,220,0,0.9)',
-    fontWeight: '700',
-  },
+  shotSummaryLine: typeScale.rowMeta,
+  shotSummaryLabel: { ...typeScale.rowMeta, color: color.text },
+  statusDot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
   statusBtn: {
     alignSelf: 'center',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    height: 26,
+    paddingHorizontal: space.gap,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.lineOnGlass,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
+    gap: space.gap,
   },
-  statusBtnText: { fontSize: 11, fontWeight: '800' },
-  st_open: { backgroundColor: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.2)' },
-  st_rolling: { backgroundColor: '#378ADD', borderColor: '#378ADD' },
-  st_done: { backgroundColor: '#FFDC00', borderColor: '#FFDC00' },
-  st_pick: { backgroundColor: '#5fd68a', borderColor: '#5fd68a' },
-  statusTxtDark: { color: '#0a0a0a' },
-  statusTxtLight: { color: 'rgba(255,255,255,0.95)' },
+  statusBtnText: { ...typeScale.tag, color: color.text },
+  st_open: { borderColor: color.lineOnGlass },
+  st_rolling: { borderColor: color.text },
+  st_done: { borderColor: color.good },
+  st_pick: { borderColor: color.pick },
+  statusTxtDark: { color: color.text },
+  statusTxtLight: { color: color.text },
   addRowBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
     paddingVertical: 12,
-    marginTop: 12,
+    marginTop: space.group,
     marginBottom: 8,
   },
-  addRowBtnText: { fontWeight: '800', color: '#0a0a0a', fontSize: 15 },
+  addRowBtnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
   banner: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
-    marginBottom: 12,
-    lineHeight: 18,
+    ...typeScale.caption,
+    marginBottom: space.group,
   },
   accentBtn: {
-    backgroundColor: '#378ADD',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  accentBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  outlineBtn: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.45)',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  outlineBtnText: { color: '#FFDC00', fontWeight: '700', fontSize: 14 },
-  csLogisticsCard: {
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.22)',
-    backgroundColor: '#121212',
-  },
-  csLogisticsHeader: { flexDirection: 'row', gap: 14, marginBottom: 14 },
-  csLogisticsIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,220,0,0.12)',
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.cardPad,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.25)',
+    marginBottom: space.section,
+  },
+  accentBtnText: { ...typeScale.button, color: color.onAccent },
+  outlineBtn: {
+    minHeight: size.button,
+    borderRadius: radius.control,
+    backgroundColor: color.glassFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: space.gap,
+    marginBottom: space.gap,
+  },
+  outlineBtnText: { ...typeScale.button, color: color.text },
+  csLogisticsCard: { marginBottom: space.section },
+  csLogisticsHeader: { flexDirection: 'row', gap: space.section, marginBottom: space.section },
+  csLogisticsIcon: {
+    width: size.touch,
+    height: size.touch,
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   csLogisticsHeaderText: { flex: 1, minWidth: 0 },
-  csLogisticsKicker: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,220,0,0.85)',
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  csLogisticsTitle: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  csLogisticsHint: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.42)',
-    lineHeight: 17,
-  },
-  csCrewSection: { marginBottom: 8 },
+  csLogisticsKicker: { ...typeScale.label, marginBottom: space.gap },
+  csLogisticsTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  csLogisticsHint: typeScale.caption,
+  csCrewSection: { marginTop: space.sectionBreak, marginBottom: 8 },
   csCrewSectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
-    marginTop: 4,
+    gap: space.group,
+    marginBottom: space.group,
   },
-  csCrewSectionTitle: {
-    flex: 1,
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
+  csCrewSectionTitle: { ...typeScale.label, flex: 1 },
   csCrewAddBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    minHeight: 34,
+    paddingHorizontal: space.group,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   csCrewAddBtnText: {
-    fontSize: 12,
+    ...typeScale.tag,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.7)',
+    color: color.onAccent,
   },
   csMemberCard: {
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: '#111',
+    marginBottom: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   csMemberCardMine: {
-    borderColor: 'rgba(255,220,0,0.45)',
-    backgroundColor: '#16140a',
+    borderLeftWidth: 4,
+    borderLeftColor: color.text,
   },
   csMemberHead: {
     flexDirection: 'row',
@@ -2296,121 +2219,68 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 14,
     paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
   },
   csMemberHeadClosed: { marginBottom: 0, paddingBottom: 0, borderBottomWidth: 0 },
   csNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   csYouPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: space.gap,
     paddingVertical: 3,
-    borderRadius: 100,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  csYouPillText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: '#0a0a0a',
-    letterSpacing: 0.7,
-  },
-  csName: { fontSize: 16, fontWeight: '800', color: '#fff', flex: 1, minWidth: 0 },
-  csMemberPreview: {
-    marginTop: 4,
-    fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.55)',
-  },
-  csMemberPreviewMine: { color: '#FFDC00' },
-  csRolePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  csRolePillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.55)' },
-  csFieldRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
+  csYouPillText: { ...typeScale.caption, color: color.text },
+  csName: { ...typeScale.rowTitle, flex: 1, minWidth: 0 },
+  csMemberPreview: { ...typeScale.caption, marginTop: space.gap },
+  csMemberPreviewMine: { color: color.text },
+  csRolePill: { paddingVertical: space.gap },
+  csRolePillText: typeScale.caption,
+  csFieldRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: space.group },
   csFieldGrow: { flex: 1, minWidth: 0 },
-  csFieldLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.35)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
+  csFieldLabel: { ...typeScale.label, marginBottom: space.gap },
   csInputBlock: {
-    backgroundColor: '#0a0a0a',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
   },
   csInputBlockTall: { minHeight: 72, paddingTop: 11 },
-  subtle: { fontSize: 12, color: 'rgba(255,255,255,0.35)', marginBottom: 16 },
-  fieldLabel: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-    marginTop: 8,
-  },
+  subtle: { ...typeScale.caption, marginBottom: 16 },
+  fieldLabel: { ...typeScale.label, marginBottom: space.gap, marginTop: space.gap },
   wrapInput: {
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 15,
-    marginBottom: 8,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
+    marginBottom: space.gap,
   },
   notesInput: {
     minHeight: 120,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: '#fff',
-    fontSize: 14,
-    lineHeight: 20,
+    backgroundColor: color.fieldFill,
+    borderRadius: radius.field,
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.rowY,
+    ...typeScale.body,
     textAlignVertical: 'top',
-    marginBottom: 4,
+    marginBottom: space.gap,
   },
   saveCallSheetBtn: {
-    marginTop: 20,
-    backgroundColor: '#FFDC00',
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    marginTop: space.section,
+    backgroundColor: color.accent,
+    borderRadius: radius.control,
+    minHeight: size.button,
+    paddingHorizontal: space.rowY,
     alignItems: 'center',
-    marginBottom: 12,
+    justifyContent: 'center',
+    marginBottom: space.group,
   },
-  saveCallSheetBtnText: { color: '#0a0a0a', fontWeight: '800', fontSize: 15 },
-  muted: { fontSize: 13, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' },
-  aiDocCard: {
-    marginTop: 18,
-    padding: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#111',
-  },
-  aiDocTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#fff',
-    marginBottom: 12,
-  },
-  loadingBlock: { paddingVertical: 24, alignItems: 'center', gap: 12 },
-  loadingHint: { fontSize: 13, color: 'rgba(255,255,255,0.45)' },
+  saveCallSheetBtnText: { ...typeScale.button, color: color.onAccent },
+  muted: typeScale.caption,
+  aiDocCard: { marginTop: space.section },
+  aiDocTitle: { ...typeScale.rowTitle, marginBottom: space.group },
+  loadingBlock: { paddingVertical: space.section, alignItems: 'center', gap: space.group },
+  loadingHint: typeScale.caption,
 })

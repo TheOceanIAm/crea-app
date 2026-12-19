@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { supabase } from '@/lib/supabase'
 import { clientBillingState, parseBillingNumber, type CustomUpfrontMode, type UpfrontKind } from '@/lib/clientBilling'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type BillingRow = {
   client_budget: number | string | null
@@ -47,7 +48,7 @@ export function ProjectClientPaymentStatus({ projectId }: { projectId: string })
 
   return (
     <View style={styles.status}>
-      <View style={[styles.dot, tone === 'cleared' && styles.dotCleared, tone === 'waiting' && styles.dotWaiting]} />
+      <View style={[styles.dot, tone === 'cleared' && styles.dotCleared]} />
       <Text style={styles.statusText}>{label}</Text>
     </View>
   )
@@ -57,17 +58,10 @@ const styles = StyleSheet.create({
   status: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 14,
+    gap: space.gap,
+    minHeight: size.touch,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)' },
-  dotCleared: { backgroundColor: '#34d399' },
-  dotWaiting: { backgroundColor: '#FFDC00' },
-  statusText: { flex: 1, color: '#fff', fontWeight: '700', fontSize: 14 },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: color.textOnGlass },
+  dotCleared: { backgroundColor: color.good },
+  statusText: { ...typeScale.rowTitle, flex: 1 },
 })

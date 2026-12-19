@@ -32,3 +32,6 @@ ios/
 
 # Cursor smoke-test artifacts
 .cursor-smoke-screenshot*.png
+
+# Local design handoff. Keep the folder on disk, do not ship it.
+design-handoff/

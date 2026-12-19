@@ -9,17 +9,22 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native'
+import { BlurView } from 'expo-blur'
 import { useRouter } from 'expo-router'
+import { setScreenReturn } from '@/lib/screenReturn'
 import {
   ChevronRight,
+  Play,
 } from 'lucide-react-native'
 import { AvailabilityMonthPreview } from '@/components/profile/AvailabilityMonthPreview'
+import { CreaShimmerBox } from '@/components/CreaLoading'
 import { BookFreelancerModal } from '@/components/profile/BookFreelancerModal'
 import { PortfolioVideoModal } from '@/components/profile/PortfolioVideoModal'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { SocialLinkButton } from '@/components/SocialLinkButton'
 import { parseAvailabilityCalendar } from '@/lib/availabilityCalendar'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
+import { blur, color, radius, size, space, type as typeScale } from '@/lib/theme'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
 import { money } from '@/lib/invoiceFormatting'
 import { buildProfileSocialLinks } from '@/lib/profileSocialLinks'
@@ -36,13 +41,14 @@ import { normalizePublicProfileRpc } from '@/lib/normalizePublicProfileRpc'
 import { formatProfileLocationEnglish } from '@/lib/formatProfileLocationEnglish'
 import { formatBudgetDisplay } from '@/lib/budgetFormatting'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
-import {
-  isLandscapeWindow,
-  publicProfileWorkCarouselTileWidth,
-  publicProfileWorkThumbAspectRatio,
-  resolvePublicProfileWorkColumns,
-  workGridTileWidthPercent,
-} from '@/lib/responsiveLayout'
+import { isLandscapeWindow } from '@/lib/responsiveLayout'
+
+const WORK_CARD_WIDTH = 240
+const WORK_THUMB_HEIGHT = (WORK_CARD_WIDTH * 9) / 16
+const WORK_TITLE_SIZE = typeScale.rowTitle.fontSize ?? 16
+const WORK_META_SIZE = typeScale.rowMeta.fontSize ?? 13
+const WORK_ROW_HEIGHT =
+  WORK_THUMB_HEIGHT + space.gap + WORK_TITLE_SIZE * 2 + space.group + WORK_META_SIZE + space.gap
 
 function strTrim(v: string | null | undefined): string {
   if (v == null) return ''
@@ -73,6 +79,8 @@ type Props = {
    * `none` = render body only; parent screen must wrap in ScrollView (fixes missing sections on some devices).
    */
   scrollMode?: 'inner' | 'none'
+  /** Preview shell from Settings cache: availability is not in that cache yet. */
+  publicFieldsPending?: boolean
 }
 
 export function FreelancerPublicProfileContent({
@@ -85,6 +93,7 @@ export function FreelancerPublicProfileContent({
   shareModalOpen: shareModalOpenProp,
   onShareModalOpenChange,
   scrollMode = 'inner',
+  publicFieldsPending = false,
 }: Props) {
   const isFreelancer = roleKind === 'freelancer'
   const profileNorm = useMemo(() => normalizePublicProfileRpc(profile), [profile])
@@ -107,9 +116,11 @@ export function FreelancerPublicProfileContent({
   >([])
   const [companyJobsLoading, setCompanyJobsLoading] = useState(false)
   const [visibleProjectCount, setVisibleProjectCount] = useState(6)
-  const [playingProject, setPlayingProject] = useState<{ title: string; embed: PortfolioVideoEmbed } | null>(
-    null
-  )
+  const [playingProject, setPlayingProject] = useState<{
+    title: string
+    client: string
+    embed: PortfolioVideoEmbed
+  } | null>(null)
 
   const parsedProjects = useMemo(
     () => parsePortfolioProjects(profileNorm.portfolio_projects),
@@ -251,36 +262,23 @@ export function FreelancerPublicProfileContent({
     useResponsiveLayout('wide')
   const isTabletLandscape = isTablet && isLandscapeWindow(windowWidth, windowHeight)
   const isTabletPortrait = isTablet && !isTabletLandscape
-  const workColumns = resolvePublicProfileWorkColumns(windowWidth, isTablet)
-  const workTileWidth = workGridTileWidthPercent(workColumns)
-  const workThumbAspectRatio = publicProfileWorkThumbAspectRatio(isTablet)
-  const workViewportWidth = useMemo(() => {
-    const base = contentMaxWidth ?? windowWidth
-    return base - (isTablet ? horizontalPadding * 2 : 32)
-  }, [contentMaxWidth, windowWidth, isTablet, horizontalPadding])
-  const workCarouselTileWidth = useMemo(
-    () => publicProfileWorkCarouselTileWidth(workViewportWidth),
-    [workViewportWidth]
-  )
   const avatarSize = isTabletLandscape ? 92 : isTablet ? 104 : 86
   const avatarRadius = avatarSize / 2
+  const workPagePad = isTablet ? horizontalPadding : space.screenX
   const scrollPadStyle = [
     styles.scrollPad,
     contentMaxWidth != null ? { maxWidth: contentMaxWidth, alignSelf: 'center' as const, width: '100%' as const } : null,
     isTablet ? { paddingHorizontal: horizontalPadding, paddingTop: 16 } : null,
   ]
   const avatarStyle = { width: avatarSize, height: avatarSize, borderRadius: avatarRadius }
-  const workTileStyle = [styles.workTile, { width: workTileWidth }]
-  const workCarouselTileStyle = { width: workCarouselTileWidth, marginRight: 10 }
-  const workThumbStyle = { aspectRatio: workThumbAspectRatio }
 
-  const renderWorkTile = (proj: PortfolioProject, i: number, tileStyle: object) => {
+  const renderWorkTile = (proj: PortfolioProject, i: number) => {
     const sub = projectSubtitle(proj)
     const link = strTrim(proj.link)
     const embed = portfolioVideoEmbed(link)
     const openProject = () => {
       if (embed && Platform.OS !== 'web' && nativeBinaryHasWebView()) {
-        setPlayingProject({ title: proj.title, embed })
+        setPlayingProject({ title: proj.title, client: sub, embed })
         return
       }
       const u = embed?.watchUrl || link
@@ -289,29 +287,38 @@ export function FreelancerPublicProfileContent({
     return (
       <TouchableOpacity
         key={`${proj.title}-${i}`}
-        style={[styles.workTile, tileStyle]}
+        style={styles.workTile}
         activeOpacity={0.85}
         onPress={openProject}
         disabled={!link}
       >
         <View style={styles.workMedia}>
           {proj.image_url ? (
-            <Image
-              source={{ uri: proj.image_url }}
-              style={[styles.workThumb, workThumbStyle, isTablet && styles.workThumbTablet]}
-            />
+            <Image source={{ uri: proj.image_url }} style={styles.workThumb} />
           ) : (
-            <View style={[styles.workThumbPlaceholder, workThumbStyle, isTablet && styles.workThumbTablet]}>
+            <View style={styles.workThumbPlaceholder}>
               <Text style={styles.workThumbLetter}>{proj.title.charAt(0).toUpperCase() || '•'}</Text>
             </View>
           )}
           {embed ? (
             <View style={styles.playBadge} pointerEvents="none">
-              <Text style={styles.playBadgeText}>▶</Text>
+              <View style={styles.playCircle}>
+                {Platform.OS === 'ios' ? (
+                  <BlurView intensity={blur.control} tint="dark" style={StyleSheet.absoluteFill} />
+                ) : (
+                  <BlurView
+                    intensity={blur.control}
+                    tint="dark"
+                    style={StyleSheet.absoluteFill}
+                    experimentalBlurMethod="dimezisBlurView"
+                  />
+                )}
+                <Play size={16} color={color.text} fill={color.text} strokeWidth={ICON_STROKE} />
+              </View>
             </View>
           ) : null}
         </View>
-        <Text style={[styles.workTileTitle, isTablet && styles.workTileTitleTablet]} numberOfLines={2}>
+        <Text style={styles.workTileTitle} numberOfLines={2}>
           {proj.title}
         </Text>
         {sub ? (
@@ -325,21 +332,19 @@ export function FreelancerPublicProfileContent({
 
   const renderWorkGrid = () => (
     <>
-      {isTablet ? (
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.workCarouselContent}
-          style={styles.workCarousel}
-        >
-          {visibleProjects.map((proj, i) => renderWorkTile(proj, i, workCarouselTileStyle))}
-        </ScrollView>
-      ) : (
-        <View style={styles.workGrid}>
-          {visibleProjects.map((proj, i) => renderWorkTile(proj, i, workTileStyle))}
-        </View>
-      )}
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToInterval={WORK_CARD_WIDTH + space.group}
+        snapToAlignment="start"
+        disableIntervalMomentum
+        contentContainerStyle={[styles.workCarouselContent, { paddingRight: workPagePad }]}
+        style={[styles.workCarousel, { marginRight: -workPagePad }]}
+      >
+        {visibleProjects.map((proj, i) => renderWorkTile(proj, i))}
+      </ScrollView>
       {hasMoreProjects ? (
         <TouchableOpacity
           onPress={() => setVisibleProjectCount((n) => n + 6)}
@@ -373,7 +378,12 @@ export function FreelancerPublicProfileContent({
   }
 
   const renderAvailabilityPills = () =>
-    (isFreelancer && availabilityStatus) ||
+    publicFieldsPending && isFreelancer ? (
+      <View style={styles.igPillRow}>
+        <CreaShimmerBox style={styles.pendingPill} />
+        <CreaShimmerBox style={styles.pendingPill} />
+      </View>
+    ) : (isFreelancer && availabilityStatus) ||
     (isFreelancer && profileNorm.open_to_remote) ||
     (isFreelancer && profileNorm.open_to_travel) ? (
       <View style={styles.igPillRow}>
@@ -384,12 +394,12 @@ export function FreelancerPublicProfileContent({
         ) : null}
         {isFreelancer && profileNorm.open_to_remote ? (
           <View style={[styles.rolePill, styles.tagPill]}>
-            <Text style={styles.tagPillText}>REMOTE</Text>
+            <Text style={styles.tagPillText}>Remote</Text>
           </View>
         ) : null}
         {isFreelancer && profileNorm.open_to_travel ? (
           <View style={[styles.rolePill, styles.tagPill]}>
-            <Text style={styles.tagPillText}>TRAVEL</Text>
+            <Text style={styles.tagPillText}>Travel</Text>
           </View>
         ) : null}
       </View>
@@ -415,7 +425,7 @@ export function FreelancerPublicProfileContent({
         <Image source={{ uri: avatarUri }} style={[styles.igAvatar, avatarStyle]} />
       ) : (
         <View style={[styles.igAvatarPlaceholder, avatarStyle]}>
-          <Text style={[styles.igAvatarLetter, { fontSize: avatarSize * 0.4 }]}>{letter}</Text>
+          <Text style={styles.igAvatarLetter}>{letter}</Text>
         </View>
       )}
       {isFreelancer && canShowPublicRates && dayRate != null ? (
@@ -450,7 +460,7 @@ export function FreelancerPublicProfileContent({
           </Text>
           {isFreelancer && isFreelancerProPlanTier(publicPlanTier) ? (
             <View style={styles.proPill}>
-              <Text style={styles.proPillText}>PRO</Text>
+              <Text style={styles.proPillText}>Pro</Text>
             </View>
           ) : null}
           {locationDisplay ? (
@@ -508,7 +518,7 @@ export function FreelancerPublicProfileContent({
                     .join(' · ')}
                 </Text>
               </View>
-              <ChevronRight size={20} color="rgba(255,255,255,0.35)" strokeWidth={ICON_STROKE} />
+              <ChevronRight size={16} color={color.textDisabled} strokeWidth={ICON_STROKE_LARGE} />
             </TouchableOpacity>
           ))
         )}
@@ -583,7 +593,12 @@ export function FreelancerPublicProfileContent({
     ) : null
 
   const renderAvailabilityNote = (asideFirst = false) =>
-    isFreelancer && availabilityDetails ? (
+    publicFieldsPending && isFreelancer ? (
+      <View style={[styles.block, asideFirst && styles.blockAsideFirst]}>
+        <CreaShimmerBox style={styles.pendingLine} />
+        <CreaShimmerBox style={styles.pendingLineShort} />
+      </View>
+    ) : isFreelancer && availabilityDetails ? (
       <View style={[styles.block, asideFirst && styles.blockAsideFirst]}>
         <Text style={styles.blockTitle}>Availability note</Text>
         <Text style={styles.bio}>{availabilityDetails}</Text>
@@ -591,7 +606,12 @@ export function FreelancerPublicProfileContent({
     ) : null
 
   const renderCalendarSection = (asideFirst = false) =>
-    isFreelancer ? (
+    publicFieldsPending && isFreelancer ? (
+      <View style={[styles.block, asideFirst && styles.blockAsideFirst]} accessibilityLabel="Loading availability">
+        <CreaShimmerBox style={styles.pendingLine} />
+        <CreaShimmerBox style={styles.pendingCalendar} />
+      </View>
+    ) : isFreelancer ? (
       <View style={asideFirst ? styles.blockAsideFirst : undefined}>
         <AvailabilityMonthPreview
         calendar={calendar}
@@ -617,13 +637,16 @@ export function FreelancerPublicProfileContent({
       {isFreelancer && previewMode && authUserId && authUserId === userId ? (
         <TouchableOpacity
           style={styles.availabilityPreviewLink}
-          onPress={() => router.push('/(tabs)/availability')}
+          onPress={() => {
+            setScreenReturn('/(tabs)/profile-preview')
+            router.push('/(tabs)/availability')
+          }}
           activeOpacity={0.85}
           accessibilityRole="link"
           accessibilityLabel="Manage availability calendar"
         >
           <Text style={styles.availabilityPreviewLinkText}>Manage availability</Text>
-          <ChevronRight size={16} color="#FFDC00" strokeWidth={ICON_STROKE} />
+          <ChevronRight size={16} color={color.text} strokeWidth={ICON_STROKE_LARGE} />
         </TouchableOpacity>
       ) : null}
 
@@ -644,10 +667,7 @@ export function FreelancerPublicProfileContent({
       {previewMode ? (
         <View style={styles.previewBanner}>
           <Text style={styles.previewBannerTitle}>Public profile</Text>
-          <Text style={styles.previewBannerSub}>
-            This is how your profile looks to companies and other users — same data as your public link on the web and
-            in the app.
-          </Text>
+          <Text style={styles.previewBannerSub}>This is how companies and other users see your profile.</Text>
         </View>
       ) : null}
 
@@ -701,6 +721,7 @@ export function FreelancerPublicProfileContent({
       {playingProject ? (
         <PortfolioVideoModal
           title={playingProject.title}
+          client={playingProject.client}
           embed={playingProject.embed}
           onClose={() => setPlayingProject(null)}
         />
@@ -752,348 +773,172 @@ export function FreelancerPublicProfileContent({
 }
 
 const styles = StyleSheet.create({
-  /** Fills space under the parent header so the list scrolls instead of clipping. */
   root: { flex: 1, minHeight: 0 },
-  /** Parent screen provides ScrollView — no nested vertical scroll. */
   embedRoot: { width: '100%' },
   scroll: { flex: 1 },
-  scrollPad: { paddingHorizontal: 16, width: '100%' },
-  emptyHint: { fontSize: 14, color: 'rgba(255,255,255,0.38)', lineHeight: 20, fontStyle: 'italic' },
-  previewBanner: { marginBottom: 16 },
-  previewBannerTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  previewBannerSub: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.38)',
-    lineHeight: 19,
-  },
-  igHeader: { marginBottom: 16 },
-  igHeaderTablet: { marginBottom: 20 },
-  tabletSplit: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 56,
-    marginTop: 8,
-  },
-  workLandscapeFooter: {
-    marginTop: 28,
-  },
-  tabletPrimary: {
-    flex: 0.58,
-    minWidth: 0,
-  },
-  tabletAside: {
-    flex: 0.42,
-    minWidth: 280,
-    maxWidth: 420,
-  },
+  scrollPad: { paddingHorizontal: space.screenX, width: '100%' },
+  emptyHint: { ...typeScale.rowMeta, fontStyle: 'italic' },
+  previewBanner: { marginBottom: space.section, gap: space.gap },
+  previewBannerTitle: typeScale.label,
+  previewBannerSub: typeScale.caption,
+  igHeader: { marginBottom: space.section, gap: space.rowY },
+  igHeaderTablet: { marginBottom: space.section },
+  tabletSplit: { flexDirection: 'row', alignItems: 'flex-start', gap: space.section, marginTop: space.gap },
+  workLandscapeFooter: { marginTop: space.section },
+  tabletPrimary: { flex: 0.58, minWidth: 0 },
+  tabletAside: { flex: 0.42, minWidth: 280, maxWidth: 420 },
   tabletSkillsEssentialsRow: {
     alignItems: 'stretch',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 16,
-    marginTop: 4,
-    marginBottom: 4,
+    borderTopColor: color.line,
+    paddingTop: space.section,
+    marginTop: space.gap,
   },
-  blockLandscapeMeta: {
-    marginBottom: 0,
-    borderTopWidth: 0,
-    paddingTop: 0,
-    flex: 1,
-  },
+  blockLandscapeMeta: { marginBottom: 0, borderTopWidth: 0, paddingTop: 0, flex: 1 },
   tabletMetaRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 20,
-    marginBottom: 22,
+    gap: space.section,
+    marginBottom: space.section,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 16,
+    borderTopColor: color.line,
+    paddingTop: space.section,
   },
-  tabletMetaCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  igTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 20,
-    marginBottom: 12,
-  },
-  igRateAside: {
-    flex: 1,
-    justifyContent: 'center',
-    minWidth: 0,
-  },
-  igRateLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  igRateValue: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#FFDC00',
-    lineHeight: 26,
-  },
-  igRateValueTablet: {
-    fontSize: 26,
-    lineHeight: 30,
-  },
-  igRateSub: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.55)',
-    marginTop: 4,
-  },
-  igAvatar: {
-    width: 86,
-    height: 86,
-    borderRadius: 43,
-    backgroundColor: '#222',
-  },
+  tabletMetaCol: { flex: 1, minWidth: 0 },
+  igTopRow: { flexDirection: 'row', alignItems: 'center', gap: space.section },
+  igRateAside: { flex: 1, justifyContent: 'center', minWidth: 0, gap: space.gap },
+  igRateLabel: typeScale.label,
+  igRateValue: typeScale.metric,
+  igRateValueTablet: typeScale.hero,
+  igRateSub: typeScale.caption,
+  igAvatar: { width: 86, height: 86, borderRadius: radius.pill, backgroundColor: color.avatarFill },
   igAvatarPlaceholder: {
     width: 86,
     height: 86,
-    borderRadius: 43,
-    backgroundColor: '#FFDC00',
+    borderRadius: radius.pill,
+    backgroundColor: color.avatarFill,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  igAvatarLetter: { fontSize: 34, fontWeight: '900', color: '#0a0a0a' },
-  igNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 8,
-  },
-  igName: { flex: 1, fontSize: 14, fontWeight: '700', color: '#fff' },
-  igNameTablet: { fontSize: 18 },
+  igAvatarLetter: typeScale.screenTitle,
+  igNameRow: { flexDirection: 'row', alignItems: 'center', gap: space.rowY },
+  igName: { ...typeScale.screenTitle, flex: 1 },
+  igNameTablet: typeScale.hero,
   proPill: {
     borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.35)',
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderRadius: 999,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    borderColor: color.lineOnGlass,
+    borderRadius: radius.tile,
+    paddingHorizontal: space.gap,
+    paddingVertical: 2,
   },
-  proPillText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FFDC00',
-    letterSpacing: 0.6,
-  },
-  igLocation: {
-    flexShrink: 1,
-    maxWidth: '48%',
-    fontSize: 13,
-    fontWeight: '500',
-    color: 'rgba(255,255,255,0.55)',
-    textAlign: 'right',
-  },
-  igLocationTablet: { fontSize: 14 },
-  igBio: { gap: 2, marginBottom: 8 },
-  igBioLine: { fontSize: 14, color: '#fff', lineHeight: 20 },
-  igBioLineTablet: { fontSize: 16, lineHeight: 24, maxWidth: '100%' },
-  igBioMuted: { fontSize: 14, color: 'rgba(255,255,255,0.38)', lineHeight: 20 },
-  igPillRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 10,
-  },
-  yellowPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 100,
-    backgroundColor: '#FFDC00',
-    marginBottom: 8,
-  },
-  yellowPillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#0a0a0a',
-    letterSpacing: 0.2,
-  },
-  yellowPillTextTablet: { fontSize: 13 },
-  igSocialIconRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 4,
-  },
+  proPillText: { ...typeScale.tag, color: color.textOnGlass },
+  igLocation: { ...typeScale.rowMeta, flexShrink: 1, maxWidth: '48%', textAlign: 'right' },
+  igLocationTablet: typeScale.pillButton,
+  igBio: { gap: 2 },
+  igBioLine: typeScale.body,
+  igBioLineTablet: typeScale.body,
+  igBioMuted: { ...typeScale.body, color: color.textMuted },
+  igPillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  pendingPill: { height: size.touch, width: size.touch + size.avatar, borderRadius: radius.pill },
+  pendingLine: { height: space.group, width: '42%', borderRadius: radius.pill },
+  pendingLineShort: { height: space.group, width: '68%', borderRadius: radius.pill },
+  pendingCalendar: { height: size.touch * 4, width: '100%', borderRadius: radius.tile },
+  yellowPill: { alignSelf: 'flex-start' },
+  yellowPillText: { ...typeScale.pillButton, color: color.textOnGlass },
+  yellowPillTextTablet: { ...typeScale.pillButton, color: color.textOnGlass },
+  igSocialIconRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   rolePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,220,0,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,220,0,0.2)',
+    paddingHorizontal: space.rowY,
+    paddingVertical: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: color.goodFill,
   },
-  availPill: {
-    backgroundColor: 'rgba(34,197,94,0.15)',
-    borderColor: 'rgba(34,197,94,0.35)',
-  },
-  rolePillText: { fontSize: 10, fontWeight: '800', color: '#FFDC00', letterSpacing: 1 },
-  tagPill: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderColor: 'rgba(255,255,255,0.12)',
-  },
-  tagPillText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.85)',
-    letterSpacing: 1,
-  },
+  availPill: { backgroundColor: color.goodFill },
+  rolePillText: { ...typeScale.tag, color: color.text },
+  tagPill: { backgroundColor: color.fieldFill },
+  tagPillText: { ...typeScale.tag, color: color.text },
   block: {
-    marginBottom: 22,
+    marginBottom: space.section,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 16,
+    borderTopColor: color.line,
+    paddingTop: space.section,
+    gap: space.rowY,
   },
-  blockCompact: {
-    marginBottom: 0,
-    borderTopWidth: 0,
-    paddingTop: 0,
-  },
-  blockFlush: {
-    borderTopWidth: 0,
-    paddingTop: 0,
-  },
-  blockAsideFirst: {
-    borderTopWidth: 0,
-    paddingTop: 0,
-  },
-  blockTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: 1.2,
-    marginBottom: 12,
-    textTransform: 'uppercase',
-  },
-  bio: { fontSize: 15, color: 'rgba(255,255,255,0.82)', lineHeight: 24 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  blockCompact: { marginBottom: 0, borderTopWidth: 0, paddingTop: 0 },
+  blockFlush: { borderTopWidth: 0, paddingTop: 0 },
+  blockAsideFirst: { borderTopWidth: 0, paddingTop: 0 },
+  blockTitle: typeScale.label,
+  bio: typeScale.body,
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#111',
+    paddingVertical: space.gap,
+    paddingHorizontal: space.rowY,
+    borderRadius: radius.pill,
+    backgroundColor: color.fieldFill,
   },
-  chipText: { fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: '500' },
-  essentialRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
-  essentialMark: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#FFDC00',
-    marginTop: 1,
-    width: 18,
-  },
-  essentialText: { flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.82)', lineHeight: 20 },
-  workGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 2,
-  },
-  workCarousel: {
-    marginHorizontal: -2,
-  },
-  workCarouselContent: {
-    paddingHorizontal: 2,
-    paddingBottom: 4,
-  },
-  workTile: {
-    marginBottom: 2,
-  },
-  workMedia: {
-    width: '100%',
-  },
+  chipText: { ...typeScale.pillButton, fontWeight: '500', color: color.textOnGlass },
+  essentialRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY },
+  essentialMark: { ...typeScale.body, color: color.good, width: 18 },
+  essentialText: { ...typeScale.body, flex: 1 },
+  workCarousel: { flexGrow: 0, height: WORK_ROW_HEIGHT },
+  workCarouselContent: { gap: space.group },
+  workTile: { width: WORK_CARD_WIDTH },
+  workMedia: { width: '100%' },
   workThumb: {
     width: '100%',
-    aspectRatio: 1,
-    borderRadius: 0,
-    backgroundColor: '#222',
-    marginBottom: 0,
+    height: WORK_THUMB_HEIGHT,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
   },
   playBadge: {
-    position: 'absolute',
-    right: 8,
-    bottom: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#FFDC00',
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playBadgeText: { color: '#0a0a0a', fontSize: 11, marginLeft: 1 },
-  workThumbTablet: {
-    borderRadius: 6,
+  playCircle: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    backgroundColor: color.glassFill,
+    borderWidth: 1,
+    borderColor: color.glassBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   workThumbPlaceholder: {
     width: '100%',
-    aspectRatio: 1,
-    borderRadius: 0,
-    backgroundColor: '#222',
-    marginBottom: 0,
+    height: WORK_THUMB_HEIGHT,
+    borderRadius: radius.control,
+    backgroundColor: color.fieldFill,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 0,
   },
-  workThumbLetter: { fontSize: 22, fontWeight: '800', color: 'rgba(255,255,255,0.2)' },
-  workTileTitle: { fontSize: 11, fontWeight: '600', color: '#fff', marginTop: 4, paddingHorizontal: 2 },
-  workTileTitleTablet: { fontSize: 13 },
-  workTileSub: { fontSize: 10, color: 'rgba(255,255,255,0.4)', marginTop: 1, paddingHorizontal: 2, marginBottom: 6 },
-  moreProjectsBtn: {
-    marginTop: 8,
-    alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    backgroundColor: '#111',
-  },
-  moreProjectsBtnText: { fontSize: 12, fontWeight: '700', color: '#FFDC00' },
-  /** Under public availability calendar on own profile preview only */
+  workThumbLetter: { ...typeScale.subScreenTitle, color: color.textMuted },
+  workTileTitle: { ...typeScale.rowTitle, marginTop: space.gap },
+  workTileSub: { ...typeScale.rowMeta, marginTop: space.gap },
+  moreProjectsBtn: { marginTop: space.gap, alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  moreProjectsBtnText: { ...typeScale.pillButton, color: color.text },
   availabilityPreviewLink: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
-    marginTop: 4,
-    marginBottom: 2,
-    paddingVertical: 6,
+    gap: space.gap,
+    minHeight: 44,
   },
-  availabilityPreviewLinkText: { fontSize: 13, fontWeight: '700', color: '#FFDC00' },
-  browseLink: { marginTop: 20, marginBottom: 8, paddingVertical: 8, alignItems: 'center' },
-  browseLinkText: { fontSize: 14, fontWeight: '700', color: '#FFDC00' },
-  companyDetailRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
+  availabilityPreviewLinkText: { ...typeScale.pillButton, color: color.text },
+  browseLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  browseLinkText: { ...typeScale.pillButton, color: color.text },
+  companyDetailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.rowY },
   jobRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 4,
+    gap: space.rowY,
+    paddingVertical: space.rowY,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: color.line,
   },
-  jobRowBody: { flex: 1, minWidth: 0 },
-  jobRowTitle: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 4 },
-  jobRowMeta: { fontSize: 13, color: 'rgba(255,255,255,0.45)' },
+  jobRowBody: { flex: 1, minWidth: 0, gap: 3 },
+  jobRowTitle: typeScale.rowTitle,
+  jobRowMeta: typeScale.rowMeta,
 })

@@ -90,9 +90,9 @@ export const MILESTONE_PRIORITY_CONFIG: Record<
   p2: {
     label: 'Priority 2',
     short: 'P2',
-    color: '#FFDC00',
-    bg: 'rgba(255,220,0,0.12)',
-    border: 'rgba(255,220,0,0.35)',
+    color: '#ffd45c',
+    bg: 'rgba(255,212,92,0.12)',
+    border: 'rgba(255,212,92,0.35)',
   },
   p3: {
     label: 'Priority 3',
@@ -120,9 +120,9 @@ export const MILESTONE_STATUS_CONFIG: Record<
   },
   in_progress: {
     label: 'In Progress',
-    color: '#FFDC00',
-    bg: 'rgba(255,220,0,0.1)',
-    border: 'rgba(255,220,0,0.3)',
+    color: '#ffd45c',
+    bg: 'rgba(255,212,92,0.1)',
+    border: 'rgba(255,212,92,0.3)',
   },
   completed: {
     label: 'Completed',
