@@ -20,14 +20,15 @@ import {
   Clock,
   MapPin,
   Pencil,
-  Plus,
   Trash2,
   Users,
 } from 'lucide-react-native'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { KeyboardFormModal } from '@/components/KeyboardFormModal'
 import { supabase } from '@/lib/supabase'
-import { formatShootDayOptionLabel, listProductionWindowYmd } from '@/lib/projectProductionWindow'
+import { formatShootDayOptionLabel, listProductionWindowYmd, parseLocalYmd } from '@/lib/projectProductionWindow'
+import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { ProductionSunPlannerSection } from '@/components/project/ProductionSunPlannerSection'
 import { ProductionEquipmentSection, ProductionTasksSection } from '@/components/project/ProductionManualLists'
@@ -81,6 +82,12 @@ import {
   EMPTY_CALL_SHEET_DEPARTMENTS,
   EMPTY_CALL_SHEET_PLACES,
 } from '@/lib/callSheet'
+
+function formatShotlistDayLabel(ymd: string): string {
+  const d = parseLocalYmd(ymd)
+  if (!d) return ymd
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
 
 type ShotStatus = 'open' | 'rolling' | 'done' | 'pick'
 
@@ -1340,7 +1347,6 @@ export function ProductionTab({
       ) : null}
       {openFeature === 'shotlist' || openFeature === 'call_sheet' ? (
         <View style={styles.shootDayRow}>
-          {openFeature === 'shotlist' ? <Text style={styles.shootDayLabel}>Shoot day</Text> : null}
           {productionDays.length > 0 ? (
             <>
             <Dropdown
@@ -1348,7 +1354,7 @@ export function ProductionTab({
               value={shootDay}
               options={productionDays.map((item) => ({
                 value: item,
-                label: formatShootDayOptionLabel(item),
+                label: openFeature === 'shotlist' ? formatShotlistDayLabel(item) : formatShootDayOptionLabel(item),
               }))}
               onChange={(next) => {
                 setDayInput(next)
@@ -1357,7 +1363,7 @@ export function ProductionTab({
               trigger={({ open }) => (
                 <View style={styles.shootDaySelect}>
                   <Text style={styles.shootDaySelectText} numberOfLines={1}>
-                    {formatShootDayOptionLabel(shootDay)}
+                    {openFeature === 'shotlist' ? formatShotlistDayLabel(shootDay) : formatShootDayOptionLabel(shootDay)}
                   </Text>
                   <ChevronDown
                     size={18}
@@ -1438,15 +1444,19 @@ export function ProductionTab({
         <FlexibleShotList projectId={projectId} shootDay={shootDay} readOnly={usingOfflinePack}>
         <>
       {/* —— Shot list —— */}
-      <Text style={styles.featureTitle}>Shotlist</Text>
-      <Text style={styles.shotListSub}>
-        Scene, location, framing, action, lens, and audio — tap status to cycle (Open → Rolling → Done → Pick).
-      </Text>
+      <SectionLabel
+        label="Shots"
+        trailing={
+          usingOfflinePack ? null : (
+            <PillButton label="Add shot" onPress={openAddShotModal} disabled={!!busyShot} />
+          )
+        }
+      />
       <View style={styles.progressTrack}>
         <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
       </View>
       <Text style={styles.progressLabel}>
-        {doneToday} / {totalToday} shots marked done for {shootDay}
+        {doneToday} of {totalToday} done
       </Text>
 
       {shots.map((s, idx) => (
@@ -1597,14 +1607,6 @@ export function ProductionTab({
         </View>
       ))}
 
-      <TouchableOpacity
-        style={[styles.addRowBtn, busyShot && styles.dim]}
-        onPress={openAddShotModal}
-        disabled={!!busyShot}
-      >
-        <Plus size={20} color={color.onAccent} strokeWidth={ICON_STROKE} />
-        <Text style={styles.addRowBtnText}>Add shot</Text>
-      </TouchableOpacity>
         </>
         </FlexibleShotList>
       ) : null}
@@ -1861,7 +1863,7 @@ export function ProductionTab({
 
       <KeyboardFormModal visible={addShotOpen} onClose={closeAddShotModal}>
         <Text style={styles.modalTitle}>New shot</Text>
-        <Text style={styles.modalSub}>Shoot day {formatShootDayOptionLabel(shootDay)}</Text>
+        <Text style={styles.modalSub}>Shoot day {formatShotlistDayLabel(shootDay)}</Text>
 
         <Text style={styles.shotFieldLabel}>Scene / slate</Text>
         <TextInput

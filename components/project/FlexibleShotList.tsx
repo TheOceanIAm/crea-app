@@ -12,8 +12,10 @@ import {
   ActivityIndicator,
 } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Plus, Upload } from 'lucide-react-native'
+import { Upload } from 'lucide-react-native'
 import { ShotPhotos } from '@/components/project/ShotPhotos'
+import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { color, radius, space, type as typeScale } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
@@ -336,11 +338,7 @@ export function FlexibleShotList({
           <Text style={styles.uploadText}>{busy ? 'Reading…' : 'Upload Excel or PDF'}</Text>
         </TouchableOpacity>
       )}
-      <Text style={styles.hint}>
-        {sheet
-          ? `Columns from ${sheet.sourceName}. The website shows the same list.`
-          : 'Columns from an Excel file or PDF become this day’s list.'}
-      </Text>
+      <Text style={styles.hint}>Columns from the file. The website shows the same list.</Text>
       {sheet ? (
         <TouchableOpacity onPress={() => save(null, true)}>
           <Text style={styles.standardLink}>Standard list</Text>
@@ -349,11 +347,22 @@ export function FlexibleShotList({
 
       {sheet ? (
         <View>
+          <SectionLabel
+            label="Shots"
+            trailing={
+              readOnly ? null : (
+                <PillButton
+                  label="Add shot"
+                  onPress={() => save({ ...sheet, rows: [...sheet.rows, emptyRow(sheet.columns)] }, true)}
+                />
+              )
+            }
+          />
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${total ? Math.round((done / total) * 100) : 0}%` }]} />
           </View>
           <Text style={styles.progressLabel}>
-            {done} / {total} done
+            {done} of {total} done
           </Text>
           {sheet.rows.map((row) => {
             const layout = splitShotColumns(sheet.columns, sheet.rows)
@@ -477,15 +486,6 @@ export function FlexibleShotList({
               </View>
             )
           })}
-          {readOnly ? null : (
-            <TouchableOpacity
-              style={styles.addBtn}
-              onPress={() => save({ ...sheet, rows: [...sheet.rows, emptyRow(sheet.columns)] }, true)}
-            >
-              <Plus size={18} color={color.onAccent} strokeWidth={ICON_STROKE} />
-              <Text style={styles.addBtnText}>New row</Text>
-            </TouchableOpacity>
-          )}
         </View>
       ) : (
         children
