@@ -17,7 +17,7 @@ import { WebView } from 'react-native-webview'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
-import { ChevronLeft, FileText } from 'lucide-react-native'
+import { ChevronLeft, FileText, Share2, X } from 'lucide-react-native'
 import { IconButton } from '@/components/ui/IconButton'
 import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
@@ -28,6 +28,7 @@ import * as Sharing from 'expo-sharing'
 import * as FileSystem from 'expo-file-system'
 import { supabase } from '@/lib/supabase'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
+import { fetchInvoicePdfUrl, invoicePdfShareFileName } from '@/lib/invoicePdfApi'
 import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { isCeoProfile, resolveAppRole } from '@/lib/profileRole'
 import { getCreaWebBaseUrl } from '@/lib/creaWeb'
@@ -41,7 +42,7 @@ import {
 } from '@/lib/invoiceFormatting'
 import { notifyExpoEvent } from '@/lib/notifyExpoEvent'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
-import { color, radius, space, type as typeScale } from '@/lib/theme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 
 type InvoiceRecord = Record<string, unknown> & { id: string; status?: string }
 
@@ -182,6 +183,12 @@ export default function InvoiceDetailScreen() {
   const [shootEnd, setShootEnd] = useState<string | null>(null)
   const [pdfBusy, setPdfBusy] = useState<'open' | 'download' | null>(null)
   const [pdfOpen, setPdfOpen] = useState(false)
+  const [pdfRowError, setPdfRowError] = useState<string | null>(null)
+  const [storedPdfOpen, setStoredPdfOpen] = useState(false)
+  const [storedPdfUrl, setStoredPdfUrl] = useState<string | null>(null)
+  const [storedPdfLoading, setStoredPdfLoading] = useState(false)
+  const [storedPdfError, setStoredPdfError] = useState<string | null>(null)
+  const [storedPdfViewKey, setStoredPdfViewKey] = useState(0)
   const [receivedBusy, setReceivedBusy] = useState(false)
   const [paymentSyncPending, setPaymentSyncPending] = useState(false)
   const [paymentSyncTimedOut, setPaymentSyncTimedOut] = useState(false)
@@ -656,7 +663,8 @@ export default function InvoiceDetailScreen() {
       : money(grossAmount, str(invoice.currency))
   const who = partyName || (viewerRole === 'company' ? 'Freelancer' : 'Client')
   const backTitle = invoiceTitle !== '—' ? invoiceTitle : 'Finance'
-  const pdfFileName = `${(invoiceTitle !== '—' ? invoiceTitle : invoiceNumber).replace(/[^A-Za-z0-9]+/g, '') || 'Invoice'}_Invoice.pdf`
+  const pdfShareName = invoicePdfShareFileName(invoiceNumber, invoice.id)
+  const hasStoredPdf = Boolean(str(invoice.pdf_storage_path)?.trim())
 
   const invoicePdfHtml = () => {
     const who = partyName || (viewerRole === 'company' ? 'Freelancer' : 'Client')
@@ -678,7 +686,7 @@ export default function InvoiceDetailScreen() {
       setPdfBusy('download')
       try {
         const file = await Print.printToFileAsync({ html: invoicePdfHtml() })
-        const dest = `${FileSystem.cacheDirectory ?? ''}${pdfFileName}`
+        const dest = `${FileSystem.cacheDirectory ?? ''}${pdfShareName}`
         await FileSystem.copyAsync({ from: file.uri, to: dest })
         const canShare = await Sharing.isAvailableAsync()
         if (!canShare) {
@@ -688,10 +696,100 @@ export default function InvoiceDetailScreen() {
         await Sharing.shareAsync(dest, {
           mimeType: 'application/pdf',
           UTI: 'com.adobe.pdf',
-          dialogTitle: pdfFileName,
+          dialogTitle: pdfShareName,
         })
       } catch (e) {
         Alert.alert('PDF', e instanceof Error ? e.message : 'Could not save the invoice PDF.')
+      } finally {
+        setPdfBusy(null)
+      }
+    })()
+  }
+
+  const closeStoredPdf = () => {
+    setStoredPdfOpen(false)
+    setStoredPdfUrl(null)
+    setStoredPdfError(null)
+    setStoredPdfLoading(false)
+  }
+
+  const openStoredPdf = () => {
+    if (!id || typeof id !== 'string' || pdfBusy) return
+    void (async () => {
+      setPdfBusy('open')
+      setPdfRowError(null)
+      const result = await fetchInvoicePdfUrl(id)
+      setPdfBusy(null)
+      if (!result.ok || !result.url) {
+        setPdfRowError(result.error || 'Could not open the invoice PDF.')
+        return
+      }
+      setStoredPdfUrl(result.url)
+      setStoredPdfError(null)
+      setStoredPdfLoading(true)
+      setStoredPdfViewKey((key) => key + 1)
+      setStoredPdfOpen(true)
+    })()
+  }
+
+  const retryStoredPdf = () => {
+    if (!id || typeof id !== 'string') return
+    void (async () => {
+      setStoredPdfLoading(true)
+      setStoredPdfError(null)
+      const result = await fetchInvoicePdfUrl(id)
+      if (!result.ok || !result.url) {
+        setStoredPdfLoading(false)
+        setStoredPdfError(result.error || 'Could not open the invoice PDF.')
+        return
+      }
+      setStoredPdfUrl(result.url)
+      setStoredPdfViewKey((key) => key + 1)
+    })()
+  }
+
+  const shareStoredPdf = () => {
+    if (!id || typeof id !== 'string' || pdfBusy === 'download') return
+    void (async () => {
+      setPdfBusy('download')
+      try {
+        let url = storedPdfUrl
+        if (!url) {
+          const result = await fetchInvoicePdfUrl(id)
+          if (!result.ok || !result.url) {
+            setStoredPdfError(result.error || 'Could not share the invoice PDF.')
+            return
+          }
+          url = result.url
+          setStoredPdfUrl(url)
+        }
+        const dest = `${FileSystem.cacheDirectory ?? ''}${pdfShareName}`
+        let downloaded = await FileSystem.downloadAsync(url, dest)
+        if (downloaded.status !== 200) {
+          const fresh = await fetchInvoicePdfUrl(id)
+          if (!fresh.ok || !fresh.url) {
+            setStoredPdfError(fresh.error || 'Could not share the invoice PDF.')
+            return
+          }
+          url = fresh.url
+          setStoredPdfUrl(url)
+          downloaded = await FileSystem.downloadAsync(url, dest)
+        }
+        if (downloaded.status !== 200) {
+          setStoredPdfError('Could not share the invoice PDF.')
+          return
+        }
+        if (!(await Sharing.isAvailableAsync())) {
+          setStoredPdfError('Saving to Files is not available on this device.')
+          return
+        }
+        await Sharing.shareAsync(dest, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+          dialogTitle: pdfShareName,
+        })
+      } catch {
+        setStoredPdfError('Could not share the invoice PDF.')
       } finally {
         setPdfBusy(null)
       }
@@ -817,15 +915,30 @@ export default function InvoiceDetailScreen() {
             <Text style={styles.summaryLabel}>Due</Text>
             <Text style={styles.summaryValue}>{formatDate(str(invoice.due_date))}</Text>
           </View>
-          <TouchableOpacity style={styles.pdfInner} activeOpacity={0.75} onPress={() => setPdfOpen(true)}>
+          <TouchableOpacity
+            style={styles.pdfInner}
+            activeOpacity={0.75}
+            disabled={pdfBusy === 'open'}
+            onPress={() => {
+              if (hasStoredPdf) openStoredPdf()
+              else setPdfOpen(true)
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={hasStoredPdf ? 'Invoice PDF' : 'Invoice summary'}
+          >
             <View style={styles.pdfFile}>
               <FileText size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               <Text style={styles.pdfName} numberOfLines={1}>
-                {pdfFileName}
+                {hasStoredPdf ? 'Invoice PDF' : 'Invoice summary'}
               </Text>
             </View>
-            <Text style={styles.pdfMeta}>Attached</Text>
+            {pdfBusy === 'open' ? (
+              <ActivityIndicator color={color.text} />
+            ) : hasStoredPdf ? (
+              <Text style={styles.pdfMeta}>Open or share</Text>
+            ) : null}
           </TouchableOpacity>
+          {pdfRowError ? <Text style={styles.pdfError}>{pdfRowError}</Text> : null}
         </View>
 
         {viewerRole === 'company' && canPayOnWeb ? (
@@ -975,7 +1088,7 @@ export default function InvoiceDetailScreen() {
           <View style={styles.pdfModalCard}>
             <View style={styles.pdfModalBar}>
               <Text style={styles.pdfModalTitle} numberOfLines={1}>
-                {pdfFileName}
+                Invoice summary
               </Text>
               <TouchableOpacity onPress={() => setPdfOpen(false)} hitSlop={8}>
                 <Text style={styles.pdfModalClose}>Close</Text>
@@ -999,6 +1112,82 @@ export default function InvoiceDetailScreen() {
             </TouchableOpacity>
           </View>
         </View>
+      </Modal>
+      <Modal
+        visible={storedPdfOpen}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={closeStoredPdf}
+      >
+        <SafeAreaView style={styles.storedPdfSafe} edges={['top', 'bottom']}>
+          <View style={styles.storedPdfBar}>
+            <IconButton
+              accessibilityLabel="Close"
+              onPress={closeStoredPdf}
+              icon={<X size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
+            <Text style={styles.storedPdfTitle} numberOfLines={1}>
+              Invoice PDF
+            </Text>
+            <IconButton
+              accessibilityLabel="Share"
+              onPress={shareStoredPdf}
+              disabled={pdfBusy === 'download' || Boolean(storedPdfError && !storedPdfUrl)}
+              icon={
+                pdfBusy === 'download' ? (
+                  <ActivityIndicator color={color.text} />
+                ) : (
+                  <Share2 size={20} color={color.text} strokeWidth={ICON_STROKE} />
+                )
+              }
+            />
+          </View>
+          {storedPdfError ? (
+            <View style={styles.storedPdfErrorWrap}>
+              <Text style={styles.pdfError}>{storedPdfError}</Text>
+              <TouchableOpacity
+                style={styles.storedPdfRetry}
+                onPress={retryStoredPdf}
+                accessibilityRole="button"
+                accessibilityLabel="Try again"
+              >
+                <Text style={styles.storedPdfRetryText}>Try again</Text>
+              </TouchableOpacity>
+            </View>
+          ) : storedPdfUrl ? (
+            <View style={styles.storedPdfBody}>
+              <WebView
+                key={storedPdfViewKey}
+                originWhitelist={['*']}
+                source={{ uri: storedPdfUrl }}
+                style={styles.pdfWeb}
+                onLoadStart={() => {
+                  setStoredPdfLoading(true)
+                }}
+                onLoadEnd={() => {
+                  setStoredPdfLoading(false)
+                }}
+                onError={() => {
+                  setStoredPdfLoading(false)
+                  setStoredPdfError('Could not open the invoice PDF.')
+                }}
+                onHttpError={() => {
+                  setStoredPdfLoading(false)
+                  setStoredPdfError('Could not open the invoice PDF.')
+                }}
+              />
+              {storedPdfLoading ? (
+                <View style={styles.storedPdfSpinner} pointerEvents="none">
+                  <ActivityIndicator color={color.text} size="large" />
+                </View>
+              ) : null}
+            </View>
+          ) : (
+            <View style={styles.center}>
+              <ActivityIndicator color={color.text} size="large" />
+            </View>
+          )}
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
     </ScreenBackground>
@@ -1049,7 +1238,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.group,
     paddingVertical: space.rowY,
+    minHeight: size.touch,
   },
+  pdfError: { ...typeScale.caption, color: color.warn },
   pdfFile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.gap },
   payButton: {
     minHeight: 50,
@@ -1080,6 +1271,30 @@ const styles = StyleSheet.create({
   pdfModalTitle: { ...typeScale.rowTitle, flex: 1 },
   pdfModalClose: { ...typeScale.button, color: color.text },
   pdfWeb: { flex: 1, backgroundColor: color.ground },
+  storedPdfSafe: { flex: 1, backgroundColor: color.ground },
+  storedPdfBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
+  },
+  storedPdfTitle: { ...typeScale.subScreenTitle, flex: 1, textAlign: 'center' },
+  storedPdfBody: { flex: 1 },
+  storedPdfSpinner: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.ground,
+  },
+  storedPdfErrorWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: space.screenX,
+    gap: space.group,
+  },
+  storedPdfRetry: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
+  storedPdfRetryText: { ...typeScale.button, color: color.text },
   pdfSaveBtn: {
     marginHorizontal: space.screenX,
     marginBottom: space.sectionBreak,
