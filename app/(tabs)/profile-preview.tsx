@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 } from 'react-native'
@@ -14,7 +13,8 @@ import { router } from 'expo-router'
 import { returnToPreviousScreen } from '@/lib/screenReturn'
 import { ChevronLeft, Share2 } from 'lucide-react-native'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
-import { color, size, space, type as typeScale } from '@/lib/theme'
+import { CreaShimmerBox } from '@/components/CreaLoading'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { CeoPublicProfileView } from '@/components/CeoPublicProfileView'
 import { FreelancerPublicProfileContent } from '@/components/profile/FreelancerPublicProfileContent'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
@@ -113,9 +113,42 @@ export default function ProfilePreviewScreen() {
   if (loading) {
     return (
       <ScreenBackground glow>
-        <View style={styles.center}>
-          <ActivityIndicator color={color.text} size="large" />
-        </View>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={topBarStyle}>
+            <TouchableOpacity
+              style={styles.topBarSide}
+              onPress={() => returnToPreviousScreen(router)}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+            >
+              <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
+            </TouchableOpacity>
+            <View style={styles.topBarTitle} />
+            <View style={[styles.topBarSide, styles.topBarSideRight]} />
+          </View>
+          <View style={styles.previewSkeleton} accessibilityLabel="Loading profile">
+            <CreaShimmerBox style={styles.skelKicker} />
+            <CreaShimmerBox style={styles.skelBanner} />
+            <View style={styles.skelHero}>
+              <CreaShimmerBox style={styles.skelAvatar} />
+              <View style={styles.skelHeroCopy}>
+                <CreaShimmerBox style={styles.skelMeta} />
+                <CreaShimmerBox style={styles.skelRate} />
+                <CreaShimmerBox style={styles.skelMeta} />
+              </View>
+            </View>
+            <CreaShimmerBox style={styles.skelName} />
+            <CreaShimmerBox style={styles.skelHeadline} />
+            <CreaShimmerBox style={styles.skelBio} />
+            <CreaShimmerBox style={styles.skelBioShort} />
+            <View style={styles.skelChips}>
+              <CreaShimmerBox style={styles.skelChip} />
+              <CreaShimmerBox style={styles.skelChip} />
+              <CreaShimmerBox style={styles.skelChip} />
+            </View>
+          </View>
+        </SafeAreaView>
       </ScreenBackground>
     )
   }
@@ -250,4 +283,22 @@ const styles = StyleSheet.create({
   emptyTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
   emptySub: { ...typeScale.caption, textAlign: 'center' },
   mono: { ...typeScale.caption, fontFamily: 'monospace' },
+  previewSkeleton: { paddingHorizontal: space.screenX, paddingTop: space.gap, gap: space.group },
+  skelKicker: { height: space.group, width: '28%', borderRadius: radius.pill },
+  skelBanner: { height: space.group, width: '78%', borderRadius: radius.pill },
+  skelHero: { flexDirection: 'row', alignItems: 'center', gap: space.group, marginTop: space.gap },
+  skelAvatar: {
+    width: size.touch + size.avatar,
+    height: size.touch + size.avatar,
+    borderRadius: radius.pill,
+  },
+  skelHeroCopy: { flex: 1, gap: space.gap },
+  skelMeta: { height: space.group, width: '42%', borderRadius: radius.pill },
+  skelRate: { height: space.section, width: '56%', borderRadius: radius.pill },
+  skelName: { height: space.sectionBreak, width: '62%', borderRadius: radius.pill },
+  skelHeadline: { height: space.group, width: '36%', borderRadius: radius.pill },
+  skelBio: { height: space.group, width: '92%', borderRadius: radius.pill },
+  skelBioShort: { height: space.group, width: '70%', borderRadius: radius.pill },
+  skelChips: { flexDirection: 'row', gap: space.gap, marginTop: space.gap },
+  skelChip: { height: size.touch, width: size.touch + size.avatar, borderRadius: radius.pill },
 })
