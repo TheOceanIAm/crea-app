@@ -796,7 +796,11 @@ export default function InvoiceDetailScreen() {
           </>
         ) : status === 'paid' ? (
           <Text style={styles.payNote}>
-            Paid. The {money(grossAmount, str(invoice.currency))} went to {who}.
+            {viewerRole === 'freelancer'
+              ? `Paid. ${money(grossAmount, str(invoice.currency))} received from ${who}.`
+              : viewerRole === 'company'
+                ? `Paid. ${money(grossAmount, str(invoice.currency))} sent to ${who}.`
+                : `Paid. The ${money(grossAmount, str(invoice.currency))} went to ${who}.`}
           </Text>
         ) : null}
 
