@@ -15,13 +15,14 @@ import {
   ChevronRight,
 } from 'lucide-react-native'
 import { AvailabilityMonthPreview } from '@/components/profile/AvailabilityMonthPreview'
+import { CreaShimmerBox } from '@/components/CreaLoading'
 import { BookFreelancerModal } from '@/components/profile/BookFreelancerModal'
 import { PortfolioVideoModal } from '@/components/profile/PortfolioVideoModal'
 import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { SocialLinkButton } from '@/components/SocialLinkButton'
 import { parseAvailabilityCalendar } from '@/lib/availabilityCalendar'
 import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
-import { color, radius, space, type as typeScale } from '@/lib/theme'
+import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
 import { money } from '@/lib/invoiceFormatting'
 import { buildProfileSocialLinks } from '@/lib/profileSocialLinks'
@@ -75,6 +76,8 @@ type Props = {
    * `none` = render body only; parent screen must wrap in ScrollView (fixes missing sections on some devices).
    */
   scrollMode?: 'inner' | 'none'
+  /** Preview shell from Settings cache: availability is not in that cache yet. */
+  publicFieldsPending?: boolean
 }
 
 export function FreelancerPublicProfileContent({
@@ -87,6 +90,7 @@ export function FreelancerPublicProfileContent({
   shareModalOpen: shareModalOpenProp,
   onShareModalOpenChange,
   scrollMode = 'inner',
+  publicFieldsPending = false,
 }: Props) {
   const isFreelancer = roleKind === 'freelancer'
   const profileNorm = useMemo(() => normalizePublicProfileRpc(profile), [profile])
@@ -375,7 +379,12 @@ export function FreelancerPublicProfileContent({
   }
 
   const renderAvailabilityPills = () =>
-    (isFreelancer && availabilityStatus) ||
+    publicFieldsPending && isFreelancer ? (
+      <View style={styles.igPillRow}>
+        <CreaShimmerBox style={styles.pendingPill} />
+        <CreaShimmerBox style={styles.pendingPill} />
+      </View>
+    ) : (isFreelancer && availabilityStatus) ||
     (isFreelancer && profileNorm.open_to_remote) ||
     (isFreelancer && profileNorm.open_to_travel) ? (
       <View style={styles.igPillRow}>
@@ -585,7 +594,12 @@ export function FreelancerPublicProfileContent({
     ) : null
 
   const renderAvailabilityNote = (asideFirst = false) =>
-    isFreelancer && availabilityDetails ? (
+    publicFieldsPending && isFreelancer ? (
+      <View style={[styles.block, asideFirst && styles.blockAsideFirst]}>
+        <CreaShimmerBox style={styles.pendingLine} />
+        <CreaShimmerBox style={styles.pendingLineShort} />
+      </View>
+    ) : isFreelancer && availabilityDetails ? (
       <View style={[styles.block, asideFirst && styles.blockAsideFirst]}>
         <Text style={styles.blockTitle}>Availability note</Text>
         <Text style={styles.bio}>{availabilityDetails}</Text>
@@ -593,7 +607,12 @@ export function FreelancerPublicProfileContent({
     ) : null
 
   const renderCalendarSection = (asideFirst = false) =>
-    isFreelancer ? (
+    publicFieldsPending && isFreelancer ? (
+      <View style={[styles.block, asideFirst && styles.blockAsideFirst]} accessibilityLabel="Loading availability">
+        <CreaShimmerBox style={styles.pendingLine} />
+        <CreaShimmerBox style={styles.pendingCalendar} />
+      </View>
+    ) : isFreelancer ? (
       <View style={asideFirst ? styles.blockAsideFirst : undefined}>
         <AvailabilityMonthPreview
         calendar={calendar}
@@ -820,6 +839,10 @@ const styles = StyleSheet.create({
   igBioLineTablet: typeScale.body,
   igBioMuted: { ...typeScale.body, color: color.textMuted },
   igPillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  pendingPill: { height: size.touch, width: size.touch + size.avatar, borderRadius: radius.pill },
+  pendingLine: { height: space.group, width: '42%', borderRadius: radius.pill },
+  pendingLineShort: { height: space.group, width: '68%', borderRadius: radius.pill },
+  pendingCalendar: { height: size.touch * 4, width: '100%', borderRadius: radius.tile },
   yellowPill: { alignSelf: 'flex-start' },
   yellowPillText: { ...typeScale.pillButton, color: color.textOnGlass },
   yellowPillTextTablet: { ...typeScale.pillButton, color: color.textOnGlass },

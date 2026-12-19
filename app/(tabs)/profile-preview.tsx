@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   View,
   Text,
@@ -21,6 +21,12 @@ import { ShareSheetModal } from '@/components/ShareSheetModal'
 import { getAuthUser } from '@/lib/getAuthUser'
 import { supabase } from '@/lib/supabase'
 import { loadPublicProfile } from '@/lib/loadPublicProfile'
+import {
+  hydrateSettingsProfileFromDisk,
+  readCachedSettingsProfile,
+  type SettingsProfileCache,
+} from '@/lib/settingsProfileCache'
+import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { postSyncFreelancerProfileToWeb } from '@/lib/syncFreelancerProfileApi'
 import { mirrorProfilesToFreelancerProfiles } from '@/lib/syncFreelancerProfileToWeb'
 import type { FreelancerPublicProfilePayload } from '@/lib/freelancerPublicProfileTypes'
@@ -34,13 +40,64 @@ import { profileShareUrl } from '@/lib/shareLinks'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout'
 
+function rateFromCache(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const value = Number(trimmed)
+  return Number.isFinite(value) ? value : null
+}
+
+function payloadFromSettingsCache(
+  userId: string,
+  cache: SettingsProfileCache
+): FreelancerPublicProfilePayload {
+  return {
+    id: userId,
+    name: cache.editName.trim() || null,
+    role: cache.role.trim() || null,
+    headline: cache.headline.trim() || null,
+    location: cache.location.trim() || null,
+    bio: cache.bio.trim() || null,
+    avatar_url: cache.avatarUrl.trim() || null,
+    skills: cache.skillsList,
+    equipment: cache.equipmentList,
+    portfolio_website: cache.portfolioWebsite.trim() || null,
+    portfolio_instagram: cache.portfolioInstagram.trim() || null,
+    portfolio_linkedin: cache.portfolioLinkedin.trim() || null,
+    portfolio_vimeo: cache.portfolioVimeo.trim() || null,
+    portfolio_behance: cache.portfolioBehance.trim() || null,
+    portfolio_projects: cache.portfolioProjects,
+    day_rate_amount: rateFromCache(cache.dayRate),
+    half_day_rate_amount: rateFromCache(cache.halfDayRate),
+    rates_currency: cache.ratesCurrency.trim() || null,
+    plan_tier: cache.subscriptionTier,
+    subscription_tier: cache.subscriptionTier,
+    portfolio_items_count: cache.portfolioProjects.length,
+  }
+}
+
+function readBootPreview(): {
+  userId: string | null
+  payload: FreelancerPublicProfilePayload | null
+} {
+  const userId = peekWarmedOverview()?.userId ?? null
+  if (!userId) return { userId: null, payload: null }
+  const cache = readCachedSettingsProfile(userId)
+  if (!cache) return { userId, payload: null }
+  return { userId, payload: payloadFromSettingsCache(userId, cache) }
+}
+
 export default function ProfilePreviewScreen() {
   const tabBarInset = useFloatingTabBarBottomInset()
-  const [loading, setLoading] = useState(true)
-  const [payload, setPayload] = useState<FreelancerPublicProfilePayload | null>(null)
-  const [authUserId, setAuthUserId] = useState<string | null>(null)
+  const boot = useMemo(() => readBootPreview(), [])
+  const [loading, setLoading] = useState(!boot.payload)
+  const [payload, setPayload] = useState<FreelancerPublicProfilePayload | null>(boot.payload)
+  const [authUserId, setAuthUserId] = useState<string | null>(boot.userId)
   const [shareOpen, setShareOpen] = useState(false)
   const [liveWidgets, setLiveWidgets] = useState<PublicProfileWidgets | null>(null)
+  const [publicFieldsPending, setPublicFieldsPending] = useState(true)
+  const paintedFromCacheRef = useRef(Boolean(boot.payload))
+  const publicReadyRef = useRef(false)
 
   const load = useCallback(async () => {
     const user = await getAuthUser()
@@ -52,6 +109,21 @@ export default function ProfilePreviewScreen() {
     }
     setAuthUserId(user.id)
 
+    let cache = readCachedSettingsProfile(user.id)
+    if (!cache) {
+      await hydrateSettingsProfileFromDisk(user.id)
+      cache = readCachedSettingsProfile(user.id)
+    }
+    if (cache && !publicReadyRef.current) {
+      setPayload((current) => {
+        if (current) return current
+        paintedFromCacheRef.current = true
+        return payloadFromSettingsCache(user.id, cache)
+      })
+      setPublicFieldsPending(true)
+      setLoading(false)
+    }
+
     const sync = await postSyncFreelancerProfileToWeb()
     if (!sync.ok) {
       await mirrorProfilesToFreelancerProfiles(user.id)
@@ -60,12 +132,16 @@ export default function ProfilePreviewScreen() {
     const { profile, error } = await loadPublicProfile(user.id)
 
     if (error || !profile) {
-      setPayload(null)
+      if (!paintedFromCacheRef.current) setPayload(null)
+      setPublicFieldsPending(false)
       setLoading(false)
       return
     }
 
+    paintedFromCacheRef.current = false
+    publicReadyRef.current = true
     setPayload(profile)
+    setPublicFieldsPending(false)
     setLoading(false)
   }, [])
 
@@ -231,8 +307,14 @@ export default function ProfilePreviewScreen() {
               location={payload.location}
               bio={payload.bio}
               avatarUrl={avatarUri}
-              widgets={widgets}
+              widgets={publicFieldsPending ? { sports: null, goodNews: null } : widgets}
             />
+            {publicFieldsPending ? (
+              <View style={styles.previewSkeleton} accessibilityLabel="Loading profile widgets">
+                <CreaShimmerBox style={styles.skelBanner} />
+                <CreaShimmerBox style={styles.skelBio} />
+              </View>
+            ) : null}
           </ScrollView>
         </>
       ) : (
@@ -250,6 +332,7 @@ export default function ProfilePreviewScreen() {
             authUserId={authUserId}
             roleKind={freelancer ? 'freelancer' : 'company'}
             previewMode
+            publicFieldsPending={publicFieldsPending}
             contentBottomPad={0}
             shareModalOpen={shareOpen}
             onShareModalOpenChange={setShareOpen}
