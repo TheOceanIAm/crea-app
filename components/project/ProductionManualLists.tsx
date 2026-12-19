@@ -418,6 +418,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
   const [pdfBusy, setPdfBusy] = useState(false)
   const [clearBusy, setClearBusy] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [openNotesId, setOpenNotesId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     if (offlineEquipment) {
@@ -667,38 +668,55 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
           const hasPrice = row.unit_price != null && row.unit_price > 0
           const period = rentalPeriodFromNotes(row.notes)
           const extraNotes = equipmentNotesWithoutPeriod(row.notes)
-          const priceLine = hasPrice
-            ? `${formatMoneyAmount(row.unit_price, currency)} × ${row.qty.trim() || '1'}  =  ${formatMoneyAmount(line, currency)}`
+          const qtyLabel = row.qty.trim() || '1'
+          const priceMeta = hasPrice
+            ? `${qtyLabel} × ${formatMoneyAmount(row.unit_price, currency)}`
+            : row.qty.trim()
+              ? row.qty.trim()
+              : undefined
+          const priceValue = hasPrice
+            ? formatMoneyAmount(line, currency)
             : readOnly
               ? 'No price'
               : 'Add price'
-          const meta = [priceLine, period && period !== sharedPeriod ? period : null, extraNotes || null]
+          const notesText = [period && period !== sharedPeriod ? period : null, extraNotes || null]
             .filter(Boolean)
             .join('\n')
+          const expanded = Boolean(notesText) && openNotesId === row.id
           return (
-            <ListRow
-              key={row.id}
-              title={row.qty.trim() ? `${row.name}  ·  ${row.qty.trim()}` : row.name}
-              titleLines={0}
-              meta={meta}
-              metaLines={0}
-              divider={index < rows.length - 1}
-              onPress={readOnly ? undefined : () => openPrice(row)}
-              accessibilityLabel={row.name}
-              trailing={
-                !readOnly ? (
-                  <TouchableOpacity
-                    style={styles.deleteBtn}
-                    onPress={() => remove(row)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Remove item"
-                  >
-                    <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
-                  </TouchableOpacity>
-                ) : null
-              }
-            />
+            <View key={row.id}>
+              <ListRow
+                title={row.name}
+                titleLines={0}
+                meta={priceMeta}
+                metaLines={1}
+                value={priceValue}
+                divider={index < rows.length - 1 && !expanded}
+                onPress={
+                  notesText
+                    ? () => setOpenNotesId((current) => (current === row.id ? null : row.id))
+                    : readOnly
+                      ? undefined
+                      : () => openPrice(row)
+                }
+                onValuePress={!readOnly && notesText ? () => openPrice(row) : undefined}
+                accessibilityLabel={row.name}
+                trailing={
+                  !readOnly ? (
+                    <TouchableOpacity
+                      style={styles.deleteBtn}
+                      onPress={() => remove(row)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove item"
+                    >
+                      <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+                    </TouchableOpacity>
+                  ) : null
+                }
+              />
+              {expanded ? <Text style={styles.equipmentNotes}>{notesText}</Text> : null}
+            </View>
           )
         })}
           {!readOnly ? (
@@ -826,6 +844,7 @@ const styles = StyleSheet.create({
   periodKicker: typeScale.label,
   periodText: typeScale.rowTitle,
   periodRow: { ...typeScale.caption, marginTop: space.gap },
+  equipmentNotes: { ...typeScale.caption, paddingBottom: space.rowY },
   deleteBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   clearAllBtn: {
     alignSelf: 'flex-start',

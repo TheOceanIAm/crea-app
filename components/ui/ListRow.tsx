@@ -18,6 +18,7 @@ type Props = {
   metaLines?: number
   titleStyle?: StyleProp<TextStyle>
   leadingSize?: number
+  onValuePress?: () => void
 }
 
 export function ListRow({
@@ -34,6 +35,7 @@ export function ListRow({
   metaLines = 2,
   titleStyle,
   leadingSize = size.avatar,
+  onValuePress,
 }: Props) {
   const content = (
     <>
@@ -52,9 +54,22 @@ export function ListRow({
       </View>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       {value ? (
-        <Text style={styles.value} numberOfLines={1}>
-          {value}
-        </Text>
+        onValuePress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={value}
+            onPress={onValuePress}
+            style={styles.valueHit}
+          >
+            <Text style={styles.value} numberOfLines={1}>
+              {value}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.value} numberOfLines={1}>
+            {value}
+          </Text>
+        )
       ) : null}
       {chevron ? (
         <ChevronRight size={16} color={color.textDisabled} strokeWidth={ICON_STROKE_LARGE} />
@@ -108,6 +123,11 @@ const styles = StyleSheet.create({
   value: {
     ...typeScale.button,
     color: color.text,
+    flexShrink: 0,
+  },
+  valueHit: {
+    minHeight: size.touch,
+    justifyContent: 'center',
     flexShrink: 0,
   },
 })
