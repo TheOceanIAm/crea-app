@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native'
 import { ChevronRight } from 'lucide-react-native'
 import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { color, size, space, type as typeScale } from '@/lib/theme'
@@ -14,6 +14,10 @@ type Props = {
   onPress?: () => void
   divider?: boolean
   accessibilityLabel?: string
+  titleLines?: number
+  metaLines?: number
+  titleStyle?: StyleProp<TextStyle>
+  leadingSize?: number
 }
 
 export function ListRow({
@@ -26,16 +30,22 @@ export function ListRow({
   onPress,
   divider = true,
   accessibilityLabel,
+  titleLines = 1,
+  metaLines = 2,
+  titleStyle,
+  leadingSize = size.avatar,
 }: Props) {
   const content = (
     <>
-      {leading ? <View style={styles.leading}>{leading}</View> : null}
+      {leading ? (
+        <View style={[styles.leading, { width: leadingSize, height: leadingSize }]}>{leading}</View>
+      ) : null}
       <View style={styles.copy}>
-        <Text style={typeScale.rowTitle} numberOfLines={1}>
+        <Text style={[typeScale.rowTitle, titleStyle]} numberOfLines={titleLines || undefined}>
           {title}
         </Text>
         {meta ? (
-          <Text style={typeScale.rowMeta} numberOfLines={2}>
+          <Text style={typeScale.rowMeta} numberOfLines={metaLines || undefined}>
             {meta}
           </Text>
         ) : null}

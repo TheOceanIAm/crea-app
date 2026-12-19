@@ -8,11 +8,17 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Modal,
+  Pressable,
 } from 'react-native'
-import { Check, Plus, Trash2, Upload } from 'lucide-react-native'
+import { Check, Trash2, Upload } from 'lucide-react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { ICON_STROKE } from '@/lib/iconTheme'
 import { KeyboardFormModal } from '@/components/KeyboardFormModal'
+import { PillButton } from '@/components/ui/PillButton'
+import { SectionLabel } from '@/components/ui/SectionLabel'
+import { Button } from '@/components/ui/Button'
+import { ListRow } from '@/components/ui/ListRow'
 import {
   assigneeFromTask,
   assigneeKey,
@@ -162,6 +168,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
   const [editKey, setEditKey] = useState<string | null>(null)
   const [editCustom, setEditCustom] = useState('')
   const [editBusy, setEditBusy] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
 
   const load = useCallback(async () => {
     if (offlineTasks) {
@@ -201,6 +208,7 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
     setNotes('')
     setSelectedKey(null)
     setCustomName('')
+    setAddOpen(false)
   }
 
   const toggle = async (row: ProductionTask) => {
@@ -282,66 +290,92 @@ export function ProductionTasksSection({ projectId, readOnly = false, offlineTas
 
   return (
     <View>
-      {!readOnly ? (
-        <View style={styles.addCard}>
-          <TextInput
-            style={styles.input}
-            placeholder="Task (e.g. Confirm location access)"
-            placeholderTextColor={color.textDisabled}
-            value={title}
-            onChangeText={setTitle}
-            onSubmitEditing={() => void add()}
-          />
-          <AssigneePicker
-            people={people}
-            selectedKey={selectedKey}
-            customName={customName}
-            onSelectKey={setSelectedKey}
-            onChangeCustom={setCustomName}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Notes (optional)"
-            placeholderTextColor={color.textDisabled}
-            value={notes}
-            onChangeText={setNotes}
-          />
-          <TouchableOpacity style={[styles.addBtn, busy && styles.dim]} onPress={() => void add()} disabled={busy}>
-            <Plus size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
-            <Text style={styles.addBtnText}>Add task</Text>
-          </TouchableOpacity>
+      <SectionLabel
+        label="Tasks"
+        trailing={!readOnly ? <PillButton label="Add task" onPress={() => setAddOpen(true)} /> : null}
+      />
+      <Modal visible={addOpen} transparent animationType="fade" onRequestClose={() => setAddOpen(false)}>
+        <View style={styles.sheetBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAddOpen(false)} accessibilityLabel="Close add task" />
+          <View style={styles.sheetCard}>
+            <View pointerEvents="none" style={styles.sheetFill} />
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>Add task</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Task (e.g. Confirm location access)"
+              placeholderTextColor={color.textDisabled}
+              value={title}
+              onChangeText={setTitle}
+            />
+            <AssigneePicker
+              people={people}
+              selectedKey={selectedKey}
+              customName={customName}
+              onSelectKey={setSelectedKey}
+              onChangeCustom={setCustomName}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Notes (optional)"
+              placeholderTextColor={color.textDisabled}
+              value={notes}
+              onChangeText={setNotes}
+            />
+            <Button label={busy ? 'Adding…' : 'Add task'} onPress={() => void add()} disabled={busy} />
+          </View>
         </View>
-      ) : null}
+      </Modal>
       {rows.length === 0 ? (
         <Text style={styles.empty}>No tasks yet.</Text>
       ) : (
-        rows.map((row) => {
+        rows.map((row, index) => {
           const key = assigneeKey(assigneeFromTask(row))
           const person = key ? peopleByKey.get(key) : undefined
           const who = row.assignee_name.trim()
+          const assignee = `${who ? who : readOnly ? 'Unassigned' : 'Assign someone'}${
+            person?.roleLabel ? `  ·  ${person.roleLabel}` : ''
+          }`
+          const meta = row.notes.trim() ? `${assignee}\n${row.notes.trim()}` : assignee
           return (
-            <View key={row.id} style={styles.row}>
-              <TouchableOpacity style={styles.checkBtn} onPress={() => void toggle(row)} disabled={readOnly}>
-                <View style={[styles.check, row.done && styles.checkOn]}>
-                  {row.done ? <Check size={12} color={color.onAccent} strokeWidth={ICON_STROKE} /> : null}
-                </View>
-              </TouchableOpacity>
-              <View style={styles.rowText}>
-                <Text style={[styles.rowTitle, row.done && styles.rowTitleDone]}>{row.title}</Text>
-                <TouchableOpacity onPress={() => openAssign(row)} disabled={readOnly} hitSlop={6}>
-                  <Text style={who ? styles.assigneeLine : styles.assigneeLineMuted}>
-                    {who ? who : readOnly ? 'Unassigned' : 'Assign someone'}
-                    {person?.roleLabel ? `  ·  ${person.roleLabel}` : ''}
-                  </Text>
+            <ListRow
+              key={row.id}
+              title={row.title}
+              titleLines={0}
+              titleStyle={row.done ? styles.rowTitleDone : undefined}
+              meta={meta}
+              metaLines={0}
+              leadingSize={size.touch}
+              divider={index < rows.length - 1}
+              onPress={readOnly ? undefined : () => openAssign(row)}
+              accessibilityLabel={row.title}
+              leading={
+                <TouchableOpacity
+                  style={styles.checkBtn}
+                  onPress={() => void toggle(row)}
+                  disabled={readOnly}
+                  accessibilityRole="button"
+                  accessibilityLabel={row.done ? 'Mark task open' : 'Mark task done'}
+                >
+                  <View style={[styles.check, row.done && styles.checkOn]}>
+                    {row.done ? <Check size={12} color={color.onAccent} strokeWidth={ICON_STROKE} /> : null}
+                  </View>
                 </TouchableOpacity>
-                {row.notes.trim() ? <Text style={styles.rowNotes}>{row.notes}</Text> : null}
-              </View>
-              {!readOnly ? (
-                <TouchableOpacity style={styles.deleteBtn} onPress={() => remove(row)} hitSlop={8}>
-                  <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
-                </TouchableOpacity>
-              ) : null}
-            </View>
+              }
+              trailing={
+                !readOnly ? (
+                  <TouchableOpacity
+                    style={styles.deleteBtn}
+                    onPress={() => remove(row)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove task"
+                  >
+                    <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+                  </TouchableOpacity>
+                ) : null
+              }
+            />
           )
         })
       )}
@@ -383,6 +417,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
   const [editBusy, setEditBusy] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [clearBusy, setClearBusy] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
 
   const load = useCallback(async () => {
     if (offlineEquipment) {
@@ -427,6 +462,7 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
     setQty('')
     setPriceStr('')
     setNotes('')
+    setAddOpen(false)
   }
 
   const openPrice = (row: ProductionEquipmentItem) => {
@@ -553,112 +589,127 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
 
   return (
     <View>
+      <SectionLabel
+        label="Equipment"
+        trailing={!readOnly ? <PillButton label="Add item" onPress={() => setAddOpen(true)} /> : null}
+      />
       <Text style={styles.lead}>A rental PDF fills this list and Budget — don’t add the same kit there again.</Text>
       {!readOnly ? (
-        <View style={styles.addCard}>
+        <View style={styles.pdfBlock}>
           <TouchableOpacity
             style={[styles.pdfBtn, pdfBusy && styles.dim]}
             onPress={() => void importPdf()}
             disabled={pdfBusy}
           >
             {pdfBusy ? (
-              <ActivityIndicator color={color.onAccent} />
+              <ActivityIndicator color={color.text} />
             ) : (
-              <Upload size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
+              <Upload size={16} color={color.text} strokeWidth={ICON_STROKE} />
             )}
             <Text style={styles.pdfBtnText}>{pdfBusy ? 'Reading PDF…' : 'Upload rental PDF'}</Text>
           </TouchableOpacity>
-          <Text style={styles.pdfHint}>Adds the quote to this list and keeps existing items.</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Item (e.g. Alexa Mini)"
-            placeholderTextColor={color.textDisabled}
-            value={name}
-            onChangeText={setName}
-            onSubmitEditing={() => void add()}
-          />
-          <View style={styles.rowInputs}>
-            <TextInput
-              style={[styles.input, styles.inputFlex]}
-              placeholder="Qty (optional)"
-              placeholderTextColor={color.textDisabled}
-              value={qty}
-              onChangeText={setQty}
-            />
-            <TextInput
-              style={[styles.input, styles.inputFlex]}
-              placeholder={`Price (${currency})`}
-              placeholderTextColor={color.textDisabled}
-              value={priceStr}
-              onChangeText={setPriceStr}
-              keyboardType="decimal-pad"
-            />
-          </View>
-          <TextInput
-            style={styles.input}
-            placeholder="Notes (optional)"
-            placeholderTextColor={color.textDisabled}
-            value={notes}
-            onChangeText={setNotes}
-          />
-          <TouchableOpacity style={[styles.addBtn, busy && styles.dim]} onPress={() => void add()} disabled={busy}>
-            <Plus size={16} color={color.onAccent} strokeWidth={ICON_STROKE} />
-            <Text style={styles.addBtnText}>Add item</Text>
-          </TouchableOpacity>
         </View>
       ) : null}
+      <Modal visible={addOpen} transparent animationType="fade" onRequestClose={() => setAddOpen(false)}>
+        <View style={styles.sheetBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAddOpen(false)} accessibilityLabel="Close add item" />
+          <View style={styles.sheetCard}>
+            <View pointerEvents="none" style={styles.sheetFill} />
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>Add item</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Item (e.g. Alexa Mini)"
+              placeholderTextColor={color.textDisabled}
+              value={name}
+              onChangeText={setName}
+            />
+            <View style={styles.rowInputs}>
+              <TextInput
+                style={[styles.input, styles.inputFlex]}
+                placeholder="Qty (optional)"
+                placeholderTextColor={color.textDisabled}
+                value={qty}
+                onChangeText={setQty}
+              />
+              <TextInput
+                style={[styles.input, styles.inputFlex]}
+                placeholder={`Price (${currency})`}
+                placeholderTextColor={color.textDisabled}
+                value={priceStr}
+                onChangeText={setPriceStr}
+                keyboardType="decimal-pad"
+              />
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Notes (optional)"
+              placeholderTextColor={color.textDisabled}
+              value={notes}
+              onChangeText={setNotes}
+            />
+            <Button label={busy ? 'Adding…' : 'Add item'} onPress={() => void add()} disabled={busy} />
+          </View>
+        </View>
+      </Modal>
       {rows.length === 0 ? (
         <Text style={styles.empty}>No equipment yet.</Text>
       ) : (
         <>
+          {sharedPeriod ? (
+            <View style={styles.periodRowWrap}>
+              <Text style={styles.periodKicker}>Rental period</Text>
+              <Text style={styles.periodText}>{sharedPeriod}</Text>
+            </View>
+          ) : null}
+          {rows.map((row, index) => {
+          const line = equipmentLineTotal(row.qty, row.unit_price)
+          const hasPrice = row.unit_price != null && row.unit_price > 0
+          const period = rentalPeriodFromNotes(row.notes)
+          const extraNotes = equipmentNotesWithoutPeriod(row.notes)
+          const priceLine = hasPrice
+            ? `${formatMoneyAmount(row.unit_price, currency)} × ${row.qty.trim() || '1'}  =  ${formatMoneyAmount(line, currency)}`
+            : readOnly
+              ? 'No price'
+              : 'Add price'
+          const meta = [priceLine, period && period !== sharedPeriod ? period : null, extraNotes || null]
+            .filter(Boolean)
+            .join('\n')
+          return (
+            <ListRow
+              key={row.id}
+              title={row.qty.trim() ? `${row.name}  ·  ${row.qty.trim()}` : row.name}
+              titleLines={0}
+              meta={meta}
+              metaLines={0}
+              divider={index < rows.length - 1}
+              onPress={readOnly ? undefined : () => openPrice(row)}
+              accessibilityLabel={row.name}
+              trailing={
+                !readOnly ? (
+                  <TouchableOpacity
+                    style={styles.deleteBtn}
+                    onPress={() => remove(row)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove item"
+                  >
+                    <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
+                  </TouchableOpacity>
+                ) : null
+              }
+            />
+          )
+        })}
           {!readOnly ? (
             <TouchableOpacity
               style={[styles.clearAllBtn, clearBusy && styles.dim]}
               onPress={clearList}
               disabled={clearBusy}
             >
-              <Trash2 size={14} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
               <Text style={styles.clearAllText}>{clearBusy ? 'Clearing…' : 'Clear list'}</Text>
             </TouchableOpacity>
           ) : null}
-          {sharedPeriod ? (
-            <View style={styles.periodBanner}>
-              <Text style={styles.periodKicker}>Rental period</Text>
-              <Text style={styles.periodText}>{sharedPeriod}</Text>
-            </View>
-          ) : null}
-          {rows.map((row) => {
-          const line = equipmentLineTotal(row.qty, row.unit_price)
-          const hasPrice = row.unit_price != null && row.unit_price > 0
-          const period = rentalPeriodFromNotes(row.notes)
-          const extraNotes = equipmentNotesWithoutPeriod(row.notes)
-          return (
-            <View key={row.id} style={styles.row}>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>
-                  {row.name}
-                  {row.qty.trim() ? <Text style={styles.qty}>  ·  {row.qty.trim()}</Text> : null}
-                </Text>
-                <TouchableOpacity onPress={() => openPrice(row)} disabled={readOnly} hitSlop={6}>
-                  <Text style={hasPrice ? styles.assigneeLine : styles.assigneeLineMuted}>
-                    {hasPrice
-                      ? `${formatMoneyAmount(row.unit_price, currency)} × ${row.qty.trim() || '1'}  =  ${formatMoneyAmount(line, currency)}`
-                      : readOnly
-                        ? 'No price'
-                        : 'Add price'}
-                  </Text>
-                </TouchableOpacity>
-                {period && period !== sharedPeriod ? <Text style={styles.periodRow}>{period}</Text> : null}
-                {extraNotes ? <Text style={styles.rowNotes}>{extraNotes}</Text> : null}
-              </View>
-              {!readOnly ? (
-                <TouchableOpacity style={styles.deleteBtn} onPress={() => remove(row)} hitSlop={8}>
-                  <Trash2 size={16} color={color.textOnGlass} strokeWidth={ICON_STROKE} />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          )
-        })}
         </>
       )}
 
@@ -693,47 +744,61 @@ export function ProductionEquipmentSection({ projectId, readOnly = false, offlin
 }
 
 const styles = StyleSheet.create({
-  loading: { paddingVertical: 24, alignItems: 'center' },
-  lead: { ...typeScale.caption, marginBottom: 14 },
-  addCard: {
-    backgroundColor: color.fieldFill,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    padding: 12,
-    gap: 8,
-    marginBottom: 16,
+  loading: { paddingVertical: space.section, alignItems: 'center' },
+  lead: { ...typeScale.caption, marginBottom: space.group },
+  pdfBlock: { marginBottom: space.section, gap: space.gap },
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
   },
-  input: {
-    borderRadius: radius.tile,
-    borderWidth: 1,
-    borderColor: color.line,
+  sheetCard: {
+    width: '100%',
     backgroundColor: color.ground,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    overflow: 'hidden',
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.section,
+    gap: space.group,
+  },
+  sheetFill: { ...StyleSheet.absoluteFillObject, backgroundColor: color.fieldFill },
+  sheetHandle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: color.lineOnGlass,
+    marginTop: space.gap,
+    marginBottom: space.group,
+  },
+  sheetTitle: { ...typeScale.subScreenTitle, marginBottom: space.gap },
+  input: {
+    borderRadius: radius.field,
+    backgroundColor: color.fieldFill,
     color: color.text,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    ...typeScale.rowTitle,
+    paddingHorizontal: space.rowY,
+    minHeight: size.field,
+    ...typeScale.body,
   },
   addBtn: {
-    marginTop: 4,
+    marginTop: space.gap,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     backgroundColor: color.accent,
     borderRadius: radius.pill,
-    minHeight: size.touch,
-    paddingVertical: 10,
+    minHeight: size.button,
   },
-  addBtnText: { ...typeScale.rowMeta, fontWeight: '800', color: color.onAccent },
+  addBtnText: { ...typeScale.button, color: color.onAccent },
   dim: { opacity: 0.55 },
   empty: { ...typeScale.rowMeta },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    gap: space.group,
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: color.line,
   },
   checkBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
@@ -748,76 +813,55 @@ const styles = StyleSheet.create({
   },
   checkOn: { backgroundColor: color.good, borderColor: color.good },
   rowText: { flex: 1 },
-  rowTitle: { ...typeScale.body, fontWeight: '700' },
+  rowTitle: typeScale.rowTitle,
   rowTitleDone: { textDecorationLine: 'line-through', color: color.textOnGlass },
-  qty: { color: color.text, fontWeight: '700' },
-  rowNotes: { ...typeScale.caption, marginTop: 4, lineHeight: 16 },
-  periodBanner: {
-    backgroundColor: color.fieldFill,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.line,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 8,
+  qty: { color: color.text },
+  rowNotes: { ...typeScale.caption, marginTop: space.gap },
+  periodRowWrap: {
+    paddingVertical: space.rowY,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: color.line,
+    gap: space.gap,
   },
-  periodKicker: {
-    ...typeScale.caption,
-    fontWeight: '800',
-    color: color.textOnGlass,
-    marginBottom: 2,
-  },
-  periodText: { ...typeScale.rowTitle, fontWeight: '700' },
-  periodRow: { ...typeScale.caption, fontWeight: '600', marginTop: 4 },
+  periodKicker: typeScale.label,
+  periodText: typeScale.rowTitle,
+  periodRow: { ...typeScale.caption, marginTop: space.gap },
   deleteBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   clearAllBtn: {
-    alignSelf: 'flex-end',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    alignSelf: 'flex-start',
     minHeight: size.touch,
-    paddingHorizontal: 4,
-    marginBottom: 8,
+    justifyContent: 'center',
+    marginTop: space.group,
   },
-  clearAllText: { ...typeScale.rowMeta, fontWeight: '700' },
-  assigneeBlock: { gap: 8 },
-  assigneeLabel: {
-    ...typeScale.caption,
-    fontWeight: '700',
-    color: color.textOnGlass,
-  },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  clearAllText: { ...typeScale.rowTitle, color: color.warn },
+  assigneeBlock: { gap: space.gap },
+  assigneeLabel: typeScale.label,
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   chip: {
     minHeight: size.touch,
-    paddingHorizontal: 10,
+    paddingHorizontal: space.rowY,
     justifyContent: 'center',
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.line,
     backgroundColor: color.fieldFill,
     maxWidth: '100%',
   },
-  chipOn: { backgroundColor: color.selectedFill, borderColor: color.line },
-  chipText: { ...typeScale.caption, fontWeight: '700' },
+  chipOn: { backgroundColor: color.selectedFill },
+  chipText: { ...typeScale.pillButton, color: color.textOnGlass },
   chipTextOn: { color: color.text },
-  assigneeLine: { ...typeScale.caption, fontWeight: '700', marginTop: 4 },
-  assigneeLineMuted: { ...typeScale.caption, fontWeight: '700', marginTop: 4 },
-  modalTitle: { ...typeScale.rowTitle, fontWeight: '800', marginBottom: 4 },
-  modalSub: { ...typeScale.rowMeta, marginBottom: 14 },
-  rowInputs: { flexDirection: 'row', gap: 8 },
-  inputFlex: { flex: 1, marginBottom: 0 },
+  assigneeLine: { ...typeScale.caption, marginTop: space.gap },
+  assigneeLineMuted: { ...typeScale.caption, marginTop: space.gap },
+  modalTitle: { ...typeScale.rowTitle, marginBottom: space.gap },
+  modalSub: { ...typeScale.rowMeta, marginBottom: space.group },
+  rowInputs: { flexDirection: 'row', gap: space.gap },
+  inputFlex: { flex: 1 },
   pdfBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: space.gap,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.line,
-    backgroundColor: color.accent,
+    backgroundColor: color.fieldFill,
     minHeight: size.touch,
-    paddingVertical: 10,
   },
-  pdfBtnText: { ...typeScale.rowMeta, fontWeight: '800', color: color.onAccent },
-  pdfHint: { ...typeScale.caption, lineHeight: 16 },
+  pdfBtnText: { ...typeScale.pillButton, color: color.text },
 })
