@@ -14,7 +14,7 @@ import {
   RefreshControl,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, FileText, Share2, X } from 'lucide-react-native'
@@ -166,6 +166,7 @@ export default function InvoiceDetailScreen() {
         : undefined
   const router = useRouter()
   const tabBarInset = useFloatingTabBarBottomInset()
+  const insets = useSafeAreaInsets()
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null)
@@ -1119,8 +1120,8 @@ export default function InvoiceDetailScreen() {
         presentationStyle="fullScreen"
         onRequestClose={closeStoredPdf}
       >
-        <SafeAreaView style={styles.storedPdfSafe} edges={['top', 'bottom']}>
-          <View style={styles.storedPdfBar}>
+        <View style={[styles.storedPdfSafe, { paddingBottom: insets.bottom }]}>
+          <View style={[styles.storedPdfBar, { paddingTop: insets.top }]}>
             <IconButton
               accessibilityLabel="Close"
               onPress={closeStoredPdf}
@@ -1187,7 +1188,7 @@ export default function InvoiceDetailScreen() {
               <ActivityIndicator color={color.text} size="large" />
             </View>
           )}
-        </SafeAreaView>
+        </View>
       </Modal>
     </SafeAreaView>
     </ScreenBackground>
