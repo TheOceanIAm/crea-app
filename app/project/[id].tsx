@@ -1160,6 +1160,7 @@ export default function ProjectWorkspaceScreen() {
       <CardHero kicker={statusControl} hero={project.title} heroLines={3} />
       {!workspaceOnlyPlan ? (
         scheduleReady ? (
+        <View style={styles.overviewAfterTitle}>
         <ProjectOverviewProductionWindow
           scheduleStart={scheduleStart}
           scheduleEnd={scheduleEnd}
@@ -1171,11 +1172,12 @@ export default function ProjectWorkspaceScreen() {
           lockedByPlan={starterFreelancerPlan}
           readOnly={!canEditProductionSchedule}
         />
+        </View>
         ) : (
           <CreaShimmerBox style={styles.scheduleSkeleton} />
         )
       ) : null}
-      <View style={styles.budgetBlock}>
+      <View style={[styles.budgetBlock, workspaceOnlyPlan ? styles.overviewAfterTitle : null]}>
         <Text style={styles.budgetValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {budgetDisplay.value}
         </Text>
@@ -1557,7 +1559,8 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   tabSkeleton: { height: 18, width: 180, marginHorizontal: space.screenX },
-  scheduleSkeleton: { height: 18, width: '60%', marginTop: space.gap },
+  scheduleSkeleton: { height: 18, width: '60%', marginTop: space.group },
+  overviewAfterTitle: { marginTop: space.group },
   tabRow: {
     flexDirection: 'row',
     gap: 24,
