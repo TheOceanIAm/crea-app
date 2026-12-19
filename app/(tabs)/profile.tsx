@@ -70,7 +70,7 @@ import {
   parseNotificationSettings,
   parsePortfolioProjects,
 } from '@/lib/profileSettingsExtras'
-import { loadPortfolioProjectsForSettings } from '@/lib/freelancerPortfolioTable'
+import { deleteFreelancerPortfolioProject, loadPortfolioProjectsForSettings } from '@/lib/freelancerPortfolioTable'
 import { resolveCanonicalFreelancerHeadline } from '@/lib/freelancerHeadlineSync'
 import { postSyncFreelancerProfileToWeb } from '@/lib/syncFreelancerProfileApi'
 import {
@@ -352,6 +352,8 @@ export default function ProfileScreen() {
   const [projClient, setProjClient] = useState('')
   const [projLink, setProjLink] = useState('')
   const [savingPortfolio, setSavingPortfolio] = useState(false)
+  const [pendingPortfolioDeletes, setPendingPortfolioDeletes] = useState<PortfolioProject[]>([])
+  const [portfolioDeleteError, setPortfolioDeleteError] = useState<string | null>(null)
 
   const [bankHolder, setBankHolder] = useState(boot.cache?.bankHolder ?? '')
   const [bankIban, setBankIban] = useState(boot.cache?.bankIban ?? '')
@@ -416,6 +418,8 @@ export default function ProfileScreen() {
     setPortfolioVimeo(c.portfolioVimeo)
     setPortfolioBehance(c.portfolioBehance)
     setPortfolioProjects(c.portfolioProjects)
+    setPendingPortfolioDeletes([])
+    setPortfolioDeleteError(null)
     setBankHolder(c.bankHolder)
     setBankIban(c.bankIban)
     setBankBic(c.bankBic)
@@ -688,6 +692,8 @@ export default function ProfileScreen() {
       setPortfolioVimeo('')
       setPortfolioBehance('')
       setPortfolioProjects([])
+      setPendingPortfolioDeletes([])
+      setPortfolioDeleteError(null)
       setBankHolder('')
       setBankIban('')
       setBankBic('')
@@ -743,6 +749,8 @@ export default function ProfileScreen() {
           : Promise.resolve({ data: null as CompanyProfileCompletionRow | null }),
       ])
       setPortfolioProjects(mergedPortfolio)
+      setPendingPortfolioDeletes([])
+      setPortfolioDeleteError(null)
       setBankHolder(String(data?.bank_account_holder ?? fp?.bank_account_holder ?? ''))
       setBankIban(String(data?.bank_iban ?? fp?.bank_iban ?? ''))
       setBankBic(String(data?.bank_bic ?? fp?.bank_bic ?? ''))
@@ -1173,7 +1181,17 @@ export default function ProfileScreen() {
       {
         text: 'Remove',
         style: 'destructive',
-        onPress: () => setPortfolioProjects((p) => p.filter((_, i) => i !== index)),
+        onPress: () => {
+          const entry = portfolioProjects[index]
+          setPortfolioProjects((p) => p.filter((_, i) => i !== index))
+          const rowId = entry?.id?.trim()
+          if (rowId) {
+            setPendingPortfolioDeletes((prev) =>
+              prev.some((item) => item.id === rowId) ? prev : [...prev, { ...entry, id: rowId }]
+            )
+          }
+          setPortfolioDeleteError(null)
+        },
       },
     ])
   }
@@ -1209,8 +1227,47 @@ export default function ProfileScreen() {
           return
         }
       }
+      const remainingIds = new Set(
+        portfolioProjects.map((item) => item.id?.trim()).filter((id): id is string => Boolean(id))
+      )
+      const remainingLinks = new Set(
+        portfolioProjects
+          .map((item) => item.link.trim().toLowerCase())
+          .filter((link) => link.length > 0)
+      )
+      const remainingTitleRoles = new Set(
+        portfolioProjects.map(
+          (item) => `${item.title.trim().toLowerCase()}\0${(item.client || item.role || '').trim().toLowerCase()}`
+        )
+      )
+      const failedDeletes: PortfolioProject[] = []
+      let deleteError: string | null = null
+      for (const entry of pendingPortfolioDeletes) {
+        const rowId = entry.id?.trim()
+        if (!rowId) continue
+        if (remainingIds.has(rowId)) continue
+        const link = entry.link.trim().toLowerCase()
+        if (link && remainingLinks.has(link)) continue
+        const titleRole = `${entry.title.trim().toLowerCase()}\0${(entry.client || entry.role || '').trim().toLowerCase()}`
+        if (remainingTitleRoles.has(titleRole)) continue
+        const removed = await deleteFreelancerPortfolioProject(user.id, rowId)
+        if (removed.error) {
+          if (!removed.rowDeleted) failedDeletes.push(entry)
+          deleteError = removed.error
+        }
+      }
+      setPendingPortfolioDeletes(failedDeletes)
+
       const refreshed = await loadPortfolioProjectsForSettings(user.id)
-      setPortfolioProjects(refreshed)
+      const refreshedIds = new Set(refreshed.map((item) => item.id).filter((id): id is string => Boolean(id)))
+      const restored = failedDeletes.filter((item) => item.id && !refreshedIds.has(item.id))
+      setPortfolioProjects(restored.length > 0 ? [...refreshed, ...restored] : refreshed)
+      if (deleteError) {
+        setPortfolioDeleteError(deleteError)
+        setSavingPortfolio(false)
+        return
+      }
+      setPortfolioDeleteError(null)
     }
 
     setSavingPortfolio(false)
@@ -1919,6 +1976,9 @@ export default function ProfileScreen() {
                   <TouchableOpacity style={[styles.primaryBtn, styles.addProjectBtn]} onPress={addPortfolioProject}>
                     <Text style={styles.primaryBtnText}>Add project</Text>
                   </TouchableOpacity>
+                  {portfolioDeleteError ? (
+                    <Text style={styles.portfolioDeleteError}>{portfolioDeleteError}</Text>
+                  ) : null}
                 </View>
               ) : null}
 
@@ -3150,6 +3210,7 @@ const styles = StyleSheet.create({
     marginBottom: space.section,
   },
   linkToInvoicesText: { ...typeScale.rowTitle, color: color.text },
+  portfolioDeleteError: { ...typeScale.caption, color: color.warn, marginTop: space.group },
   projectRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
