@@ -285,7 +285,7 @@ export default function InvoicesListScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void load()
+      void load({ force: true })
     }, [load])
   )
 

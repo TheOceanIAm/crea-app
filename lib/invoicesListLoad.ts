@@ -28,6 +28,8 @@ export type InvoiceListRow = {
   version_no?: number | null
   version_group_id?: string | null
   is_latest?: boolean | null
+  received_at?: string | null
+  pdf_storage_path?: string | null
 }
 
 type ProjectBudgetRow = {

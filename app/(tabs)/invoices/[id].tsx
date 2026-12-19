@@ -11,6 +11,7 @@ import {
   Image,
   Linking,
   Modal,
+  RefreshControl,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -163,6 +164,7 @@ export default function InvoiceDetailScreen() {
   const router = useRouter()
   const tabBarInset = useFloatingTabBarBottomInset()
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null)
   const [forbidden, setForbidden] = useState(false)
   const [viewerRole, setViewerRole] = useState<'company' | 'freelancer' | 'ceo' | null>(null)
@@ -188,12 +190,14 @@ export default function InvoiceDetailScreen() {
   const load = useCallback(async () => {
     if (!id || typeof id !== 'string') {
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -221,6 +225,7 @@ export default function InvoiceDetailScreen() {
         setForbidden(false)
       }
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -233,6 +238,7 @@ export default function InvoiceDetailScreen() {
       setInvoice(null)
       setForbidden(false)
       setLoading(false)
+      setRefreshing(false)
       return
     }
 
@@ -251,6 +257,7 @@ export default function InvoiceDetailScreen() {
       setForbidden(false)
     }
     setLoading(false)
+    setRefreshing(false)
   }, [id])
 
   useEffect(() => {
@@ -730,6 +737,16 @@ export default function InvoiceDetailScreen() {
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: tabBarInset + space.section }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true)
+              void load()
+            }}
+            tintColor={color.text}
+          />
+        }
       >
         <GlassCard>
           <CardHero
