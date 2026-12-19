@@ -11,7 +11,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
 import { supabase } from '@/lib/supabase'
-import { PreviousScreenButton } from '@/components/PreviousScreenButton'
+import { ChevronLeft } from 'lucide-react-native'
+import { IconButton } from '@/components/ui/IconButton'
+import { returnToPreviousScreen } from '@/lib/screenReturn'
+import { ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { useFloatingTabBarBottomInset } from '@/lib/floatingTabBarLayout'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
@@ -36,6 +39,20 @@ import {
 } from '@/lib/invoicesListLoad'
 import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
+
+function FinanceHeader() {
+  const router = useRouter()
+  return (
+    <View style={styles.header}>
+      <IconButton
+        accessibilityLabel="Back"
+        onPress={() => returnToPreviousScreen(router)}
+        icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+      />
+      <Text style={styles.title}>Finance</Text>
+    </View>
+  )
+}
 
 type InvoiceRow = InvoiceListRow
 type BudgetOverview = InvoiceBudgetOverview
@@ -366,7 +383,7 @@ export default function InvoicesListScreen() {
     return (
       <ScreenBackground glow>
         <SafeAreaView style={styles.safe} edges={['top']}>
-          <PreviousScreenButton always />
+          <FinanceHeader />
           <View style={styles.loadingPad}>
             <ScreenListSkeleton rows={6} />
           </View>
@@ -379,7 +396,7 @@ export default function InvoicesListScreen() {
     return (
       <ScreenBackground glow>
         <SafeAreaView style={styles.safe} edges={['top']}>
-          <PreviousScreenButton always />
+          <FinanceHeader />
           <View style={styles.upgradeCenter}>
             <Text style={styles.upgradeTitle}>Invoicing is a Pro feature</Text>
             <Text style={styles.upgradeSub}>
@@ -399,10 +416,7 @@ export default function InvoicesListScreen() {
   return (
     <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <PreviousScreenButton always />
-        <Text style={styles.title}>Finance</Text>
-      </View>
+      <FinanceHeader />
 
       <View style={styles.segmentWrap}>
         <Segmented
@@ -587,8 +601,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.gap,
-    paddingRight: space.screenX,
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
   },
   title: { ...typeScale.subScreenTitle, flex: 1 },
   segmentWrap: { paddingHorizontal: space.screenX, marginTop: space.section },

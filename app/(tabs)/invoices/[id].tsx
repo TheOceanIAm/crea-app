@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusEffect } from '@react-navigation/native'
 import { ChevronLeft, FileText } from 'lucide-react-native'
+import { IconButton } from '@/components/ui/IconButton'
 import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -26,7 +27,7 @@ import * as Sharing from 'expo-sharing'
 import * as FileSystem from 'expo-file-system'
 import { supabase } from '@/lib/supabase'
 import { fetchCreaApi } from '@/lib/creaApiFetch'
-import { ICON_STROKE } from '@/lib/iconTheme'
+import { ICON_STROKE, ICON_STROKE_LARGE } from '@/lib/iconTheme'
 import { isCeoProfile, resolveAppRole } from '@/lib/profileRole'
 import { getCreaWebBaseUrl } from '@/lib/creaWeb'
 import {
@@ -543,9 +544,21 @@ export default function InvoiceDetailScreen() {
   if (loading) {
     return (
       <ScreenBackground glow>
-        <View style={styles.center}>
-          <ActivityIndicator color={color.text} size="large" />
-        </View>
+        <SafeAreaView style={styles.safe} edges={['top']}>
+          <View style={styles.topBar}>
+            <IconButton
+              accessibilityLabel="Back"
+              onPress={goBack}
+              icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+            />
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Invoice
+            </Text>
+          </View>
+          <View style={styles.center}>
+            <ActivityIndicator color={color.text} size="large" />
+          </View>
+        </SafeAreaView>
       </ScreenBackground>
     )
   }
@@ -555,10 +568,14 @@ export default function InvoiceDetailScreen() {
       <ScreenBackground glow>
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-            <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
-            <Text style={styles.backLabel}>Back</Text>
-          </TouchableOpacity>
+          <IconButton
+            accessibilityLabel="Back"
+            onPress={goBack}
+            icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+          />
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            Invoice
+          </Text>
         </View>
         <View style={styles.missingWrap}>
           <Text style={styles.missingTitle}>
@@ -679,12 +696,14 @@ export default function InvoiceDetailScreen() {
     <ScreenBackground glow>
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.backBtn} onPress={goBack} hitSlop={12}>
-          <ChevronLeft size={22} color={color.text} strokeWidth={ICON_STROKE} />
-          <Text style={styles.backLabel} numberOfLines={1}>
-            {backTitle}
-          </Text>
-        </TouchableOpacity>
+        <IconButton
+          accessibilityLabel="Back"
+          onPress={goBack}
+          icon={<ChevronLeft size={20} color={color.text} strokeWidth={ICON_STROKE_LARGE} />}
+        />
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {backTitle}
+        </Text>
       </View>
 
       <ScrollView
@@ -934,17 +953,14 @@ export default function InvoiceDetailScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  topBar: { paddingHorizontal: space.group, paddingBottom: space.gap },
-  backBtn: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    minHeight: 44,
-    paddingHorizontal: space.gap,
+    gap: space.group,
+    paddingHorizontal: space.screenX,
+    paddingBottom: space.gap,
   },
-  backLabel: { ...typeScale.button, flexShrink: 1, color: color.text },
+  headerTitle: { ...typeScale.subScreenTitle, flex: 1 },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: space.screenX, gap: space.section },
   amountMeta: {
