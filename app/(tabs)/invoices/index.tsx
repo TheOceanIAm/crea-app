@@ -21,7 +21,6 @@ import { Field } from '@/components/ui/Field'
 import { CardHero } from '@/components/ui/CardHero'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { ListRow } from '@/components/ui/ListRow'
-import { MetricRow } from '@/components/ui/MetricRow'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { Segmented } from '@/components/ui/Segmented'
 import { StatusTag } from '@/components/ui/StatusTag'
@@ -419,6 +418,17 @@ export default function InvoicesListScreen() {
   const paidCount = rows.filter((r) => String(r.status).toLowerCase() === 'paid').length
   const pendingCount = rows.filter((r) => String(r.status).toLowerCase() === 'pending').length
   const overdueCount = rows.filter((r) => String(r.status).toLowerCase() === 'overdue').length
+  const parsedAnnualBudget = Number(annualBudgetAmount.trim().replace(',', '.'))
+  const annualBudgetValue =
+    budgetOverview?.annualBudget ??
+    (annualBudgetAmount.trim() && Number.isFinite(parsedAnnualBudget) ? parsedAnnualBudget : null)
+  const annualSpent = budgetOverview?.paidInvoices ?? 0
+  const annualRemaining = annualBudgetValue != null ? annualBudgetValue - annualSpent : null
+  const annualCurrency = annualBudgetCurrency.trim() || budgetOverview?.currency || 'EUR'
+  const annualProgress =
+    annualBudgetValue != null && annualBudgetValue > 0
+      ? Math.min(1, Math.max(0, annualSpent / annualBudgetValue))
+      : undefined
 
   return (
     <ScreenBackground glow>
@@ -447,46 +457,43 @@ export default function InvoicesListScreen() {
         ListHeaderComponent={
           <>
             {segment === 'budget' && showBudgetOverview && budgetOverview ? (
-              <GlassCard style={styles.summaryCard}>
-                <CardHero
-                  kicker={
-                    perspective === 'company'
-                      ? `Total paid · ${paidCount}`
-                      : `Earned · ${new Date().getFullYear()}`
-                  }
-                  hero={money(budgetOverview.paidInvoices, budgetOverview.currency)}
-                  heroLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.6}
-                />
-                <View style={styles.summaryFollow}>
-                <MetricRow
-                    items={
+              <>
+                <GlassCard style={styles.summaryCard}>
+                  <CardHero
+                    kicker={
                       perspective === 'company'
-                        ? [
-                            {
-                              value: money(budgetOverview.pendingCosts, budgetOverview.currency),
-                              label: `Pending · ${pendingCount}`,
-                            },
-                            {
-                              value: money(budgetOverview.overdueCosts, budgetOverview.currency),
-                              label: `Overdue · ${overdueCount}`,
-                            },
-                            {
-                              value: money(budgetOverview.activeProjectCosts, budgetOverview.currency),
-                              label: `Est. active · ${budgetOverview.projects}`,
-                            },
-                          ]
-                        : [
-                            {
-                              value: money(budgetOverview.pendingCosts, budgetOverview.currency),
-                              label: `Pending · ${pendingCount}`,
-                            },
-                          ]
+                        ? `Total paid · ${paidCount}`
+                        : `Earned · ${new Date().getFullYear()}`
                     }
-                />
-                </View>
-              </GlassCard>
+                    hero={money(budgetOverview.paidInvoices, budgetOverview.currency)}
+                    progress={perspective === 'company' ? annualProgress : undefined}
+                    progressLabel="Annual budget spent"
+                  />
+                </GlassCard>
+                {perspective === 'company' ? (
+                  <View style={styles.budgetMetrics}>
+                    <ListRow
+                      title={`Pending · ${pendingCount}`}
+                      value={money(budgetOverview.pendingCosts, budgetOverview.currency)}
+                    />
+                    <ListRow
+                      title={`Overdue · ${overdueCount}`}
+                      value={money(budgetOverview.overdueCosts, budgetOverview.currency)}
+                    />
+                    <ListRow
+                      title={`Est. active · ${budgetOverview.projects}`}
+                      value={money(budgetOverview.activeProjectCosts, budgetOverview.currency)}
+                      divider={false}
+                    />
+                  </View>
+                ) : (
+                  <ListRow
+                    title={`Pending · ${pendingCount}`}
+                    value={money(budgetOverview.pendingCosts, budgetOverview.currency)}
+                    divider={false}
+                  />
+                )}
+              </>
             ) : null}
             {segment === 'invoices' && perspective === 'freelancer' && readyToInvoice.length > 0 ? (
               <View style={styles.readyBlock}>
@@ -514,6 +521,16 @@ export default function InvoicesListScreen() {
                   onPress={() => setAnnualBudgetOpen((open) => !open)}
                   divider={false}
                 />
+                {annualBudgetValue != null && annualRemaining != null ? (
+                  <>
+                    <ListRow title="Spent" value={money(annualSpent, annualCurrency)} />
+                    <ListRow
+                      title="Remaining"
+                      value={money(annualRemaining, annualCurrency)}
+                      divider={annualBudgetOpen}
+                    />
+                  </>
+                ) : null}
                 {annualBudgetOpen ? (
                   <View style={styles.annualFields}>
                     <Field
@@ -627,7 +644,7 @@ const styles = StyleSheet.create({
   listFlex: { flex: 1 },
   list: { paddingHorizontal: space.screenX, paddingTop: space.section, paddingBottom: space.sectionBreak },
   summaryCard: { marginBottom: space.section },
-  summaryFollow: { marginTop: space.section },
+  budgetMetrics: { marginBottom: space.section },
   readyBlock: { marginTop: space.section },
   sectionLabel: { ...typeScale.label },
   annualBudgetBlock: { marginTop: space.sectionBreak },
