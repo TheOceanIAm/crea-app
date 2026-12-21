@@ -194,6 +194,55 @@ function crewJobRole(roleDisplay: string | null | undefined, memberRole: string)
   return role || roleLabel(memberRole)
 }
 
+function trimContact(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
+function rosterContact(email: unknown, phone: unknown, contactEmail?: unknown, contactPhone?: unknown) {
+  return {
+    email: trimContact(contactEmail) || trimContact(email),
+    phone: trimContact(contactPhone) || trimContact(phone),
+  }
+}
+
+async function openCrewContact(kind: 'email' | 'phone', raw: string) {
+  const value = raw.trim()
+  if (!value) return
+  const url = kind === 'email' ? `mailto:${value}` : `tel:${value.replace(/\s+/g, '')}`
+  try {
+    await Linking.openURL(url)
+  } catch {
+    Alert.alert(
+      kind === 'email' ? 'Email' : 'Call',
+      kind === 'email' ? 'Email is not available on this device.' : 'Phone calls are not available on this device.',
+    )
+  }
+}
+
+function CrewContactLink({
+  label,
+  value,
+  kind,
+  name,
+}: {
+  label: string
+  value: string
+  kind: 'email' | 'phone'
+  name: string
+}) {
+  return (
+    <TouchableOpacity
+      style={styles.contactLink}
+      onPress={() => void openCrewContact(kind, value)}
+      accessibilityRole="link"
+      accessibilityLabel={kind === 'email' ? `Email ${name}` : `Call ${name}`}
+    >
+      <Text style={styles.modalReadonlyLabel}>{label}</Text>
+      <Text style={styles.modalReadonlyValue}>{value}</Text>
+    </TouchableOpacity>
+  )
+}
+
 function PersonCard({
   name,
   role,
@@ -308,7 +357,16 @@ export function ProjectCrewTab({
   }
   const [rows, setRows] = useState<CrewRow[]>([])
   const [roster, setRoster] = useState<
-    { id: string; profileId: string | null; name: string; role: string; avatarUrl: string | null; days: string | null }[]
+    {
+      id: string
+      profileId: string | null
+      name: string
+      role: string
+      avatarUrl: string | null
+      days: string | null
+      email: string | null
+      phone: string | null
+    }[]
   >([])
   const [pendingInvites, setPendingInvites] = useState<ProjectCrewInvite[]>([])
   const [loading, setLoading] = useState(true)
@@ -378,6 +436,7 @@ export function ProjectCrewTab({
             role: person.role_display || person.member_role || 'Crew',
             avatarUrl: person.source === 'registered' ? person.avatar_url : null,
             days: formatBookedSlotsSummary(person.bookingSlots),
+            ...rosterContact(person.email, person.phone, person.contact_email, person.contact_phone),
           })),
         )
         setRows([])
@@ -406,6 +465,7 @@ export function ProjectCrewTab({
                 role: person.role_display || person.member_role || 'Crew',
                 avatarUrl: person.source === 'registered' ? person.avatar_url : null,
                 days: formatBookedSlotsSummary(person.bookingSlots),
+                ...rosterContact(person.email, person.phone, person.contact_email, person.contact_phone),
               })),
             )
             setUsingOfflinePack(true)
@@ -432,6 +492,7 @@ export function ProjectCrewTab({
               role: (typeof row.role === 'string' && row.role.trim()) || 'Crew',
               avatarUrl: avatar || null,
               days: formatBookedSlotsSummary(slots),
+              ...rosterContact(row.email, row.phone),
             }
           })
           .filter((person) => person.id)
@@ -1127,13 +1188,7 @@ export function ProjectCrewTab({
       Alert.alert('Call', 'No phone number available.')
       return
     }
-    const url = `tel:${raw.replace(/\s+/g, '')}`
-    const canOpen = await Linking.canOpenURL(url)
-    if (!canOpen) {
-      Alert.alert('Call', 'Phone calls are not available on this device.')
-      return
-    }
-    await Linking.openURL(url)
+    await openCrewContact('phone', raw)
   }
 
   const emailPerson = async () => {
@@ -1144,13 +1199,7 @@ export function ProjectCrewTab({
       Alert.alert('Email', 'No email address available.')
       return
     }
-    const url = `mailto:${raw}`
-    const canOpen = await Linking.canOpenURL(url)
-    if (!canOpen) {
-      Alert.alert('Email', 'Email is not available on this device.')
-      return
-    }
-    await Linking.openURL(url)
+    await openCrewContact('email', raw)
   }
 
   const renderAddCrewForm = () => (
@@ -1286,18 +1335,32 @@ export function ProjectCrewTab({
                 ) : null}
                 <View style={styles.projectContactSection}>
                   <Text style={styles.modalSectionKicker}>Contact</Text>
-                  <View style={styles.modalReadonlyBlock}>
-                    <Text style={styles.modalReadonlyLabel}>Email</Text>
-                    <Text style={styles.modalReadonlyValue}>
-                      {(selectedCrew.email ?? '').trim() || '—'}
-                    </Text>
-                  </View>
-                  <View style={styles.modalReadonlyBlock}>
-                    <Text style={styles.modalReadonlyLabel}>Phone</Text>
-                    <Text style={styles.modalReadonlyValue}>
-                      {(selectedCrew.phone ?? '').trim() || '—'}
-                    </Text>
-                  </View>
+                  {(selectedCrew.email ?? '').trim() ? (
+                    <CrewContactLink
+                      label="Email"
+                      value={(selectedCrew.email ?? '').trim()}
+                      kind="email"
+                      name={selectedCrew.name}
+                    />
+                  ) : (
+                    <View style={styles.modalReadonlyBlock}>
+                      <Text style={styles.modalReadonlyLabel}>Email</Text>
+                      <Text style={styles.modalReadonlyValue}>—</Text>
+                    </View>
+                  )}
+                  {(selectedCrew.phone ?? '').trim() ? (
+                    <CrewContactLink
+                      label="Phone"
+                      value={(selectedCrew.phone ?? '').trim()}
+                      kind="phone"
+                      name={selectedCrew.name}
+                    />
+                  ) : (
+                    <View style={styles.modalReadonlyBlock}>
+                      <Text style={styles.modalReadonlyLabel}>Phone</Text>
+                      <Text style={styles.modalReadonlyValue}>—</Text>
+                    </View>
+                  )}
                 </View>
               </>
             ) : null}
@@ -1683,6 +1746,12 @@ export function ProjectCrewTab({
                       <Text style={styles.modalReadonlyLabel}>Crew days</Text>
                       <Text style={styles.modalReadonlyValue}>{person.days}</Text>
                     </View>
+                  ) : null}
+                  {person.email ? (
+                    <CrewContactLink label="Email" value={person.email} kind="email" name={person.name} />
+                  ) : null}
+                  {person.phone ? (
+                    <CrewContactLink label="Phone" value={person.phone} kind="phone" name={person.name} />
                   ) : null}
                   {person.profileId ? (
                     <TouchableOpacity
@@ -2229,6 +2298,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   modalReadonlyBlock: {
+    marginBottom: 10,
+  },
+  contactLink: {
+    minHeight: size.touch,
+    justifyContent: 'center',
     marginBottom: 10,
   },
   modalReadonlyLabel: {
