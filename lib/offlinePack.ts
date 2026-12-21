@@ -503,21 +503,13 @@ export async function downloadOfflinePack(opts: {
     jobId = String((projRow as { job_id?: string | null } | null)?.job_id ?? '').trim()
   }
 
-  const membersQuery = canReadCrewDirectory
-    ? supabase
-        .from('project_members')
-        .select(
-          'id, profile_id, member_role, scheduling_start_date, scheduling_end_date, booked_dates, contact_email, contact_phone, contact_label, works_as, profiles(name, avatar_url, headline, email)'
-        )
-        .eq('project_id', projectId)
-        .order('member_role', { ascending: true })
-    : supabase
-        .from('project_members')
-        .select(
-          'id, profile_id, member_role, scheduling_start_date, scheduling_end_date, booked_dates, works_as, profiles(name, avatar_url, headline)'
-        )
-        .eq('project_id', projectId)
-        .order('member_role', { ascending: true })
+  const membersQuery = supabase
+    .from('project_members')
+    .select(
+      'id, profile_id, member_role, scheduling_start_date, scheduling_end_date, booked_dates, contact_email, contact_phone, contact_label, works_as, profiles(name, avatar_url, headline, email)'
+    )
+    .eq('project_id', projectId)
+    .order('member_role', { ascending: true })
   const manualQuery = canReadCrewDirectory
     ? supabase
         .from('project_manual_crew_readable')
@@ -528,7 +520,9 @@ export async function downloadOfflinePack(opts: {
         .order('created_at', { ascending: true })
     : supabase
         .from('project_manual_crew_readable')
-        .select('id, name, member_role, booked_dates, scheduling_start_date, scheduling_end_date, claimed_profile_id')
+        .select(
+          'id, name, member_role, email, phone, booked_dates, scheduling_start_date, scheduling_end_date, claimed_profile_id'
+        )
         .eq('project_id', projectId)
         .order('created_at', { ascending: true })
 
@@ -605,14 +599,11 @@ export async function downloadOfflinePack(opts: {
         name: p?.name || 'Member',
         subtitle,
         role_display: roleDisplay,
-        email:
-          canReadCrewDirectory && typeof p?.email === 'string' && p.email.trim() ? p.email.trim() : null,
-        phone: null,
+        email: typeof p?.email === 'string' && p.email.trim() ? p.email.trim() : null,
+        phone: typeof m.contact_phone === 'string' && m.contact_phone.trim() ? m.contact_phone.trim() : null,
         avatar_url: avatar,
-        contact_email:
-          canReadCrewDirectory && typeof m.contact_email === 'string' ? m.contact_email : null,
-        contact_phone:
-          canReadCrewDirectory && typeof m.contact_phone === 'string' ? m.contact_phone : null,
+        contact_email: typeof m.contact_email === 'string' ? m.contact_email : null,
+        contact_phone: typeof m.contact_phone === 'string' ? m.contact_phone : null,
         contact_label: typeof m.contact_label === 'string' ? m.contact_label : null,
         scheduling_start_date:
           typeof m.scheduling_start_date === 'string' ? m.scheduling_start_date.slice(0, 10) : null,
@@ -644,8 +635,8 @@ export async function downloadOfflinePack(opts: {
         role_display: role || 'Crew',
         name: String(m.name ?? 'Crew'),
         subtitle: `${role || 'Crew'}${rateNote}${shootNote ? ` · ${shootNote}` : ''}`,
-        email: canReadCrewDirectory && typeof m.email === 'string' && m.email.trim() ? m.email.trim() : null,
-        phone: canReadCrewDirectory && typeof m.phone === 'string' && m.phone.trim() ? m.phone.trim() : null,
+        email: typeof m.email === 'string' && m.email.trim() ? m.email.trim() : null,
+        phone: typeof m.phone === 'string' && m.phone.trim() ? m.phone.trim() : null,
         bookingDates: calendarDatesFromSlots(bookingSlots),
         bookingSlots,
         day_rate_amount: dayRate,
