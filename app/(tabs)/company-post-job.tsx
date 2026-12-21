@@ -287,7 +287,7 @@ export default function CompanyPostJobScreen() {
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + space.section }]}
       >
-        <Text style={styles.sub}>Freelancers apply from Jobs. Reviewing applicants needs Pro.</Text>
+        <Text style={styles.sub}>Reviewing applicants needs Pro.</Text>
 
         <Field
           label="Project title"
@@ -295,10 +295,8 @@ export default function CompanyPostJobScreen() {
           onChangeText={setTitle}
           placeholder="e.g. Spring campaign — hero film"
         />
-        <Text style={styles.hint}>Freelancers see this title prefilled on the invoice.</Text>
 
         <Text style={styles.blockLabel}>Roles</Text>
-        <Text style={styles.hint}>One listing. Feed filters match any of these roles.</Text>
         {selectedCategories.length > 0 ? (
           <View style={styles.chipRow}>
             {selectedCategories.map((c) => (
@@ -352,7 +350,12 @@ export default function CompanyPostJobScreen() {
                 onPress={() => toggleRole(c)}
               />
             ))}
-            <Chip label="Add role" accessibilityLabel="Show more roles" onPress={() => setRolesExpanded(true)} />
+            <Chip
+              label="More"
+              solid
+              accessibilityLabel="Show more roles"
+              onPress={() => setRolesExpanded(true)}
+            />
           </View>
         )}
 
@@ -396,7 +399,6 @@ export default function CompanyPostJobScreen() {
         />
 
         <Text style={styles.blockLabel}>Production window (optional)</Text>
-        <Text style={styles.hint}>These dates block the lead freelancer&apos;s public calendar.</Text>
         <View style={styles.split}>
           <View style={styles.splitItem}>
             <Field
@@ -462,8 +464,7 @@ const styles = StyleSheet.create({
     gap: space.gap,
   },
   backText: { ...typeScale.rowMeta, color: color.text },
-  sub: typeScale.caption,
-  hint: { ...typeScale.caption, marginTop: space.gap },
+  sub: { ...typeScale.caption, marginBottom: space.section },
   blockLabel: { ...typeScale.label, marginTop: space.section, marginBottom: space.group },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap, marginTop: space.group },
   roleLessBtn: { minHeight: size.touch, justifyContent: 'center', alignSelf: 'flex-start' },
