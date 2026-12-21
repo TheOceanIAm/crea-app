@@ -513,6 +513,7 @@ export function ProductionTab({
   }, [callSheetCrew, userId, callDraft, dayTimesDraft.general_call, placesDraft.basecamp, projectLocation])
   const callSheetDirtyRef = useRef(false)
   const prevCallSheetOpenRef = useRef(false)
+  const autoCreateDayRef = useRef<string | null>(null)
   const [exportingPdf, setExportingPdf] = useState(false)
   /** `null` = category hub; otherwise full-screen feature */
   const [openFeature, setOpenFeature] = useState<ProductionSectionId | null>(productionFeatureFromLink(initialFeature))
@@ -1134,6 +1135,15 @@ export function ProductionTab({
       call_sheet: {},
     })
   }
+
+  useEffect(() => {
+    if (openFeature !== 'call_sheet') return
+    if (!isCompany || usingOfflinePack || loading || prodDay || creatingDay) return
+    if (!productionDays.includes(shootDay)) return
+    if (autoCreateDayRef.current === shootDay) return
+    autoCreateDayRef.current = shootDay
+    void createToday()
+  }, [openFeature, isCompany, usingOfflinePack, loading, prodDay, creatingDay, productionDays, shootDay])
 
   const saveCallSheet = async () => {
     if (!prodDay) return
