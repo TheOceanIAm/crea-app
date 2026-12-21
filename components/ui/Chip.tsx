@@ -4,11 +4,12 @@ import { color, radius, space, type as typeScale } from '@/lib/theme'
 type Props = {
   label: string
   selected?: boolean
+  solid?: boolean
   onPress?: () => void
   accessibilityLabel?: string
 }
 
-export function Chip({ label, selected = false, onPress, accessibilityLabel }: Props) {
+export function Chip({ label, selected = false, solid = false, onPress, accessibilityLabel }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -16,9 +17,9 @@ export function Chip({ label, selected = false, onPress, accessibilityLabel }: P
       accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={space.gap}
-      style={[styles.chip, selected ? styles.selected : styles.idle]}
+      style={[styles.chip, solid ? styles.solid : selected ? styles.selected : styles.idle]}
     >
-      <Text style={selected ? styles.selectedText : styles.idleText}>{label}</Text>
+      <Text style={solid ? styles.solidText : selected ? styles.selectedText : styles.idleText}>{label}</Text>
     </Pressable>
   )
 }
@@ -48,5 +49,13 @@ const styles = StyleSheet.create({
     ...typeScale.pillButton,
     fontWeight: '500',
     color: color.text,
+  },
+  solid: {
+    backgroundColor: color.text,
+  },
+  solidText: {
+    ...typeScale.pillButton,
+    fontWeight: '500',
+    color: color.ground,
   },
 })
