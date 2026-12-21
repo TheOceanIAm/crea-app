@@ -777,7 +777,7 @@ export default function JobsListScreen() {
                 onPress={() => {
                   const generalUrl = normalizeExternalUrl(activeExternalJob?.contact_url ?? '')
                   if (generalUrl) {
-                    openExternalUrl(generalUrl, 'Apply via')
+                    openExternalUrl(generalUrl, 'Apply')
                     return
                   }
                   const email = activeExternalJob?.contact_email?.trim()
@@ -785,9 +785,11 @@ export default function JobsListScreen() {
                 }}
                 activeOpacity={0.85}
                 disabled={!activeExternalJob?.contact_email && !normalizeExternalUrl(activeExternalJob?.contact_url ?? '')}
+                accessibilityRole="button"
+                accessibilityLabel={normalizeExternalUrl(activeExternalJob?.contact_url ?? '') ? 'Apply' : 'Open email'}
               >
                 <Text style={styles.modalPrimaryText}>
-                  {normalizeExternalUrl(activeExternalJob?.contact_url ?? '') ? 'Apply via' : 'Open email'}
+                  {normalizeExternalUrl(activeExternalJob?.contact_url ?? '') ? 'Apply' : 'Open email'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1048,7 +1050,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.avatarFill,
     overflow: 'hidden',
   },
-  companyLogoImage: { width: '100%', height: '100%' },
+  companyLogoImage: { width: '100%', height: '100%', transform: [{ scale: 512 / 452 }] },
   companyLogoPlaceholder: {
     width: size.avatar,
     height: size.avatar,
