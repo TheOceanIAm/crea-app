@@ -1123,6 +1123,7 @@ export default function ProjectWorkspaceScreen() {
       ? [{ value: String(pipelineStatCount), label: 'Applicants' }]
       : []),
   ]
+  const overviewLocation = project.location?.trim() || ''
   const statusControl = statusEditable ? (
         <Dropdown
           align="start"
@@ -1177,7 +1178,13 @@ export default function ProjectWorkspaceScreen() {
           <CreaShimmerBox style={styles.scheduleSkeleton} />
         )
       ) : null}
-      <View style={[styles.budgetBlock, workspaceOnlyPlan ? styles.overviewAfterTitle : null]}>
+      <View style={[styles.locationBlock, workspaceOnlyPlan ? styles.overviewAfterTitle : null]}>
+        <Text style={styles.locationLabel}>Location</Text>
+        <Text style={overviewLocation ? styles.locationValue : styles.locationValueMuted} numberOfLines={2}>
+          {overviewLocation || 'No location set'}
+        </Text>
+      </View>
+      <View style={styles.budgetBlock}>
         <Text style={styles.budgetValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {budgetDisplay.value}
         </Text>
@@ -1628,6 +1635,15 @@ const styles = StyleSheet.create({
   statusChipLocked: { opacity: 0.55 },
   overviewContentInput: { minHeight: 120 },
   statusMenuBtn: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.touch },
+  locationBlock: {
+    borderTopWidth: 1,
+    borderTopColor: color.lineOnGlass,
+    paddingVertical: space.rowY,
+    gap: space.gap,
+  },
+  locationLabel: typeScale.label,
+  locationValue: { ...typeScale.rowTitle, fontWeight: '600' },
+  locationValueMuted: { ...typeScale.rowTitle, color: color.textOnGlass },
   budgetBlock: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.lineOnGlass,
