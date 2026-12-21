@@ -7,6 +7,8 @@ import { color, radius, size, space, type as typeScale } from '@/lib/theme'
 import { parseWorkLocation, workLocationTitle } from '@/lib/workLocationDisplay'
 
 const LOGO = 32
+/** Stored marks sit inside a 512 px square with a 30 px inset. Scale crops that ring so the mark fills the circle. */
+const LOGO_FILL_SCALE = 512 / 452
 
 type SecondaryAction = {
   label: string
@@ -100,7 +102,9 @@ export function JobListingCard({
     >
       <View style={styles.companyRow}>
         {logo ? (
-          <Image source={{ uri: logo }} style={styles.logo} />
+          <View style={styles.logoClip}>
+            <Image source={{ uri: logo }} style={styles.logo} resizeMode="cover" />
+          </View>
         ) : (
           <View style={styles.logoFallback}>
             <Text style={styles.logoLetter}>{companyInitial(companyName)}</Text>
@@ -169,11 +173,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.gap,
   },
-  logo: {
+  logoClip: {
     width: LOGO,
     height: LOGO,
     borderRadius: radius.pill,
     backgroundColor: color.avatarFill,
+    overflow: 'hidden',
+  },
+  logo: {
+    width: LOGO,
+    height: LOGO,
+    transform: [{ scale: LOGO_FILL_SCALE }],
   },
   logoFallback: {
     width: LOGO,
