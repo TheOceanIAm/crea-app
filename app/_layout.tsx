@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { ImageCropHost } from '@/components/ImageCropHost'
 import { SubscriptionPaywallGate } from '@/components/SubscriptionPaywallGate'
 import { LastSeenPing } from '@/components/LastSeenPing'
+import { AuthSessionBridge } from '@/components/AuthSessionBridge'
 import { InAppNotificationBridge } from '@/components/InAppNotificationBridge'
 import * as Notifications from 'expo-notifications'
 import { Stack, useRouter, type Href } from 'expo-router'
@@ -149,6 +150,7 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
           <BootstrapAuthGate>
           <AuthDeepLinkBridge />
+          <AuthSessionBridge />
           <LastSeenPing />
           <EasUpdateBootstrap />
           <SubscriptionPaywallGate />

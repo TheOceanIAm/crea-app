@@ -33,7 +33,7 @@ import { peekWarmedOverview } from '@/lib/warmAppCaches'
 import { ScreenListSkeleton } from '@/components/ScreenSkeletons'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { color, radius, size, space, type as typeScale } from '@/lib/theme'
-import { messagesKey } from '@/lib/queryKeys'
+import { authUserIdKey, messagesKey } from '@/lib/queryKeys'
 import { prefetchConversation } from '@/lib/conversationCache'
 import { LIST_STALE_MS } from '@/lib/cachePolicy'
 
@@ -88,7 +88,7 @@ export default function MessagesScreen() {
 
   // Auth user id — seeded synchronously from the warm bootstrap cache for instant paint.
   const authQuery = useQuery({
-    queryKey: ['authUserId'],
+    queryKey: authUserIdKey,
     queryFn: async () => {
       const { data } = await supabase.auth.getUser()
       return data.user?.id ?? null

@@ -60,15 +60,13 @@ export function DashboardOverviewSection({
 
   const workspaceOnly = isFreelancerProfile(role ?? undefined) && !isFreelancerPro(freelancerPlan)
 
-  if (loading && !overview) {
+  if (!overview) {
     return (
       <View style={styles.shell}>
         <DashboardSkeleton />
       </View>
     )
   }
-
-  if (!overview) return null
 
   const firstName = name.split(' ')[0] || name || 'there'
 

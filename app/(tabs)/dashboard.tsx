@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { usePathname, useRouter, type Href } from 'expo-router'
@@ -23,6 +23,7 @@ export default function DashboardScreen() {
   const { overview, loading, refresh } = useDashboardOverview()
   const [refreshing, setRefreshing] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
+  const retriedEmptyOverview = useRef(false)
   const tabBarInset = useFloatingTabBarBottomInset()
   const { unreadDmCount } = useUnreadDmCount(userId, true)
   const showNewProject = isCompanyProfile(overview?.role ?? undefined)
@@ -38,6 +39,16 @@ export default function DashboardScreen() {
     await refresh({ bustCache: true })
     setRefreshing(false)
   }, [refresh])
+
+  useEffect(() => {
+    if (overview) {
+      retriedEmptyOverview.current = false
+      return
+    }
+    if (loading || retriedEmptyOverview.current) return
+    retriedEmptyOverview.current = true
+    void refresh({ bustCache: true, force: true })
+  }, [loading, overview, refresh])
 
   const openMessages = () => {
     setScreenReturn((pathname || '/(tabs)/dashboard') as Href)

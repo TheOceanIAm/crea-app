@@ -52,3 +52,12 @@ export function consumeWarmedPinboard(userId: string): PinboardPost[] | null {
   warmedPinboardFetchedAt = 0
   return posts
 }
+
+/** Drop the previous account's warm handoff so the next login cannot paint it. */
+export function clearWarmedCaches(): void {
+  warmedOverview = null
+  warmedPinboardUserId = null
+  warmedPinboardPosts = null
+  warmedPinboardReady = false
+  warmedPinboardFetchedAt = 0
+}

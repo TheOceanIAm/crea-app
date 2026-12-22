@@ -28,3 +28,7 @@ export function clearCacheByPrefix(prefix: string): void {
 export function deleteCache(key: string): void {
   store.delete(key)
 }
+
+export function clearAllCache(): void {
+  store.clear()
+}

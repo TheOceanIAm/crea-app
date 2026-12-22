@@ -224,8 +224,12 @@ async function fetchDashboardOverviewFromApi(
       if (__DEV__ && error) console.warn('[dashboard] API', error)
       return null
     }
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+    const sessionUserId = session?.user?.id ?? userId
     return {
-      userId,
+      userId: sessionUserId,
       name: data.name,
       role: data.role ?? null,
       avatarUrl: data.avatarUrl ?? null,
@@ -418,14 +422,17 @@ export async function loadDashboardOverview(
   const {
     data: { session },
   } = await supabase.auth.getSession()
+  const sessionUserId = session?.user?.id ?? null
+  if (!sessionUserId) return null
+  const resolvedUserId = sessionUserId
   const metaRole = String(session?.user?.user_metadata?.role ?? '').toLowerCase()
-  if (metaRole === 'ceo' || isCeoUserId(userId)) {
-    return loadDashboardOverviewLocal(userId)
+  if (metaRole === 'ceo' || isCeoUserId(resolvedUserId)) {
+    return loadDashboardOverviewLocal(resolvedUserId)
   }
 
   // Start local path immediately so a cold/hung API doesn't block the tab.
-  const localPromise = loadDashboardOverviewLocal(userId)
-  const fromApi = await fetchDashboardOverviewFromApi(userId)
+  const localPromise = loadDashboardOverviewLocal(resolvedUserId)
+  const fromApi = await fetchDashboardOverviewFromApi(resolvedUserId)
   if (fromApi) return fromApi
   return localPromise
 }

@@ -96,49 +96,62 @@ export default function TabLayout() {
       setUserId(data.session?.user?.id ?? null)
     })
 
+    const syncTabsForSession = async () => {
+      const user = await getAuthUser()
+      if (!user) {
+        setUserId(null)
+        setUnreadAlertsCount(0)
+        setShowWorkspaceProjectsTab(false)
+        setShowMarketplaceJobsTab(false)
+        setShowTalentPoolTab(false)
+        return
+      }
+      setUserId(user.id)
+
+      const hints = await readBootstrapHints(user.id)
+      const diskOverview = await hydrateDashboardOverviewFromDisk(user.id)
+      const role = resolveAppRole(diskOverview?.role ?? hints?.role, user)
+      const isCompanyAccount = role === 'company'
+      const isFreelancerAccount = isFreelancerProfile(role)
+      setShowWorkspaceProjectsTab(isCompanyAccount || isFreelancerAccount)
+      setShowMarketplaceJobsTab(isFreelancerAccount)
+      setShowTalentPoolTab(isCompanyAccount || isFreelancerAccount || isCeoProfile(role))
+
+      if (!hints && !diskOverview) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role, subscription_tier, onboarding_completed, name')
+          .eq('id', user.id)
+          .maybeSingle()
+        const fetchedRole = resolveAppRole(profile?.role, user)
+        const fetchedFreelancer = isFreelancerProfile(fetchedRole)
+        setShowWorkspaceProjectsTab(fetchedRole === 'company' || fetchedFreelancer)
+        setShowMarketplaceJobsTab(fetchedFreelancer)
+        setShowTalentPoolTab(fetchedRole === 'company' || fetchedFreelancer || isCeoProfile(fetchedRole))
+        await writeBootstrapHints(user.id, {
+          role: fetchedRole,
+          onboardingCompleted: !profileNeedsOnboarding(profile),
+        })
+      }
+
+      await loadUnreadAlertsCount(user.id)
+      if (Platform.OS !== 'web') {
+        void registerPushTokenSilently()
+      }
+    }
+
     const task = InteractionManager.runAfterInteractions(() => {
-      void (async () => {
-        const user = await getAuthUser()
-        if (!user) {
-          setUserId(null)
-          setUnreadAlertsCount(0)
-          return
-        }
-        setUserId(user.id)
-
-        const hints = await readBootstrapHints(user.id)
-        const diskOverview = await hydrateDashboardOverviewFromDisk(user.id)
-        const role = resolveAppRole(diskOverview?.role ?? hints?.role, user)
-        const isCompanyAccount = role === 'company'
-        const isFreelancerAccount = isFreelancerProfile(role)
-        setShowWorkspaceProjectsTab(isCompanyAccount || isFreelancerAccount)
-        setShowMarketplaceJobsTab(isFreelancerAccount)
-        setShowTalentPoolTab(isCompanyAccount || isFreelancerAccount || isCeoProfile(role))
-
-        if (!hints && !diskOverview) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role, subscription_tier, onboarding_completed, name')
-            .eq('id', user.id)
-            .maybeSingle()
-          const fetchedRole = resolveAppRole(profile?.role, user)
-          const fetchedFreelancer = isFreelancerProfile(fetchedRole)
-          setShowWorkspaceProjectsTab(fetchedRole === 'company' || fetchedFreelancer)
-          setShowMarketplaceJobsTab(fetchedFreelancer)
-          setShowTalentPoolTab(fetchedRole === 'company' || fetchedFreelancer || isCeoProfile(fetchedRole))
-          await writeBootstrapHints(user.id, {
-            role: fetchedRole,
-            onboardingCompleted: !profileNeedsOnboarding(profile),
-          })
-        }
-
-        await loadUnreadAlertsCount(user.id)
-        if (Platform.OS !== 'web') {
-          void registerPushTokenSilently()
-        }
-      })()
+      void syncTabsForSession()
     })
-    return () => task.cancel()
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      void syncTabsForSession()
+    })
+    return () => {
+      task.cancel()
+      subscription.unsubscribe()
+    }
   }, [loadUnreadAlertsCount])
 
   useEffect(() => {

@@ -13,6 +13,7 @@ import {
   type DashboardOverviewData,
 } from '@/lib/dashboardOverview'
 import { deleteCache } from '@/lib/appCache'
+import { authUserIdKey } from '@/lib/queryKeys'
 import {
   consumeWarmedOverview,
   peekWarmedOverview,
@@ -39,7 +40,7 @@ export function useDashboardOverview() {
   const initial = readInitialOverview()
 
   const authQuery = useQuery({
-    queryKey: ['authUserId'],
+    queryKey: authUserIdKey,
     queryFn: async () => {
       const { data } = await supabase.auth.getSession()
       return data.session?.user?.id ?? null
@@ -54,7 +55,7 @@ export function useDashboardOverview() {
     queryKey: dashboardKey(userId),
     enabled,
     staleTime: DASHBOARD_STALE_MS,
-    placeholderData: (prev) => prev,
+    placeholderData: (prev) => (prev?.userId === userId ? prev : undefined),
     // Show warm/mem cache instantly, but mark it stale so it revalidates on mount.
     initialData: (): DashboardOverviewData | undefined => {
       if (!userId) return undefined
@@ -64,7 +65,10 @@ export function useDashboardOverview() {
     },
     initialDataUpdatedAt: initial ? Date.now() : undefined,
     queryFn: async (): Promise<DashboardOverviewData | null> => {
-      const next = await loadDashboardOverview(userId as string)
+      const { data } = await supabase.auth.getSession()
+      const sessionUserId = data.session?.user?.id ?? null
+      if (!sessionUserId) return null
+      const next = await loadDashboardOverview(sessionUserId)
       if (next) {
         cacheDashboardOverview(next)
         void persistDashboardOverviewToDisk(next)
